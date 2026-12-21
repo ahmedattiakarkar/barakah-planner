@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barakah Planner — Prayer & Sunnah Fasting Time Manager</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --card: #ffffff; --border: #dce4f0; --text: #0f172a; --muted: #526071;
+      --blue: #2563eb; --green: #059669; --amber: #d97706; --purple: #7c3aed; --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+    .hero { background: linear-gradient(135deg, #eff6ff, #f5f3ff 60%, #ecfdf5); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .hero h1 { margin: 0; font-size: 22px; }
+    .hero p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, button { font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid var(--border); padding: 7px 11px; background: var(--card); color: var(--text); }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .month-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fbfdff; cursor: pointer; transition: 0.15s; }
+    .month-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-head { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .day-cell { border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; min-height: 76px; cursor: pointer; background: var(--card); transition: 0.12s; }
+    .day-cell:hover { border-color: var(--blue); }
+    .day-cell.fast { background: #ecfdf5; border-color: #6ee7b7; }
+    .day-cell.white { background: #f5f3ff; border-color: #c4b5fd; }
+    .day-cell.ramadan { background: #eff6ff; border-color: #93c5fd; }
+    .day-cell.forbidden { background: #fef2f2; border-color: #fca5a5; }
+    .day-cell.selected { outline: 2px solid var(--blue); }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 999px; font-weight: 600; margin-top: 4px; }
+    .b-green { background: #d1fae5; color: #065f46; }
+    .b-purple { background: #ede9fe; color: #5b21b6; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .prayers-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .p-pill { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .p-pill .pt { font-size: 18px; font-weight: 800; color: var(--blue); }
+    .block { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fbfdff; }
+    .block.suhoor { background: #f5f3ff; border-color: #c4b5fd; }
+    .block-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; }
+    .range { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--blue); background: #dbeafe; padding: 2px 8px; border-radius: 999px; }
+    .tasks { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .task-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+    .task-row.done span { text-decoration: line-through; color: var(--muted); }
+    .add-row { display: flex; gap: 6px; margin-top: 8px; }
+    .add-row input { flex: 1; }
+    .hidden { display: none; }
+    .ar { direction: rtl; unicode-bidi: isolate; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Barakah Planner <span class="ar" style="font-weight:600;color:var(--blue)">مخطط البركة</span></h1>
+        <p>Year -&gt; Month -&gt; Day -&gt; Hour planning aligned with 5 Prayers, Mon/Thu &amp; White Days (13, 14, 15 Hijri)</p>
+      </div>
+      <div class="controls">
+        <select id="citySel"></select>
+        <select id="yearSel"></select>
+        <button id="todayBtn" class="primary">Today (اليوم)</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-view="year">Year View (السنة)</button>
+      <button class="tab" data-view="month">Month View (الشهر)</button>
+      <button class="tab" data-view="day">Day &amp; Hours (اليوم والساعات)</button>
+    </div>
+
+    <section id="view-year" class="card">
+      <div id="yearSummary" style="margin-bottom:12px;font-size:14px;font-weight:600;"></div>
+      <div id="yearGrid" class="year-grid"></div>
+    </section>
+
+    <section id="view-month" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="prevMonthBtn">&lt;</button>
+          <strong id="monthHeading" style="font-size:16px;"></strong>
+          <button id="nextMonthBtn">&gt;</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          <span class="badge b-green">Mon/Thu الإثنين والخميس</span>
+          <span class="badge b-purple">13-15 Hijri أيام البيض</span>
+          <span class="badge b-blue">Ramadan</span>
+          <span class="badge b-red">Eid/Tashriq Excluded</span>
+        </div>
+      </div>
+      <div class="cal-grid" id="calHead"></div>
+      <div class="cal-grid" id="calGrid" style="margin-top:6px;"></div>
+    </section>
+
+    <section id="view-day" class="card hidden">
+      <div id="dayBanner" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;"></div>
+      <div id="prayersBar" class="prayers-bar"></div>
+      <div id="hourlyBlocks"></div>
+    </section>
+  </div>
+
+  <script>
+    const CITIES = {
+      riyadh:   { name: 'Riyadh (الرياض)',    lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.5, isha: 0,    ishaMin: 90 },
+      makkah:   { name: 'Makkah (مكة)',       lat: 21.3891, lng: 39.8579, tz: 3, fajr: 18.5, isha: 0,    ishaMin: 90 },
+      cairo:    { name: 'Cairo (القاهرة)',    lat: 30.0444, lng: 31.2357, tz: 2, fajr: 19.5, isha: 17.5, ishaMin: 0  },
+      dubai:    { name: 'Dubai (دبي)',        lat: 25.2048, lng: 55.2708, tz: 4, fajr: 18.5, isha: 0,    ishaMin: 90 },
+      istanbul: { name: 'Istanbul (إسطنبول)', lat: 41.0082, lng: 28.9784, tz: 3, fajr: 18.0, isha: 17.0, ishaMin: 0  },
+      london:   { name: 'London (لندن)',      lat: 51.5072, lng: -0.1276, tz: 0, fajr: 15.0, isha: 15.0, ishaMin: 0  }
+    };
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+    function getHijri(date) {
+      const dt = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day:'numeric', month:'numeric', year:'numeric' }).formatToParts(dt);
+      return { day:+parts.find(p=>p.type==='day').value, month:+parts.find(p=>p.type==='month').value, year:+parts.find(p=>p.type==='year').value };
+    }
+
+    function getFasting(date) {
+      const h = getHijri(date), dow = date.getDay();
+      if ((h.month === 10 && h.day === 1) || (h.month === 12 && h.day >= 10 && h.day <= 13))
+        return { fast: false, forbidden: true, kind: 'forbidden', reasons: ['Eid / Tashriq'], hijri: h };
+      if (h.month === 9) return { fast: true, forbidden: false, kind: 'ramadan', reasons: ['Ramadan (رمضان)'], hijri: h };
+      const reasons = [], isWhite = [13,14,15].includes(h.day);
+      if (dow === 1) reasons.push('Monday (الإثنين)');
+      if (dow === 4) reasons.push('Thursday (الخميس)');
+      if (isWhite) reasons.push(`White Day (${h.day} هـ)`);
+      return { fast: reasons.length > 0, forbidden: false, kind: isWhite ? 'white' : (reasons.length ? 'fast' : ''), reasons, hijri: h };
+    }
+
+    function calcPrayers(date, key) {
+      const c = CITIES[key] || CITIES.riyadh;
+      const jd = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + 2440587.5;
+      const d = jd - 2451545.0, g = rad((357.529 + 0.98560028 * d) % 360), q = (280.459 + 0.98564736 * d) % 360;
+      const L = rad((q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360), e = rad(23.439 - 0.00000036 * d);
+      const RA = deg(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L))) / 15, decl = Math.asin(Math.sin(e) * Math.sin(L));
+      let eqt = q / 15 - (((RA % 24) + 24) % 24); if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+      const dhuhr = 12 + c.tz - c.lng / 15 - eqt;
+      const ha = a => deg(Math.acos(Math.max(-1, Math.min(1, (Math.sin(rad(a)) - Math.sin(rad(c.lat)) * Math.sin(decl)) / (Math.cos(rad(c.lat)) * Math.cos(decl)))))) / 15;
+      const fmt = h => { const n = ((h % 24) + 24) % 24, hh = Math.floor(n), mm = Math.round((n - hh) * 60); return `${String(mm===60?(hh+1)%24:hh).padStart(2,'0')}:${String(mm===60?0:mm).padStart(2,'0')}`; };
+      const fajr = dhuhr - ha(-c.fajr), sunrise = dhuhr - ha(-0.833), asr = dhuhr + ha(deg(Math.atan(1/(1+Math.tan(Math.abs(rad(c.lat)-decl)))))), maghrib = dhuhr + ha(-0.833), isha = c.ishaMin ? maghrib + c.ishaMin/60 : dhuhr + ha(-c.isha);
+      return { fajr: fmt(fajr), sunrise: fmt(sunrise), dhuhr: fmt(dhuhr), asr: fmt(asr), maghrib: fmt(maghrib), isha: fmt(isha) };
+    }
+
+    let state = { view: 'year', city: 'riyadh', year: new Date().getFullYear(), month: new Date().getMonth(), day: new Date().getDate() };
+    const dateKey = () => `${state.year}-${String(state.month+1).padStart(2,'0')}-${String(state.day).padStart(2,'0')}`;
+    const loadTasks = () => { try { return JSON.parse(localStorage.getItem('barakah_tasks_v1') || '{}'); } catch { return {}; } };
+    const saveTasks = obj => { try { localStorage.setItem('barakah_tasks_v1', JSON.stringify(obj)); } catch {} };
+
+    function setView(v) {
+      state.view = v;
+      ['year','month','day'].forEach(k => document.getElementById(`view-${k}`).classList.toggle('hidden', k !== v));
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      render();
+    }
+
+    function renderYear() {
+      let totalFast = 0, totalWhite = 0, html = '';
+      for (let m = 0; m < 12; m++) {
+        let fast = 0, white = 0, dt = new Date(state.year, m, 1, 12);
+        while (dt.getMonth() === m) {
+          const f = getFasting(dt);
+          if (f.fast) fast++;
+          if (f.kind === 'white') white++;
+          dt.setDate(dt.getDate() + 1);
+        }
+        totalFast += fast; totalWhite += white;
+        html += `<div class="month-card" onclick="state.month=${m};setView('month')">
+          <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${MONTHS[m]}</span><span style="color:var(--blue)">${m+1}</span></div>
+          <div style="margin-top:8px;font-size:12px;color:var(--muted);">Fasting days: <strong style="color:var(--green)">${fast}</strong> • White Days: <strong style="color:var(--purple)">${white}</strong></div>
+        </div>`;
+      }
+      document.getElementById('yearSummary').textContent = `Year ${state.year}: ${totalFast} Sunnah/Ramadan fasting days (${totalWhite} White Days 13-15 Hijri) — click any month to zoom in.`;
+      document.getElementById('yearGrid').innerHTML = html;
+    }
+
+    function renderMonth() {
+      document.getElementById('monthHeading').textContent = `${MONTHS[state.month]} ${state.year}`;
+      document.getElementById('calHead').innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-head">${d}</div>`).join('');
+      const firstDow = new Date(state.year, state.month, 1).getDay();
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDow; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(state.year, state.month, d, 12);
+        const f = getFasting(dt);
+        const sel = d === state.day ? ' selected' : '';
+        const bClass = f.kind === 'white' ? 'b-purple' : (f.kind === 'ramadan' ? 'b-blue' : (f.kind === 'forbidden' ? 'b-red' : 'b-green'));
+        html += `<div class="day-cell ${f.kind}${sel}" onclick="state.day=${d};setView('day')">
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${d}</strong><span style="color:var(--muted)">${f.hijri.day}/${f.hijri.month} هـ</span></div>
+          ${f.reasons.map(r => `<div class="badge ${bClass}">${r}</div>`).join('')}
+        </div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function renderDay() {
+      const dt = new Date(state.year, state.month, state.day, 12);
+      const f = getFasting(dt);
+      const p = calcPrayers(dt, state.city);
+      const bClass = f.kind === 'white' ? 'b-purple' : (f.kind === 'ramadan' ? 'b-blue' : (f.kind === 'forbidden' ? 'b-red' : 'b-green'));
+      document.getElementById('dayBanner').innerHTML = `
+        <div>
+          <strong style="font-size:17px;">${dt.toDateString()}</strong>
+          <span style="color:var(--muted);margin-left:8px;">Hijri: ${f.hijri.day}/${f.hijri.month}/${f.hijri.year} هـ</span>
+        </div>
+        <div>${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge" style="background:#f1f5f9;color:var(--muted)">Regular Day</span>'}</div>`;
+
+      document.getElementById('prayersBar').innerHTML = [
+        ['Fajr الفجر', p.fajr], ['Sunrise الشروق', p.sunrise], ['Dhuhr الظهر', p.dhuhr],
+        ['Asr العصر', p.asr], ['Maghrib المغرب', p.maghrib], ['Isha العشاء', p.isha]
+      ].map(([l, v]) => `<div class="p-pill"><div style="font-size:12px;color:var(--muted)">${l}</div><div class="pt">${v}</div></div>`).join('');
+
+      const blocks = [];
+      if (f.fast) blocks.push({ id:'suhoor', range:`Before ${p.fajr}`, title:'Suhoor & Tahajjud (السحور والقيام)', focus:'Pre-dawn meal & fasting intention' });
+      blocks.push(
+        { id:'fajr',    range:`${p.fajr} - ${p.sunrise}`,  title:'Fajr -> Sunrise (وقت البركة)', focus:'Quran, Adhkar & deep work' },
+        { id:'morning', range:`${p.sunrise} - ${p.dhuhr}`, title:'Sunrise -> Dhuhr (العمل الصباحي)', focus:'Main work / study blocks' },
+        { id:'dhuhr',   range:`${p.dhuhr} - ${p.asr}`,     title:'Dhuhr -> Asr (الظهر والقيلولة)', focus:'Meetings, execution & Qailulah' },
+        { id:'asr',     range:`${p.asr} - ${p.maghrib}`,   title:f.fast ? 'Asr -> Maghrib (أذكار المساء وتجهيز الإفطار)' : 'Asr -> Maghrib (أذكار المساء ومراجعة اليوم)', focus:f.fast ? 'Light tasks & Dua before Iftar' : 'Light tasks & evening Adhkar' },
+        { id:'maghrib', range:`${p.maghrib} - ${p.isha}`,  title:f.fast ? 'Maghrib -> Isha (الإفطار والعائلة)' : 'Maghrib -> Isha (العائلة والراحة)', focus:f.fast ? 'Iftar & family time' : 'Dinner & family time' },
+        { id:'isha',    range:`${p.isha} - 23:00`,         title:'Isha -> Sleep (تخطيط الغد والنوم)', focus:'Review day, plan tomorrow & rest' }
+      );
+
+      const allTasks = loadTasks(), dk = dateKey();
+      document.getElementById('hourlyBlocks').innerHTML = blocks.map(b => {
+        const list = (allTasks[dk] && allTasks[dk][b.id]) || [];
+        return `<div class="block ${b.id==='suhoor'?'suhoor':''}">
+          <div class="block-top"><strong>${b.title}</strong><span class="range">${b.range}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${b.focus}</div>
+          <div class="tasks">${list.map((t,i) => `<div class="task-row ${t.done?'done':''}">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${b.id}',${i})" /><span>${t.text}</span></label>
+            <button onclick="delTask('${b.id}',${i})" style="padding:2px 7px;font-size:11px;">x</button>
+          </div>`).join('')}</div>
+          <div class="add-row">
+            <input id="inp-${b.id}" placeholder="Add a task for this prayer block..." onkeydown="if(event.key==='Enter')addTask('${b.id}')" />
+            <button onclick="addTask('${b.id}')">+ Add</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.addTask = bid => {
+      const inp = document.getElementById(`inp-${bid}`), txt = inp.value.trim(); if (!txt) return;
+      const all = loadTasks(), dk = dateKey(); all[dk] = all[dk] || {}; all[dk][bid] = all[dk][bid] || [];
+      all[dk][bid].push({ text: txt, done: false }); saveTasks(all); renderDay();
+    };
+    window.toggleTask = (bid, idx) => { const all = loadTasks(), dk = dateKey(); all[dk][bid][idx].done = !all[dk][bid][idx].done; saveTasks(all); renderDay(); };
+    window.delTask = (bid, idx) => { const all = loadTasks(), dk = dateKey(); all[dk][bid].splice(idx, 1); saveTasks(all); renderDay(); };
+    window.setView = setView;
+
+    function render() {
+      if (state.view === 'year') renderYear();
+      if (state.view === 'month') renderMonth();
+      if (state.view === 'day') renderDay();
+    }
+
+    const citySel = document.getElementById('citySel');
+    citySel.innerHTML = Object.entries(CITIES).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
+    citySel.onchange = e => { state.city = e.target.value; render(); };
+
+    const yearSel = document.getElementById('yearSel');
+    const curY = new Date().getFullYear();
+    yearSel.innerHTML = [curY-1, curY, curY+1, curY+2].map(y => `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
+    yearSel.onchange = e => { state.year = Number(e.target.value); render(); };
+
+    document.getElementById('todayBtn').onclick = () => { const n = new Date(); state.year = n.getFullYear(); state.month = n.getMonth(); state.day = n.getDate(); yearSel.value = state.year; setView('day'); };
+    document.getElementById('prevMonthBtn').onclick = () => { state.month--; if (state.month < 0) { state.month = 11; state.year--; yearSel.value = state.year; } renderMonth(); };
+    document.getElementById('nextMonthBtn').onclick = () => { state.month++; if (state.month > 11) { state.month = 0; state.year++; yearSel.value = state.year; } renderMonth(); };
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => setView(b.dataset.view));
+    render();
+  </script>
+</body>
+</html>
