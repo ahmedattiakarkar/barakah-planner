@@ -1,0 +1,9 @@
+{
+  "name": "barakah-planner",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Open-source Islamic personal planner aligned with prayer times and Sunnah fasting days (Mon/Thu & 13-15 Hijri) across Year, Month, Day, and Hour views.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
