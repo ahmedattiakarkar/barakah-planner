@@ -3,23 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Barakah Planner — Prayer & Sunnah Fasting Time Manager</title>
+  <title>Barakah Planner — Prayer, Work, Quran & Sunnah Fasting Manager</title>
   <style>
     :root {
       --bg: #f4f7fb; --card: #ffffff; --border: #dce4f0; --text: #0f172a; --muted: #526071;
-      --blue: #2563eb; --green: #059669; --amber: #d97706; --purple: #7c3aed; --red: #dc2626;
+      --blue: #2563eb; --green: #059669; --amber: #d97706; --purple: #7c3aed; --red: #dc2626; --teal: #0d9488;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
-    .hero { background: linear-gradient(135deg, #eff6ff, #f5f3ff 60%, #ecfdf5); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .hero h1 { margin: 0; font-size: 22px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 14px 42px; }
+    .hero { background: linear-gradient(135deg, #eff6ff, #f5f3ff 55%, #ecfdf5); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .hero h1 { margin: 0; font-size: 21px; }
     .hero p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, button { font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid var(--border); padding: 7px 11px; background: var(--card); color: var(--text); }
-    button { cursor: pointer; font-weight: 600; }
+    button { cursor: pointer; font-weight: 600; transition: 0.14s; }
+    button:hover { opacity: 0.9; }
     button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+    button.green { background: var(--green); color: #fff; border-color: var(--green); }
+    button.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
@@ -34,33 +38,48 @@
     .day-cell.ramadan { background: #eff6ff; border-color: #93c5fd; }
     .day-cell.forbidden { background: #fef2f2; border-color: #fca5a5; }
     .day-cell.selected { outline: 2px solid var(--blue); }
-    .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 999px; font-weight: 600; margin-top: 4px; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; margin-top: 3px; }
     .b-green { background: #d1fae5; color: #065f46; }
     .b-purple { background: #ede9fe; color: #5b21b6; }
     .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-amber { background: #fef3c7; color: #92400e; }
     .b-red { background: #fee2e2; color: #991b1b; }
-    .prayers-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
-    .p-pill { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .b-teal { background: #ccfbf1; color: #115e59; }
+    .prayers-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .p-pill { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 9px; text-align: center; }
     .p-pill .pt { font-size: 18px; font-weight: 800; color: var(--blue); }
-    .block { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fbfdff; }
+    .day-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .day-layout { grid-template-columns: 1fr; } }
+    .panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+    .panel h3 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .block { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #ffffff; }
     .block.suhoor { background: #f5f3ff; border-color: #c4b5fd; }
+    .block.work-block { background: #fffbeb; border-color: #fcd34d; }
     .block-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; }
     .range { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--blue); background: #dbeafe; padding: 2px 8px; border-radius: 999px; }
+    .range.work-range { color: #92400e; background: #fef3c7; }
     .tasks { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
-    .task-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+    .task-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
     .task-row.done span { text-decoration: line-through; color: var(--muted); }
-    .add-row { display: flex; gap: 6px; margin-top: 8px; }
-    .add-row input { flex: 1; }
+    .add-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .add-row input { flex: 1; min-width: 140px; }
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 6px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+    .quick-bar input { flex: 2; min-width: 180px; }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 0.25s; }
+    .work-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+    .link-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 9px; color: #fff; }
     .hidden { display: none; }
     .ar { direction: rtl; unicode-bidi: isolate; }
+    .small { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="hero">
       <div>
-        <h1>Barakah Planner <span class="ar" style="font-weight:600;color:var(--blue)">مخطط البركة</span></h1>
-        <p>Year -&gt; Month -&gt; Day -&gt; Hour planning aligned with 5 Prayers, Mon/Thu &amp; White Days (13, 14, 15 Hijri)</p>
+        <h1>Barakah Planner <span class="ar" style="font-weight:600;color:var(--blue)">مخطط البركة</span> <span class="badge b-blue">v1.1.0</span></h1>
+        <p>Year -&gt; Month -&gt; Day -&gt; Hour planning aligned with 5 Prayers, Work (8-5), Daily Quran (QZ), Digital Balance &amp; Sunnah Fasting</p>
       </div>
       <div class="controls">
         <select id="citySel"></select>
@@ -70,16 +89,21 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-view="year">Year View (السنة)</button>
-      <button class="tab" data-view="month">Month View (الشهر)</button>
-      <button class="tab" data-view="day">Day &amp; Hours (اليوم والساعات)</button>
+      <div class="tab-group">
+        <button class="tab" data-view="year">Year View (السنة)</button>
+        <button class="tab" data-view="month">Month View (الشهر)</button>
+        <button class="tab active" data-view="day">Day &amp; Hours (اليوم والساعات)</button>
+      </div>
+      <div id="overallProgressPill" class="badge b-green" style="font-size:12px;padding:5px 10px;">Today: 0% done</div>
     </div>
 
-    <section id="view-year" class="card">
+    <!-- YEAR VIEW -->
+    <section id="view-year" class="card hidden">
       <div id="yearSummary" style="margin-bottom:12px;font-size:14px;font-weight:600;"></div>
       <div id="yearGrid" class="year-grid"></div>
     </section>
 
+    <!-- MONTH VIEW -->
     <section id="view-month" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <div style="display:flex;gap:6px;align-items:center;">
@@ -87,7 +111,7 @@
           <strong id="monthHeading" style="font-size:16px;"></strong>
           <button id="nextMonthBtn">&gt;</button>
         </div>
-        <div style="font-size:12px;color:var(--muted);">
+        <div style="font-size:12px;">
           <span class="badge b-green">Mon/Thu الإثنين والخميس</span>
           <span class="badge b-purple">13-15 Hijri أيام البيض</span>
           <span class="badge b-blue">Ramadan</span>
@@ -98,10 +122,117 @@
       <div class="cal-grid" id="calGrid" style="margin-top:6px;"></div>
     </section>
 
-    <section id="view-day" class="card hidden">
-      <div id="dayBanner" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;"></div>
+    <!-- DAY & HOURS VIEW -->
+    <section id="view-day" class="card">
+      <div id="dayBanner" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;"></div>
+
+      <!-- Daily Completion Progress -->
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+          <span id="progressText">Daily Progress</span>
+          <span id="progressPct" style="font-weight:700;color:var(--green);">0%</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- Prayer Times Strip -->
       <div id="prayersBar" class="prayers-bar"></div>
-      <div id="hourlyBlocks"></div>
+
+      <!-- Working Time (8 AM - 5 PM) Control Strip -->
+      <div class="work-strip">
+        <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
+          <input id="workEnabledChk" type="checkbox" />
+          <span>💼 Working Time (ساعات العمل)</span>
+        </label>
+        <label class="small">From: <input id="workStartInp" type="time" value="08:00" style="padding:4px 8px;" /></label>
+        <label class="small">To: <input id="workEndInp" type="time" value="17:00" style="padding:4px 8px;" /></label>
+        <span class="small ar">تُدمج ساعات العمل تلقائياً مع أوقات الصلوات</span>
+      </div>
+
+      <!-- Quick Add Task Bar -->
+      <div class="quick-bar">
+        <input id="quickTaskInp" placeholder="Quick add task (أضف مهمة سريعة وحدد وقتها)..." />
+        <select id="quickBlockSel"></select>
+        <select id="quickTagSel">
+          <option value="Work">💼 Work</option>
+          <option value="Quran">📖 Quran</option>
+          <option value="Personal">👤 Personal</option>
+          <option value="Fasting">🌙 Fasting</option>
+        </select>
+        <button id="quickTaskBtn" class="primary">+ Add Task</button>
+      </div>
+
+      <!-- Two-Column Workspace: Left = Hourly Prayer/Work Timeline | Right = Quran (QZ) + Digital/Social + Custom Checklists -->
+      <div class="day-layout">
+        <div>
+          <div id="hourlyBlocks"></div>
+        </div>
+
+        <div>
+          <!-- Daily Quran + QZ / Ertiqa Card -->
+          <div class="panel" style="background:#f5f3ff;border-color:#ddd6fe;">
+            <h3>
+              <span>📖 Daily Quran &amp; QZ / Ertiqa</span>
+              <span class="ar small" style="color:var(--purple);font-weight:700;">القرآن اليومي وجمعية تحفيظ القرآن</span>
+            </h3>
+            <div class="add-row" style="margin-top:0;margin-bottom:8px;">
+              <input id="qzIdInp" placeholder="Enter your QZ Student ID (saved locally only)..." />
+              <button id="saveQzIdBtn" class="purple">Save ID</button>
+            </div>
+            <div id="qzLinksBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+            <div id="quranWirdList" class="tasks"></div>
+            <div class="add-row">
+              <input id="quranNoteInp" placeholder="Today's Surah / Ayah note (مثلاً: سورة المطففين ١–١٧)..." />
+              <button id="saveQuranNoteBtn">Save</button>
+            </div>
+          </div>
+
+          <!-- Daily Digital & Social Option Card -->
+          <div class="panel" style="background:#ecfeff;border-color:#a5f3fc;">
+            <h3>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input id="digitalEnabledChk" type="checkbox" />
+                <span>📱 Daily Digital &amp; Social Option</span>
+              </label>
+              <span class="ar small" style="color:var(--teal);font-weight:700;">الوقت الرقمي والتواصل</span>
+            </h3>
+            <div id="digitalBody">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center;">
+                <label class="small">Daily Limit:
+                  <select id="digitalLimitSel" style="padding:4px 8px;">
+                    <option value="15">15 min</option>
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">60 min</option>
+                    <option value="90">90 min</option>
+                  </select>
+                </label>
+                <label class="small">Window:
+                  <select id="digitalSlotSel" style="padding:4px 8px;">
+                    <option value="After Isha (بعد العشاء)">After Isha (بعد العشاء)</option>
+                    <option value="After Work 17:00 (بعد العمل)">After Work 17:00 (بعد العمل)</option>
+                    <option value="Lunch Break (استراحة الظهر)">Lunch Break (استراحة الظهر)</option>
+                  </select>
+                </label>
+              </div>
+              <div id="digitalChecklist" class="tasks"></div>
+            </div>
+          </div>
+
+          <!-- Additional Custom Daily Checklist Card -->
+          <div class="panel">
+            <h3>
+              <span>✅ Additional Daily Checklist</span>
+              <span class="ar small" style="font-weight:700;">قائمة تحقق يومية إضافية</span>
+            </h3>
+            <div id="customChecklist" class="tasks"></div>
+            <div class="add-row">
+              <input id="newChecklistInp" placeholder="Add recurring checklist item (أضف بنداً يومياً)..." />
+              <button id="addChecklistBtn" class="green">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -115,7 +246,27 @@
       london:   { name: 'London (لندن)',      lat: 51.5072, lng: -0.1276, tz: 0, fajr: 15.0, isha: 15.0, ishaMin: 0  }
     };
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const QURAN_WIRD = [
+      { id: 'hifz',   label: 'New Memorization (الحفظ الجديد)' },
+      { id: 'near',   label: 'Recent Review (المراجعة القريبة)' },
+      { id: 'far',    label: 'Old Review (المراجعة البعيدة)' },
+      { id: 'tilawa', label: 'Daily Tilawah (التلاوة اليومية)' }
+    ];
+    const DIGITAL_ITEMS = [
+      { id: 'no_fajr_phone', label: 'No phone scrolling before Fajr (لا جوال قبل الفجر)' },
+      { id: 'within_limit',  label: 'Stayed within daily social budget (الالتزام بالحد اليومي)' },
+      { id: 'digital_sunset',label: 'Screens off 30 min before sleep (إغلاق الشاشات قبل النوم)' }
+    ];
+    const DEFAULT_CHECKLIST = [
+      'Morning Adhkar (أذكار الصباح)',
+      'Evening Adhkar (أذكار المساء)',
+      'Drink 2L Water (شرب ٢ لتر ماء)',
+      '20m Walk / Exercise (مشي أو رياضة)',
+      'Review Tomorrow Plan (تخطيط الغد قبل النوم)'
+    ];
+
     const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+    const toMins = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
     function getHijri(date) {
       const dt = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
@@ -149,10 +300,58 @@
       return { fajr: fmt(fajr), sunrise: fmt(sunrise), dhuhr: fmt(dhuhr), asr: fmt(asr), maghrib: fmt(maghrib), isha: fmt(isha) };
     }
 
-    let state = { view: 'year', city: 'riyadh', year: new Date().getFullYear(), month: new Date().getMonth(), day: new Date().getDate() };
+    function getBlocks(p, isFast, workCfg) {
+      const blocks = [];
+      if (isFast) blocks.push({ id:'suhoor', range:`Before ${p.fajr}`, title:'Suhoor & Tahajjud (السحور والقيام)', focus:'Pre-dawn meal & fasting intention', isWork:false });
+      blocks.push({ id:'fajr', range:`${p.fajr} - ${p.sunrise}`, title:'Fajr -> Sunrise (وقت البركة والقرآن)', focus:'Daily Quran Wird (QZ), Adhkar & deep focus', isWork:false });
+      if (workCfg.enabled) {
+        const wEndBeforeMaghrib = toMins(workCfg.end) < toMins(p.maghrib);
+        blocks.push(
+          { id:'prep',  range:`${p.sunrise} - ${workCfg.start}`, title:'Morning Prep & Commute (الاستعداد للعمل)', focus:'Breakfast, commute & top 3 priorities', isWork:false },
+          { id:'work1', range:`${workCfg.start} - ${p.dhuhr}`,   title:'Work Shift 1: Morning Focus (العمل الصباحي)', focus:'Deep work tasks before Dhuhr prayer', isWork:true },
+          { id:'dhuhr', range:`${p.dhuhr} - ${p.asr}`,           title:'Work Shift 2 + Dhuhr Break (صلاة الظهر والعمل)', focus:'Dhuhr prayer, lunch/rest & midday meetings', isWork:true }
+        );
+        if (wEndBeforeMaghrib) {
+          blocks.push(
+            { id:'asr',     range:`${p.asr} - ${workCfg.end}`,     title:'Work Wrap-up + Asr Prayer (صلاة العصر وإغلاق العمل)', focus:'Asr prayer, finish tasks & close workday', isWork:true },
+            { id:'evening', range:`${workCfg.end} - ${p.maghrib}`, title:isFast ? 'Post-Work & Pre-Iftar Dua (ما بعد العمل وتجهيز الإفطار)' : 'Post-Work & Evening Adhkar (أذكار المساء والعودة)', focus:isFast ? 'Evening Adhkar, Dua & Iftar prep' : 'Commute, walk & evening Adhkar', isWork:false }
+          );
+        } else {
+          blocks.push({ id:'asr', range:`${p.asr} - ${p.maghrib}`, title:'Work Wrap-up + Asr -> Maghrib (العصر ونهاية العمل)', focus:isFast ? 'Close work, Asr & prepare for Iftar' : 'Close work, Asr & evening Adhkar', isWork:true });
+        }
+      } else {
+        blocks.push(
+          { id:'morning', range:`${p.sunrise} - ${p.dhuhr}`, title:'Sunrise -> Dhuhr (الفترة الصباحية)', focus:'Personal projects, errands & family', isWork:false },
+          { id:'dhuhr',   range:`${p.dhuhr} - ${p.asr}`,     title:'Dhuhr -> Asr (الظهر والقيلولة)', focus:'Dhuhr prayer, lunch & Qailulah', isWork:false },
+          { id:'asr',     range:`${p.asr} - ${p.maghrib}`,   title:isFast ? 'Asr -> Maghrib (أذكار المساء وتجهيز الإفطار)' : 'Asr -> Maghrib (أذكار المساء ومراجعة اليوم)', focus:isFast ? 'Light tasks & Dua before Iftar' : 'Reading & evening Adhkar', isWork:false }
+        );
+      }
+      blocks.push(
+        { id:'maghrib', range:`${p.maghrib} - ${p.isha}`, title:isFast ? 'Maghrib -> Isha (الإفطار والعائلة)' : 'Maghrib -> Isha (العائلة والراحة)', focus:isFast ? 'Iftar, Maghrib & family time' : 'Dinner & family time', isWork:false },
+        { id:'isha',    range:`${p.isha} - 23:00`,        title:'Isha -> Sleep (المراجعة والتخطيط للنوم)', focus:'Digital/social window, Quran review & plan tomorrow', isWork:false }
+      );
+      return blocks;
+    }
+
+    // Storage helpers
+    const loadJson = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } };
+    const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    let prefs = loadJson('barakah_prefs_v2', {
+      city: 'riyadh', workEnabled: true, workStart: '08:00', workEnd: '17:00',
+      digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
+      qzStudentId: '', customItems: DEFAULT_CHECKLIST
+    });
+    let dailyData = loadJson('barakah_daily_v2', {});
+    let state = { view: 'day', year: new Date().getFullYear(), month: new Date().getMonth(), day: new Date().getDate() };
+
     const dateKey = () => `${state.year}-${String(state.month+1).padStart(2,'0')}-${String(state.day).padStart(2,'0')}`;
-    const loadTasks = () => { try { return JSON.parse(localStorage.getItem('barakah_tasks_v1') || '{}'); } catch { return {}; } };
-    const saveTasks = obj => { try { localStorage.setItem('barakah_tasks_v1', JSON.stringify(obj)); } catch {} };
+    function getDayStore() {
+      const k = dateKey();
+      if (!dailyData[k]) dailyData[k] = { tasks: {}, quran: {}, quranNote: '', digital: {}, custom: {} };
+      return dailyData[k];
+    }
+    const persistAll = () => { saveJson('barakah_prefs_v2', prefs); saveJson('barakah_daily_v2', dailyData); };
 
     function setView(v) {
       state.view = v;
@@ -204,56 +403,145 @@
     function renderDay() {
       const dt = new Date(state.year, state.month, state.day, 12);
       const f = getFasting(dt);
-      const p = calcPrayers(dt, state.city);
+      const p = calcPrayers(dt, prefs.city);
+      const ds = getDayStore();
       const bClass = f.kind === 'white' ? 'b-purple' : (f.kind === 'ramadan' ? 'b-blue' : (f.kind === 'forbidden' ? 'b-red' : 'b-green'));
+
       document.getElementById('dayBanner').innerHTML = `
         <div>
           <strong style="font-size:17px;">${dt.toDateString()}</strong>
           <span style="color:var(--muted);margin-left:8px;">Hijri: ${f.hijri.day}/${f.hijri.month}/${f.hijri.year} هـ</span>
         </div>
-        <div>${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge" style="background:#f1f5f9;color:var(--muted)">Regular Day</span>'}</div>`;
+        <div>
+          ${prefs.workEnabled ? `<span class="badge b-amber">💼 Work ${prefs.workStart}-${prefs.workEnd}</span>` : ''}
+          ${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge" style="background:#f1f5f9;color:var(--muted)">Regular Day</span>'}
+        </div>`;
 
       document.getElementById('prayersBar').innerHTML = [
         ['Fajr الفجر', p.fajr], ['Sunrise الشروق', p.sunrise], ['Dhuhr الظهر', p.dhuhr],
         ['Asr العصر', p.asr], ['Maghrib المغرب', p.maghrib], ['Isha العشاء', p.isha]
       ].map(([l, v]) => `<div class="p-pill"><div style="font-size:12px;color:var(--muted)">${l}</div><div class="pt">${v}</div></div>`).join('');
 
-      const blocks = [];
-      if (f.fast) blocks.push({ id:'suhoor', range:`Before ${p.fajr}`, title:'Suhoor & Tahajjud (السحور والقيام)', focus:'Pre-dawn meal & fasting intention' });
-      blocks.push(
-        { id:'fajr',    range:`${p.fajr} - ${p.sunrise}`,  title:'Fajr -> Sunrise (وقت البركة)', focus:'Quran, Adhkar & deep work' },
-        { id:'morning', range:`${p.sunrise} - ${p.dhuhr}`, title:'Sunrise -> Dhuhr (العمل الصباحي)', focus:'Main work / study blocks' },
-        { id:'dhuhr',   range:`${p.dhuhr} - ${p.asr}`,     title:'Dhuhr -> Asr (الظهر والقيلولة)', focus:'Meetings, execution & Qailulah' },
-        { id:'asr',     range:`${p.asr} - ${p.maghrib}`,   title:f.fast ? 'Asr -> Maghrib (أذكار المساء وتجهيز الإفطار)' : 'Asr -> Maghrib (أذكار المساء ومراجعة اليوم)', focus:f.fast ? 'Light tasks & Dua before Iftar' : 'Light tasks & evening Adhkar' },
-        { id:'maghrib', range:`${p.maghrib} - ${p.isha}`,  title:f.fast ? 'Maghrib -> Isha (الإفطار والعائلة)' : 'Maghrib -> Isha (العائلة والراحة)', focus:f.fast ? 'Iftar & family time' : 'Dinner & family time' },
-        { id:'isha',    range:`${p.isha} - 23:00`,         title:'Isha -> Sleep (تخطيط الغد والنوم)', focus:'Review day, plan tomorrow & rest' }
-      );
+      document.getElementById('workEnabledChk').checked = prefs.workEnabled;
+      document.getElementById('workStartInp').value = prefs.workStart;
+      document.getElementById('workEndInp').value = prefs.workEnd;
 
-      const allTasks = loadTasks(), dk = dateKey();
+      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
+
+      // Populate Quick-Add block selector
+      const qSel = document.getElementById('quickBlockSel');
+      const prevSel = qSel.value;
+      qSel.innerHTML = blocks.map(b => `<option value="${b.id}">${b.range} — ${b.title.split('(')[0].trim()}</option>`).join('');
+      if (blocks.some(b => b.id === prevSel)) qSel.value = prevSel;
+
+      // Render Hourly Blocks
+      let totalItems = 0, doneItems = 0;
       document.getElementById('hourlyBlocks').innerHTML = blocks.map(b => {
-        const list = (allTasks[dk] && allTasks[dk][b.id]) || [];
-        return `<div class="block ${b.id==='suhoor'?'suhoor':''}">
-          <div class="block-top"><strong>${b.title}</strong><span class="range">${b.range}</span></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${b.focus}</div>
-          <div class="tasks">${list.map((t,i) => `<div class="task-row ${t.done?'done':''}">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${b.id}',${i})" /><span>${t.text}</span></label>
-            <button onclick="delTask('${b.id}',${i})" style="padding:2px 7px;font-size:11px;">x</button>
-          </div>`).join('')}</div>
+        const list = ds.tasks[b.id] || [];
+        list.forEach(t => { totalItems++; if (t.done) doneItems++; });
+        const cls = b.id === 'suhoor' ? 'suhoor' : (b.isWork ? 'work-block' : '');
+        return `<div class="block ${cls}">
+          <div class="block-top">
+            <strong>${b.isWork ? '💼 ' : ''}${b.title}</strong>
+            <span class="range ${b.isWork ? 'work-range' : ''}">${b.range}</span>
+          </div>
+          <div class="small" style="margin-top:2px;">${b.focus}</div>
+          <div class="tasks">${list.map((t, i) => `
+            <div class="task-row ${t.done ? 'done' : ''}">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${b.id}',${i})" />
+                <span>${t.tag ? `<strong style="color:var(--blue);font-size:11px;">[${t.tag}]</strong> ` : ''}${t.text}</span>
+              </label>
+              <button onclick="delTask('${b.id}',${i})" style="padding:2px 7px;font-size:11px;">x</button>
+            </div>`).join('')}
+          </div>
           <div class="add-row">
-            <input id="inp-${b.id}" placeholder="Add a task for this prayer block..." onkeydown="if(event.key==='Enter')addTask('${b.id}')" />
-            <button onclick="addTask('${b.id}')">+ Add</button>
+            <input id="inp-${b.id}" placeholder="Add task to this block..." onkeydown="if(event.key==='Enter')addBlockTask('${b.id}')" />
+            <button onclick="addBlockTask('${b.id}')">+ Add</button>
           </div>
         </div>`;
       }).join('');
+
+      // Render QZ / Ertiqa Quran Card
+      document.getElementById('qzIdInp').value = prefs.qzStudentId || '';
+      const qzBox = document.getElementById('qzLinksBox');
+      if (prefs.qzStudentId) {
+        const sid = encodeURIComponent(prefs.qzStudentId.trim());
+        qzBox.innerHTML = `
+          <a class="link-btn" style="background:var(--purple);" target="_blank" rel="noopener noreferrer" href="https://my.qz.org.sa/index.php?StID=${sid}">📖 Open Daily Quran (my.qz.org.sa)</a>
+          <a class="link-btn" style="background:var(--blue);" target="_blank" rel="noopener noreferrer" href="https://sys.qz.org.sa/ertiqa/statistics/studentexams.php?StudentID=${sid}">📊 Open Ertiqa Exams (sys.qz.org.sa)</a>`;
+      } else {
+        qzBox.innerHTML = `<span class="small">Paste your QZ Student ID above and click <strong>Save ID</strong> to enable 1-click links (stored privately in your browser only).</span>`;
+      }
+
+      document.getElementById('quranWirdList').innerHTML = QURAN_WIRD.map(q => {
+        const chk = Boolean(ds.quran[q.id]);
+        totalItems++; if (chk) doneItems++;
+        return `<div class="task-row ${chk ? 'done' : ''}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;">
+            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleQuran('${q.id}')" />
+            <span>${q.label}</span>
+          </label>
+        </div>`;
+      }).join('');
+      document.getElementById('quranNoteInp').value = ds.quranNote || '';
+
+      // Render Digital & Social Option
+      document.getElementById('digitalEnabledChk').checked = prefs.digitalEnabled;
+      document.getElementById('digitalLimitSel').value = prefs.digitalLimit;
+      document.getElementById('digitalSlotSel').value = prefs.digitalSlot;
+      document.getElementById('digitalBody').classList.toggle('hidden', !prefs.digitalEnabled);
+      if (prefs.digitalEnabled) {
+        document.getElementById('digitalChecklist').innerHTML = DIGITAL_ITEMS.map(d => {
+          const chk = Boolean(ds.digital[d.id]);
+          totalItems++; if (chk) doneItems++;
+          return `<div class="task-row ${chk ? 'done' : ''}">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;">
+              <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleDigital('${d.id}')" />
+              <span>${d.label}</span>
+            </label>
+          </div>`;
+        }).join('');
+      }
+
+      // Render Additional Custom Checklist
+      document.getElementById('customChecklist').innerHTML = prefs.customItems.map((label, idx) => {
+        const chk = Boolean(ds.custom[label]);
+        totalItems++; if (chk) doneItems++;
+        return `<div class="task-row ${chk ? 'done' : ''}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleCustom(${idx})" />
+            <span>${label}</span>
+          </label>
+          <button onclick="delCustom(${idx})" style="padding:2px 7px;font-size:11px;">x</button>
+        </div>`;
+      }).join('');
+
+      // Daily Completion Progress
+      const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+      document.getElementById('progressText').textContent = `Daily Completion: ${doneItems} / ${totalItems} items`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('overallProgressPill').textContent = `Today: ${doneItems}/${totalItems} (${pct}%)`;
     }
 
-    window.addTask = bid => {
-      const inp = document.getElementById(`inp-${bid}`), txt = inp.value.trim(); if (!txt) return;
-      const all = loadTasks(), dk = dateKey(); all[dk] = all[dk] || {}; all[dk][bid] = all[dk][bid] || [];
-      all[dk][bid].push({ text: txt, done: false }); saveTasks(all); renderDay();
+    // Actions
+    window.addBlockTask = (bid, forcedText, forcedTag) => {
+      const inp = document.getElementById(`inp-${bid}`);
+      const text = (forcedText ?? (inp ? inp.value : '')).trim();
+      if (!text) return;
+      const ds = getDayStore();
+      ds.tasks[bid] = ds.tasks[bid] || [];
+      ds.tasks[bid].push({ text, tag: forcedTag || '', done: false });
+      persistAll();
+      renderDay();
     };
-    window.toggleTask = (bid, idx) => { const all = loadTasks(), dk = dateKey(); all[dk][bid][idx].done = !all[dk][bid][idx].done; saveTasks(all); renderDay(); };
-    window.delTask = (bid, idx) => { const all = loadTasks(), dk = dateKey(); all[dk][bid].splice(idx, 1); saveTasks(all); renderDay(); };
+    window.toggleTask = (bid, i) => { const ds = getDayStore(); ds.tasks[bid][i].done = !ds.tasks[bid][i].done; persistAll(); renderDay(); };
+    window.delTask = (bid, i) => { const ds = getDayStore(); ds.tasks[bid].splice(i, 1); persistAll(); renderDay(); };
+    window.toggleQuran = id => { const ds = getDayStore(); ds.quran[id] = !ds.quran[id]; persistAll(); renderDay(); };
+    window.toggleDigital = id => { const ds = getDayStore(); ds.digital[id] = !ds.digital[id]; persistAll(); renderDay(); };
+    window.toggleCustom = idx => { const lbl = prefs.customItems[idx], ds = getDayStore(); ds.custom[lbl] = !ds.custom[lbl]; persistAll(); renderDay(); };
+    window.delCustom = idx => { prefs.customItems.splice(idx, 1); persistAll(); renderDay(); };
     window.setView = setView;
 
     function render() {
@@ -262,9 +550,11 @@
       if (state.view === 'day') renderDay();
     }
 
+    // Wire Controls
     const citySel = document.getElementById('citySel');
     citySel.innerHTML = Object.entries(CITIES).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
-    citySel.onchange = e => { state.city = e.target.value; render(); };
+    citySel.value = prefs.city;
+    citySel.onchange = e => { prefs.city = e.target.value; persistAll(); render(); };
 
     const yearSel = document.getElementById('yearSel');
     const curY = new Date().getFullYear();
@@ -275,6 +565,34 @@
     document.getElementById('prevMonthBtn').onclick = () => { state.month--; if (state.month < 0) { state.month = 11; state.year--; yearSel.value = state.year; } renderMonth(); };
     document.getElementById('nextMonthBtn').onclick = () => { state.month++; if (state.month > 11) { state.month = 0; state.year++; yearSel.value = state.year; } renderMonth(); };
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+    document.getElementById('workEnabledChk').onchange = e => { prefs.workEnabled = e.target.checked; persistAll(); renderDay(); };
+    document.getElementById('workStartInp').onchange = e => { prefs.workStart = e.target.value || '08:00'; persistAll(); renderDay(); };
+    document.getElementById('workEndInp').onchange = e => { prefs.workEnd = e.target.value || '17:00'; persistAll(); renderDay(); };
+
+    document.getElementById('digitalEnabledChk').onchange = e => { prefs.digitalEnabled = e.target.checked; persistAll(); renderDay(); };
+    document.getElementById('digitalLimitSel').onchange = e => { prefs.digitalLimit = e.target.value; persistAll(); };
+    document.getElementById('digitalSlotSel').onchange = e => { prefs.digitalSlot = e.target.value; persistAll(); };
+
+    document.getElementById('saveQzIdBtn').onclick = () => { prefs.qzStudentId = document.getElementById('qzIdInp').value.trim(); persistAll(); renderDay(); };
+    document.getElementById('saveQuranNoteBtn').onclick = () => { getDayStore().quranNote = document.getElementById('quranNoteInp').value.trim(); persistAll(); renderDay(); };
+
+    document.getElementById('addChecklistBtn').onclick = () => {
+      const inp = document.getElementById('newChecklistInp'), val = inp.value.trim();
+      if (!val) return;
+      prefs.customItems.push(val); inp.value = ''; persistAll(); renderDay();
+    };
+    document.getElementById('newChecklistInp').onkeydown = e => { if (e.key === 'Enter') document.getElementById('addChecklistBtn').click(); };
+
+    const addQuick = () => {
+      const inp = document.getElementById('quickTaskInp'), val = inp.value.trim();
+      if (!val) return;
+      window.addBlockTask(document.getElementById('quickBlockSel').value, val, document.getElementById('quickTagSel').value);
+      inp.value = '';
+    };
+    document.getElementById('quickTaskBtn').onclick = addQuick;
+    document.getElementById('quickTaskInp').onkeydown = e => { if (e.key === 'Enter') addQuick(); };
+
     render();
   </script>
 </body>
