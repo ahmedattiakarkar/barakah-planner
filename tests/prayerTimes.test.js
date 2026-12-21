@@ -20,3 +20,19 @@ test('adds Suhoor block automatically on fasting days', () => {
   assert.equal(fastBlocks.length, 7);
   assert.equal(fastBlocks[0].id, 'suhoor');
 });
+
+test('aligns 08:00-17:00 working hours around daily prayers when enabled', () => {
+  const prayers = calculatePrayerTimes(new Date(2026, 11, 21), 'riyadh');
+  const blocks = buildHourlyBlocks(prayers, false, { enabled: true, start: '08:00', end: '17:00' });
+  const workBlocks = blocks.filter(b => b.isWork);
+  assert.equal(workBlocks.length, 3);
+  assert.ok(workBlocks[0].range.startsWith('08:00'));
+  assert.ok(workBlocks[2].range.endsWith('17:00'));
+});
+
+test('handles winter Maghrib earlier than 17:00 cleanly without inverted range', () => {
+  const prayers = calculatePrayerTimes(new Date(2026, 11, 21), 'cairo'); // Maghrib 16:59 < 17:00
+  const blocks = buildHourlyBlocks(prayers, false, { enabled: true, start: '08:00', end: '17:00' });
+  const eveningBlock = blocks.find(b => b.id === 'evening');
+  assert.equal(eveningBlock, undefined);
+});
