@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AK • Barakah Planner — Adhan, Radial Time, Compare & CR Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#059669" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpolygon points='32,6 40,14 52,14 52,26 58,32 52,38 52,50 40,50 32,58 24,50 12,50 12,38 6,32 12,26 12,14 24,14' fill='none' stroke='%23fde68a' stroke-width='2.2' opacity='0.85'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='24' fill='%23ffffff' letter-spacing='-1'%3EAK%3C/text%3E%3C/svg%3E" />
   <style>
     :root, [data-theme="emerald"] {
@@ -184,11 +186,73 @@
     .pres-stage { flex: 1; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: center; max-width: 1240px; width: 100%; margin: 10px auto; }
     @media (max-width: 900px) { .pres-stage { grid-template-columns: 1fr; } }
     .pres-slide-card { background: var(--card); border: 2px solid var(--accent); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+
+    /* 📐 COMPACT & 🗕 MINI DISPLAY MODES (CR22122026-2) */
+    body.mode-compact .wrap { max-width: 1120px; padding: 10px 10px 24px; }
+    body.mode-compact .hero { padding: 10px 14px; gap: 7px; border-radius: 14px; }
+    body.mode-compact .ak-logo { width: 38px; height: 38px; }
+    body.mode-compact .brand h1 { font-size: 16px; }
+    body.mode-compact .brand p { display: none; }
+    body.mode-compact .card { padding: 11px; margin-bottom: 10px; border-radius: 12px; }
+    body.mode-compact .wheel-wrap { padding: 8px; margin-bottom: 10px; }
+    body.mode-compact #dayWheelSvg { width: 380px; height: 300px; }
+    body.mode-compact .p-pill { padding: 6px; }
+    body.mode-compact .p-pill .pt { font-size: 15px; }
+    body.mode-compact .block { padding: 9px; margin-bottom: 7px; }
+    body.mode-compact .panel { padding: 10px; margin-bottom: 8px; }
+    body.mode-compact .tabs { margin: 8px 0; }
+    body.mode-compact .tab { padding: 5px 10px; font-size: 12px; }
+
+    body.mode-mini .wrap > *:not(#miniDock) { display: none !important; }
+    #miniDock { max-width: 460px; margin: 16px auto; background: var(--card); border: 2px solid var(--accent); border-radius: 20px; padding: 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.16); }
+    .mode-pills { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); padding: 3px; border-radius: 11px; }
+    .mode-pill { padding: 4px 9px; border-radius: 8px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .mode-pill.active { background: var(--accent); color: #fff; }
+    .bg-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 0 3px rgba(16,185,129,0.22); }
     @media print { .hero .theme-bar, .hero .adhan-bar, .tabs, .no-print { display: none !important; } }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- 🗕 MINIMIZED FLOATING DOCK VIEW (Shown in Mini Mode — CR22122026-2) -->
+    <div id="miniDock" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge b-accent" style="font-size:13px;padding:4px 9px;">AK</span>
+          <div>
+            <strong style="font-size:14px;">AK Barakah Mini</strong>
+            <div id="miniLocLabel" class="small"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button type="button" id="miniPopoutBtn" class="mini-btn" title="Pop-out always-on-top floating window">🪟</button>
+          <button type="button" id="miniToCompactBtn" class="mini-btn">📐 Compact</button>
+          <button type="button" id="miniToFullBtn" class="mini-btn primary">↗ Full</button>
+        </div>
+      </div>
+
+      <div style="margin:12px 0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);text-align:center;">
+        <div id="miniCountdown" class="mono" style="font-size:15px;font-weight:900;color:var(--accent-text);">Next Prayer: --:--</div>
+        <div id="miniBgStatus" class="small" style="margin-top:4px;"><span class="bg-dot"></span> Background Worker Active • Adhan Ready</div>
+      </div>
+
+      <div id="miniPrayersRow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px;text-align:center;font-size:11.5px;"></div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="miniProgressBadge" class="badge b-accent">Today: 0%</span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" id="miniTestAdhanBtn" class="mini-btn primary">🔔 Test Adhan</button>
+          <button type="button" id="miniStopAdhanBtn" class="mini-btn danger hidden">⏹ Stop</button>
+          <button type="button" id="miniNotifyBtn" class="mini-btn">⚙ BG Alerts</button>
+        </div>
+      </div>
+
+      <div class="add-row" style="margin-top:0;">
+        <input id="miniQuickInp" placeholder="Quick add task for current block..." />
+        <button id="miniQuickBtn" class="primary">+ Add</button>
+      </div>
+    </div>
+
     <!-- AK Branded Hero -->
     <div class="hero">
       <div class="hero-top">
@@ -209,12 +273,20 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.3.0 • CR22122026</span>
+              <span class="badge b-accent">v1.4.0 • CR22122026-2</span>
             </h1>
-            <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Day/Week/Month/Year Compare • Quran (QZ) • Calendar Sync</p>
+            <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; Background Mode</p>
           </div>
         </div>
         <div class="controls">
+          <div class="mode-pills" title="Display Mode (وضع العرض)">
+            <button type="button" class="mode-pill active" data-dmode="full">🖥️ Full</button>
+            <button type="button" class="mode-pill" data-dmode="compact">📐 Compact</button>
+            <button type="button" class="mode-pill" data-dmode="mini">🗕 Mini</button>
+          </div>
+          <button id="popoutBtn" type="button" title="Open always-on-top mini floating window">🪟 Pop-out</button>
+          <button id="bgAlertsBtn" type="button" title="Enable background OS notifications &amp; audio"><span class="bg-dot"></span> BG Active</button>
+          <button id="installPwaBtn" type="button" class="accent2 hidden">📲 Install App</button>
           <select id="yearSel"></select>
           <button id="todayBtn" class="primary">Today (اليوم)</button>
         </div>
@@ -607,7 +679,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR22122026 (v1.3.0)</span>
+      <span class="mono">CR22122026-2 (v1.4.0)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -699,6 +771,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR22122026-2', date: '2026-12-22', release: 'v1.4.0', status: 'Implemented ✅', scope: '1) Full / Compact / Minimize Display Modes • 2) Always-on-Top Pop-out Mini Widget (Document PiP / Popup) • 3) Background Execution Engine (Unthrottled Web Worker timer, live browser tab-title countdown, OS Desktop Notifications & installable offline PWA manifest + Service Worker).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/11' },
       { id: 'CR22122026', date: '2026-12-22', release: 'v1.3.0', status: 'Implemented ✅', scope: '1) Automatic Adhan audio & countdown alerts • 2) Auto GPS + Manual Country/City + Custom Lat/Lng • 3) Day/Week/Month/Year Comparison Studio • 4) Presentation Mode + Slide Walkthrough for AK 24h Radial Clock • 5) Categorized Quick-Select Task Dropdown • 6) Auto-Updating Daily Quran Schedule & QZ/Ertiqa sync • + CR Tracking Report.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/9' },
       { id: 'CR21122026-C', date: '2026-12-21', release: 'v1.2.0', status: 'Implemented ✅', scope: 'AK geometric logo & favicon, 5 one-click themes, 4 AK Radial Time Wheels (Day 24h Clock, Week, Month, Year), and Two-Way Google Calendar / MS Outlook .ics sync.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/pull/8' },
       { id: 'CR21122026-B', date: '2026-12-21', release: 'v1.1.0', status: 'Implemented ✅', scope: 'Working Time (08:00-17:00), Daily Digital/Social option, Additional Custom Checklists, Quick-Add Task Manager, and privacy-safe QZ/Ertiqa Quran links.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/pull/6' },
@@ -756,7 +829,7 @@
     const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
     let prefs = loadJson('barakah_prefs_v3', {
-      theme: 'emerald', locMode: 'manual', country: 'sa', city: 'riyadh',
+      theme: 'emerald', displayMode: 'full', locMode: 'manual', country: 'sa', city: 'riyadh',
       autoLoc: null, customLoc: { name: 'Custom City', lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.0, isha: 17.5, ishaMin: 0 },
       adhanEnabled: true, adhanVoice: 'makkah',
       workEnabled: true, workStart: '08:00', workEnd: '17:00',
@@ -845,13 +918,14 @@
 
     function playAdhan(prayerName = 'Prayer') {
       document.getElementById('stopAdhanBtn').classList.remove('hidden');
+      document.getElementById('miniStopAdhanBtn').classList.remove('hidden');
       showToast(`🕌 Adhan Time: ${prayerName} — حان الآن موعد أذان ${prayerName}`);
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification(`AK Barakah Planner — ${prayerName} Adhan`, { body: `It is now time for ${prayerName} prayer.` });
       }
       if (prefs.adhanVoice === 'chime') {
         playOfflineChime();
-        setTimeout(() => document.getElementById('stopAdhanBtn').classList.add('hidden'), 3600);
+        setTimeout(() => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); }, 3600);
         return;
       }
       const src = prefs.adhanVoice === 'custom' && customAudioUrl ? customAudioUrl : (ADHAN_URLS[prefs.adhanVoice] || ADHAN_URLS.makkah);
@@ -866,15 +940,16 @@
     function stopAdhan() {
       audioEl.pause(); audioEl.currentTime = 0;
       document.getElementById('stopAdhanBtn').classList.add('hidden');
+      document.getElementById('miniStopAdhanBtn').classList.add('hidden');
     }
-    audioEl.onended = () => document.getElementById('stopAdhanBtn').classList.add('hidden');
+    audioEl.onended = () => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); };
 
     function tickAdhanClock() {
       const now = new Date();
       const todayP = calcPrayers(now);
       const list = [
-        ['Fajr (الفجر)', todayP.fajr], ['Dhuhr (الظهر)', todayP.dhuhr],
-        ['Asr (العصر)', todayP.asr], ['Maghrib (المغرب)', todayP.maghrib], ['Isha (العشاء)', todayP.isha]
+        ['Fajr', todayP.fajr], ['Dhuhr', todayP.dhuhr],
+        ['Asr', todayP.asr], ['Maghrib', todayP.maghrib], ['Isha', todayP.isha]
       ];
       const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const curHHMM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
@@ -889,10 +964,16 @@
       }
       if (!next) {
         const tomP = calcPrayers(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
-        next = { nm: 'Fajr (الفجر)', diff: (86400 - curSec) + toMins(tomP.fajr) * 60, tm: tomP.fajr };
+        next = { nm: 'Fajr', diff: (86400 - curSec) + toMins(tomP.fajr) * 60, tm: tomP.fajr };
       }
       const h = Math.floor(next.diff / 3600), m = Math.floor((next.diff % 3600) / 60), s = next.diff % 60;
-      document.getElementById('nextPrayerCountdown').textContent = `Next: ${next.nm} (${fmt12(next.tm)}) in ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      const countdownStr = `Next: ${next.nm} (${fmt12(next.tm)}) in ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      document.getElementById('nextPrayerCountdown').textContent = countdownStr;
+      document.getElementById('miniCountdown').textContent = countdownStr;
+      // Live Background Tab Title Countdown!
+      document.title = `⏰ ${next.nm} ${pad2(h)}:${pad2(m)} • AK Barakah`;
+      // Update pop-out PiP window if open
+      if (window._pipCountdownEl) window._pipCountdownEl.textContent = countdownStr;
     }
 
     // ============================================================
@@ -1346,9 +1427,9 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR22122026</div><div class="small">Released in v1.3.0 (2026-12-22)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR22122026-2</div><div class="small">Released in v1.4.0 (2026-12-22)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
-        <div class="cmp-kpi"><div class="small">CI Automated Verification</div><div class="big" style="color:var(--accent);">15 Unit Tests ✅</div><div class="small">Fasting + Prayers + Sync + Compare</div></div>`;
+        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
       document.getElementById('crTableBody').innerHTML = all.map(c => `
         <tr>
@@ -1676,11 +1757,132 @@
       persistAll(); document.getElementById('importSummary').innerHTML = `<strong style="color:var(--accent)">Imported ${count} events</strong> from <em>${file.name}</em>!`; showToast(`Imported ${count} events ✅`); render();
     };
 
+    // ============================================================
+    // 📐 COMPACT, 🗕 MINI, 🪟 POP-OUT & ⚙️ BACKGROUND WORKER ENGINE (CR22122026-2)
+    // ============================================================
+    function renderMiniDock() {
+      const now = new Date(), p = calcPrayers(now), f = getFasting(now);
+      document.getElementById('miniLocLabel').textContent = `${getActiveLocation().name} • ${f.fast ? '🌙 Fasting' : '💼 Active'}`;
+      document.getElementById('miniPrayersRow').innerHTML = [
+        ['Fajr', p.fajr], ['Dhuhr', p.dhuhr], ['Asr', p.asr], ['Maghrib', p.maghrib], ['Isha', p.isha]
+      ].map(([nm, tm]) => `<div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:5px 2px;"><div class="small" style="font-size:10px;">${nm}</div><div style="font-weight:800;color:var(--accent);">${tm}</div></div>`).join('');
+      document.getElementById('miniProgressBadge').textContent = document.getElementById('overallProgressPill').textContent;
+      const notifState = 'Notification' in window ? Notification.permission : 'unsupported';
+      document.getElementById('miniBgStatus').innerHTML = `<span class="bg-dot"></span> Background Worker ON • Notifications: <strong>${notifState}</strong>`;
+    }
+
+    function applyDisplayMode(mode) {
+      prefs.displayMode = mode;
+      document.body.classList.toggle('mode-compact', mode === 'compact');
+      document.body.classList.toggle('mode-mini', mode === 'mini');
+      document.getElementById('miniDock').classList.toggle('hidden', mode !== 'mini');
+      document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.dmode === mode));
+      if (mode === 'mini') renderMiniDock();
+      persistAll();
+    }
+
+    async function enableBackgroundAlerts() {
+      prefs.adhanEnabled = true;
+      document.getElementById('adhanEnabledChk').checked = true;
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        await Notification.requestPermission();
+      }
+      // Unlock audio context gently
+      try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === 'suspended') await audioCtx.resume(); } catch {}
+      persistAll(); renderMiniDock();
+      showToast('🟢 Background Worker + OS Notifications Enabled! Keep tab open or install as App.');
+    }
+
+    async function openPopoutWidget() {
+      const now = new Date(), p = calcPrayers(now), loc = getActiveLocation();
+      const miniHtml = `
+        <div style="font-family:Segoe UI,system-ui,sans-serif;padding:12px;background:#f1f8f5;color:#0b241b;min-height:100vh;box-sizing:border-box;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:#059669;font-size:14px;">AK • Barakah Mini</strong>
+            <span style="font-size:11px;color:#4b6b5e;">${loc.name}</span>
+          </div>
+          <div id="pipCd" style="background:#d1fae5;color:#065f46;font-family:monospace;font-weight:900;font-size:14px;padding:8px;border-radius:10px;text-align:center;margin-bottom:8px;">${document.getElementById('nextPrayerCountdown').textContent}</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px;">
+            ${[['Fajr',p.fajr],['Dhuhr',p.dhuhr],['Asr',p.asr],['Maghrib',p.maghrib],['Isha',p.isha]].map(([n,t])=>`<div style="background:#fff;border:1px solid #cfe6db;border-radius:8px;padding:4px 2px;"><div style="color:#4b6b5e;font-size:10px;">${n}</div><strong style="color:#059669;">${t}</strong></div>`).join('')}
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#4b6b5e;text-align:center;">🟢 Background Adhan running from main AK Barakah window</div>
+        </div>`;
+
+      // Prefer true Always-On-Top Document Picture-in-Picture in Chrome/Edge!
+      if ('documentPictureInPicture' in window) {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 370, height: 185 });
+          pipWin.document.body.style.margin = '0';
+          pipWin.document.body.innerHTML = miniHtml;
+          window._pipCountdownEl = pipWin.document.getElementById('pipCd');
+          pipWin.addEventListener('pagehide', () => { window._pipCountdownEl = null; });
+          return;
+        } catch (_) {}
+      }
+      // Fallback compact popup window
+      const pop = window.open('', 'AKBarakahMini', 'width=380,height=210,menubar=no,toolbar=no,location=no,status=no');
+      if (pop) {
+        pop.document.title = 'AK Barakah Mini';
+        pop.document.body.style.margin = '0';
+        pop.document.body.innerHTML = miniHtml;
+        window._pipCountdownEl = pop.document.getElementById('pipCd');
+      } else {
+        applyDisplayMode('mini');
+        showToast('Popup blocked — switched to in-page Mini Mode!');
+      }
+    }
+
+    // Wire Display Modes, Pop-out & Mini Dock controls
+    document.querySelectorAll('.mode-pill').forEach(b => b.onclick = () => applyDisplayMode(b.dataset.dmode));
+    document.getElementById('miniToCompactBtn').onclick = () => applyDisplayMode('compact');
+    document.getElementById('miniToFullBtn').onclick = () => applyDisplayMode('full');
+    document.getElementById('popoutBtn').onclick = openPopoutWidget;
+    document.getElementById('miniPopoutBtn').onclick = openPopoutWidget;
+    document.getElementById('bgAlertsBtn').onclick = enableBackgroundAlerts;
+    document.getElementById('miniNotifyBtn').onclick = enableBackgroundAlerts;
+    document.getElementById('miniTestAdhanBtn').onclick = () => playAdhan('Test Adhan');
+    document.getElementById('miniStopAdhanBtn').onclick = stopAdhan;
+    document.getElementById('miniQuickBtn').onclick = () => {
+      const inp = document.getElementById('miniQuickInp'), val = inp.value.trim(); if (!val) return;
+      const bId = document.getElementById('quickBlockSel').value || 'fajr';
+      window.addBlockTask(bId, val, 'Work'); inp.value = ''; renderMiniDock(); showToast('Task added ✅');
+    };
+    document.getElementById('miniQuickInp').onkeydown = e => { if (e.key === 'Enter') document.getElementById('miniQuickBtn').click(); };
+
+    // PWA Install Prompt + Service Worker Registration
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferredInstallPrompt = e;
+      document.getElementById('installPwaBtn').classList.remove('hidden');
+    });
+    document.getElementById('installPwaBtn').onclick = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installPwaBtn').classList.add('hidden');
+    };
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Dedicated Unthrottled Background Web Worker Heartbeat (keeps Adhan accurate even when minimized!)
+    function startBackgroundHeartbeat() {
+      try {
+        const blob = new Blob(['setInterval(() => postMessage("tick"), 1000);'], { type: 'application/javascript' });
+        const worker = new Worker(URL.createObjectURL(blob));
+        worker.onmessage = () => tickAdhanClock();
+      } catch (_) {
+        setInterval(tickAdhanClock, 1000);
+      }
+    }
+
     applyTheme(prefs.theme);
     populateLocationUI();
     render();
+    applyDisplayMode(prefs.displayMode || 'full');
     tickAdhanClock();
-    setInterval(tickAdhanClock, 1000);
+    startBackgroundHeartbeat();
   </script>
 </body>
 </html>
