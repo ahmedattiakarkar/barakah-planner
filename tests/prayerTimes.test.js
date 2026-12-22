@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculatePrayerTimes, buildHourlyBlocks } from '../src/prayerTimes.js';
+import { calculatePrayerTimes, calculatePrayerTimesByCoords, buildHourlyBlocks, COUNTRIES, getFastingDurationMinutes } from '../src/prayerTimes.js';
 
 test('calculates valid chronological prayer times for Riyadh', () => {
   const res = calculatePrayerTimes(new Date(2026, 11, 21), 'riyadh');
@@ -10,6 +10,13 @@ test('calculates valid chronological prayer times for Riyadh', () => {
   assert.ok(r.dhuhr < r.asr);
   assert.ok(r.asr < r.maghrib);
   assert.ok(r.maghrib < r.isha);
+});
+
+test('supports custom GPS coordinates via calculatePrayerTimesByCoords', () => {
+  const res = calculatePrayerTimesByCoords(new Date(2026, 5, 21), { name: 'GPS Test', lat: 24.4672, lng: 39.6111, tz: 3 });
+  assert.equal(res.city, 'GPS Test');
+  assert.ok(getFastingDurationMinutes(res.times) > 840); // Summer fast > 14h in Madinah
+  assert.ok(Object.keys(COUNTRIES).length >= 10);
 });
 
 test('adds Suhoor block automatically on fasting days', () => {

@@ -3,12 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AK • Barakah Planner — Radial Time, Prayer, Work, Quran & Sync</title>
+  <title>AK • Barakah Planner — Adhan, Radial Time, Compare & CR Tracker</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpolygon points='32,6 40,14 52,14 52,26 58,32 52,38 52,50 40,50 32,58 24,50 12,50 12,38 6,32 12,26 12,14 24,14' fill='none' stroke='%23fde68a' stroke-width='2.2' opacity='0.85'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='24' fill='%23ffffff' letter-spacing='-1'%3EAK%3C/text%3E%3C/svg%3E" />
   <style>
-    /* ============================================================
-       5 EXCITING CURATED THEMES (1-Click Swatch Picker)
-       ============================================================ */
     :root, [data-theme="emerald"] {
       --bg: #f1f8f5; --card: #ffffff; --surface: #f7fcf9; --border: #cfe6db;
       --text: #0b241b; --muted: #4b6b5e;
@@ -79,64 +76,63 @@
     body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); transition: background 0.25s, color 0.25s; }
     .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 14px 44px; }
 
-    .hero { background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+    .hero { background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px; }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .ak-logo { width: 52px; height: 52px; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.14)); }
-    .brand h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.3px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.3px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
-    .theme-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .loc-bar, .adhan-bar, .theme-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 12.5px; }
+    .adhan-bar { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 13px; padding: 9px 12px; margin-top: 2px; }
     .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .swatch { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.14s, border-color 0.14s; }
-    .swatch:hover { transform: translateY(-1px); }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
     .swatch.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
-    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
 
-    select, input, button { font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid var(--border); padding: 7px 11px; background: var(--card); color: var(--text); }
+    select, input, button, textarea { font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid var(--border); padding: 6px 10px; background: var(--card); color: var(--text); }
     button { cursor: pointer; font-weight: 700; transition: transform 0.12s, opacity 0.14s; }
     button:hover { opacity: 0.92; transform: translateY(-1px); }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.accent2 { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    button.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
 
-    .tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-    .tab-group { display: flex; gap: 7px; flex-wrap: wrap; }
-    .tab { padding: 8px 14px; border-radius: 12px; }
+    .tabs { display: flex; gap: 7px; margin: 14px 0; flex-wrap: wrap; align-items: center; }
+    .tab { padding: 8px 13px; border-radius: 12px; }
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .wheel-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .wheel-wrap svg { max-width: 100%; height: auto; display: block; }
-    .wheel-slice { cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
-    .wheel-slice:hover { opacity: 0.85; }
+    .wheel-slice { cursor: pointer; transition: opacity 0.15s; }
+    .wheel-slice:hover { opacity: 0.84; }
     .wheel-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
     .leg-item { display: inline-flex; align-items: center; gap: 5px; }
     .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
-    .split-wheel { display: grid; grid-template-columns: 420px 1fr; gap: 16px; align-items: start; }
+    .split-wheel { display: grid; grid-template-columns: 410px 1fr; gap: 16px; align-items: start; }
     @media (max-width: 960px) { .split-wheel { grid-template-columns: 1fr; } }
 
-    .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
-    .month-card { border: 1px solid var(--border); border-radius: 13px; padding: 11px; background: var(--surface); cursor: pointer; transition: 0.16s; }
+    .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .month-card { border: 1px solid var(--border); border-radius: 13px; padding: 11px; background: var(--surface); cursor: pointer; transition: 0.15s; }
     .month-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 
     .week-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
     .week-day-card { border: 1px solid var(--border); border-radius: 13px; padding: 12px; background: var(--surface); cursor: pointer; transition: 0.14s; }
-    .week-day-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .week-day-card:hover { border-color: var(--accent); }
     .week-day-card.selected { outline: 2.5px solid var(--accent); }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .cal-head { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 0; }
-    .day-cell { border: 1px solid var(--border); border-radius: 10px; padding: 7px 6px; min-height: 70px; cursor: pointer; background: var(--surface); transition: 0.12s; }
-    .day-cell:hover { border-color: var(--accent); }
+    .day-cell { border: 1px solid var(--border); border-radius: 10px; padding: 7px 6px; min-height: 70px; cursor: pointer; background: var(--surface); }
     .day-cell.fast { background: rgba(16, 185, 129, 0.12); border-color: #34d399; }
     .day-cell.white { background: rgba(139, 92, 246, 0.13); border-color: #a78bfa; }
     .day-cell.ramadan { background: rgba(59, 130, 246, 0.13); border-color: #60a5fa; }
     .day-cell.forbidden { background: rgba(239, 68, 68, 0.12); border-color: #f87171; }
     .day-cell.selected { outline: 2.5px solid var(--accent); }
 
-    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-top: 3px; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-top: 2px; }
     .b-accent { background: var(--accent-soft); color: var(--accent-text); }
     .b-green { background: #d1fae5; color: #065f46; }
     .b-purple { background: #ede9fe; color: #5b21b6; }
@@ -146,6 +142,7 @@
 
     .prayers-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-bottom: 14px; }
     .p-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 9px; text-align: center; }
+    .p-pill.next-prayer { border: 2px solid var(--accent); background: var(--accent-soft); }
     .p-pill .pt { font-size: 17px; font-weight: 900; color: var(--accent); }
 
     .day-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; align-items: start; }
@@ -171,17 +168,28 @@
     .work-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--work-bg); border: 1px solid var(--work-border); border-radius: 13px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
     .link-btn { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 9px; color: #fff; }
     .mini-btn { padding: 2px 7px; font-size: 11px; border-radius: 7px; }
-    .sync-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .sync-grid, .cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .cmp-kpi { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
+    .cmp-kpi .big { font-size: 20px; font-weight: 900; margin-top: 4px; }
+    .cr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cr-table th, .cr-table td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; vertical-align: top; }
     .footer { text-align: center; padding: 16px 8px 4px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
     .hidden { display: none; }
     .ar { direction: rtl; unicode-bidi: isolate; }
     .small { font-size: 12px; color: var(--muted); }
+    .mono { font-family: ui-monospace, monospace; }
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.22); z-index: 99; }
+    .pres-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 120; display: flex; flex-direction: column; padding: 18px 22px; overflow-y: auto; }
+    .pres-overlay.hidden { display: none; }
+    .pres-stage { flex: 1; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: center; max-width: 1240px; width: 100%; margin: 10px auto; }
+    @media (max-width: 900px) { .pres-stage { grid-template-columns: 1fr; } }
+    .pres-slide-card { background: var(--card); border: 2px solid var(--accent); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+    @media print { .hero .theme-bar, .hero .adhan-bar, .tabs, .no-print { display: none !important; } }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- AK Branded Hero + 1-Click Theme Picker -->
+    <!-- AK Branded Hero -->
     <div class="hero">
       <div class="hero-top">
         <div class="brand">
@@ -201,19 +209,65 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.2.0</span>
+              <span class="badge b-accent">v1.3.0 • CR22122026</span>
             </h1>
-            <p>AK 24h Radial Time Wheels (Day • Week • Month • Year) • Prayers • Work (8-5) • Fasting • Quran (QZ) • Calendar Sync</p>
+            <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Day/Week/Month/Year Compare • Quran (QZ) • Calendar Sync</p>
           </div>
         </div>
         <div class="controls">
-          <select id="citySel"></select>
           <select id="yearSel"></select>
           <button id="todayBtn" class="primary">Today (اليوم)</button>
         </div>
       </div>
 
-      <!-- 1-Click Exciting Theme Picker -->
+      <!-- 🌍 Auto / Manual Country & City Selector (CR22122026 #2) -->
+      <div class="loc-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <strong style="color:var(--accent);">🌍 Location:</strong>
+          <select id="locModeSel">
+            <option value="manual">Manual Country &amp; City</option>
+            <option value="auto">📍 Auto GPS Location</option>
+            <option value="custom">🧭 Custom Lat / Lng</option>
+          </select>
+          <span id="manualLocBox" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+            <select id="countrySel"></select>
+            <select id="citySel"></select>
+          </span>
+          <span id="autoLocBox" class="hidden" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button id="detectGpsBtn" type="button" class="primary">📍 Detect My Location Now</button>
+            <span id="gpsStatus" class="small"></span>
+          </span>
+          <span id="customLocBox" class="hidden" style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <input id="custLat" type="number" step="0.0001" placeholder="Lat" style="width:90px;" />
+            <input id="custLng" type="number" step="0.0001" placeholder="Lng" style="width:90px;" />
+            <input id="custTz" type="number" step="0.5" placeholder="UTC±" style="width:72px;" />
+            <button id="saveCustomLocBtn" type="button" class="primary">Apply</button>
+          </span>
+        </div>
+        <span id="activeLocationLabel" class="badge b-accent"></span>
+      </div>
+
+      <!-- 🔔 Live Adhan Countdown & Audio Controls (CR22122026 #1) -->
+      <div class="adhan-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;">
+            <input id="adhanEnabledChk" type="checkbox" />
+            <span>🔔 Adhan Alert (الأذان التلقائي)</span>
+          </label>
+          <select id="adhanVoiceSel">
+            <option value="makkah">🕌 Makkah Adhan (أذان الحرم المكي)</option>
+            <option value="madinah">🕌 Madinah Adhan (أذان المسجد النبوي)</option>
+            <option value="chime">🔔 Soft Offline Chime (بدون إنترنت)</option>
+            <option value="custom">🎵 Custom MP3 File</option>
+          </select>
+          <input id="customAdhanFile" type="file" accept="audio/*" class="hidden" style="padding:3px 6px;font-size:12px;" />
+          <button id="testAdhanBtn" type="button" class="primary mini-btn" style="padding:5px 10px;">▶ Test Adhan</button>
+          <button id="stopAdhanBtn" type="button" class="danger mini-btn hidden" style="padding:5px 10px;">⏹ Stop</button>
+        </div>
+        <div id="nextPrayerCountdown" class="mono" style="font-weight:800;color:var(--accent-text);">Next Prayer: --:--</div>
+      </div>
+
+      <!-- 🎨 1-Click Theme Picker -->
       <div class="theme-bar">
         <div class="swatches" id="themeSwatches">
           <span class="small" style="font-weight:700;">🎨 Theme:</span>
@@ -227,15 +281,15 @@
       </div>
     </div>
 
-    <!-- 5 Navigation Tabs: Day, Week, Month, Year, Sync -->
+    <!-- Navigation Tabs -->
     <div class="tabs">
-      <div class="tab-group">
-        <button class="tab active" data-view="day">⏰ Day &amp; 24h Clock (اليوم)</button>
-        <button class="tab" data-view="week">📅 Week Wheel (الأسبوع)</button>
-        <button class="tab" data-view="month">📆 Month Wheel (الشهر)</button>
-        <button class="tab" data-view="year">🗓 Year Wheel (السنة)</button>
-        <button class="tab" data-view="sync">🔄 Google &amp; MS Sync (المزامنة)</button>
-      </div>
+      <button class="tab active" data-view="day">⏰ Day &amp; 24h Clock</button>
+      <button class="tab" data-view="week">📅 Week Wheel</button>
+      <button class="tab" data-view="month">📆 Month Wheel</button>
+      <button class="tab" data-view="year">🗓 Year Wheel</button>
+      <button class="tab" data-view="compare">📊 Compare (المقارنة)</button>
+      <button class="tab" data-view="sync">🔄 Google &amp; MS Sync</button>
+      <button class="tab" data-view="cr">📋 CR Report (CR22122026)</button>
     </div>
 
     <!-- ============================================================
@@ -254,7 +308,6 @@
 
       <div id="prayersBar" class="prayers-bar"></div>
 
-      <!-- Working Time (8 AM - 5 PM) Strip -->
       <div class="work-strip">
         <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
           <input id="workEnabledChk" type="checkbox" />
@@ -267,9 +320,12 @@
 
       <!-- AK 24-Hour Radial Prayer & Work Clock -->
       <div class="wheel-wrap">
-        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:6px;">
+        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
           <strong style="font-size:14px;">🧭 AK 24-Hour Radial Clock (ساعة اليوم ٢٤ ساعة مع أسهم الصلوات)</strong>
-          <span class="small">AM = Ante Meridiem (Before Noon) • PM = Post Meridiem (After Noon)</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="small">AM = Before Noon • PM = After Noon</span>
+            <button id="openPresBtn" type="button" class="primary mini-btn" style="padding:5px 11px;">🎬 Presentation Mode (عرض تقديمي)</button>
+          </div>
         </div>
         <svg id="dayWheelSvg" viewBox="0 0 560 440" width="560" height="440"></svg>
         <div class="wheel-legend">
@@ -281,9 +337,36 @@
         </div>
       </div>
 
-      <!-- Quick Add Task Bar -->
       <div class="quick-bar">
-        <input id="quickTaskInp" placeholder="Quick add task (أضف مهمة سريعة وحدد وقتها)..." />
+        <select id="taskPresetSel" style="flex:1.4;min-width:190px;">
+          <option value="">📋 Choose from Task List (اختر مهمة جاهزة)...</option>
+          <optgroup label="📖 Quran &amp; Worship (القرآن والعبادة)">
+            <option value="Daily Quran Memorization (حفظ الورد اليومي)|Quran|fajr">📖 Daily Quran Memorization (حفظ الورد اليومي)</option>
+            <option value="Recent Quran Review (المراجعة القريبة)|Quran|fajr">📖 Recent Quran Review (المراجعة القريبة)</option>
+            <option value="Old Quran Review (المراجعة البعيدة)|Quran|isha">📖 Old Quran Review (المراجعة البعيدة)</option>
+            <option value="Morning Adhkar &amp; Duha Prayer (أذكار الصباح والضحى)|Quran|prep">🌅 Morning Adhkar &amp; Duha Prayer</option>
+            <option value="Evening Adhkar (أذكار المساء)|Quran|asr">🌇 Evening Adhkar (أذكار المساء)</option>
+            <option value="Witr &amp; Night Reflection (صلاة الوتر)|Quran|isha">🌙 Witr &amp; Night Reflection</option>
+          </optgroup>
+          <optgroup label="💼 Work 08:00-17:00 (مهام العمل)">
+            <option value="Top Priority Deep Work Block (مهمة عمل رئيسية)|Work|work1">💼 Top Priority Deep Work Block</option>
+            <option value="Review Emails &amp; Messages (مراجعة البريد)|Work|work1">📧 Review Emails &amp; Messages</option>
+            <option value="Team Meeting / Follow-up (اجتماع ومتابعة)|Work|dhuhr">🤝 Team Meeting / Follow-up</option>
+            <option value="Report &amp; Documentation (تقرير وتوثيق)|Work|dhuhr">📝 Report &amp; Documentation</option>
+            <option value="End-of-Day Work Wrap-up (إغلاق مهام اليوم)|Work|asr">✅ End-of-Day Work Wrap-up</option>
+          </optgroup>
+          <optgroup label="🌙 Fasting &amp; Health (الصيام والصحة)">
+            <option value="Prepare Suhoor &amp; Intention (السحور ونية الصيام)|Fasting|suhoor">🌙 Prepare Suhoor &amp; Intention</option>
+            <option value="Pre-Iftar Dua &amp; Prep (الدعاء قبل الإفطار)|Fasting|evening">🤲 Pre-Iftar Dua &amp; Prep</option>
+            <option value="20m Walk / Exercise (مشي أو رياضة)|Personal|evening">🏃 20m Walk / Exercise</option>
+          </optgroup>
+          <optgroup label="👤 Personal &amp; Growth (شخصي وتطوير)">
+            <option value="Family Time (وقت العائلة)|Personal|maghrib">👨‍👩‍👧 Family Time (وقت العائلة)</option>
+            <option value="GitHub / Technical Learning (تطوير مهارات تقنية)|Personal|isha">💻 GitHub / Technical Learning</option>
+            <option value="Plan Tomorrow Priorities (تخطيط مهام الغد)|Personal|isha">🗓 Plan Tomorrow Priorities</option>
+          </optgroup>
+        </select>
+        <input id="quickTaskInp" placeholder="Or type custom task (أو اكتب مهمة مخصصة)..." />
         <select id="quickBlockSel"></select>
         <select id="quickTagSel">
           <option value="Work">💼 Work</option>
@@ -295,47 +378,44 @@
       </div>
 
       <div class="day-layout">
+        <div><div id="hourlyBlocks"></div></div>
         <div>
-          <div id="hourlyBlocks"></div>
-        </div>
-
-        <div>
-          <!-- Daily Quran + QZ / Ertiqa -->
           <div class="panel" style="background:var(--quran-bg);border-color:var(--quran-border);">
             <h3>
               <span>📖 Daily Quran &amp; QZ / Ertiqa</span>
-              <span class="ar small" style="font-weight:700;">القرآن اليومي وجمعية تحفيظ القرآن</span>
+              <button id="autoSyncQzBtn" type="button" class="mini-btn primary" title="Auto-refresh daily Quran plan &amp; sync QZ">🔄 Auto-Update</button>
             </h3>
-            <div class="add-row" style="margin-top:0;margin-bottom:8px;">
-              <input id="qzIdInp" placeholder="Enter your QZ Student ID (saved locally)..." />
-              <button id="saveQzIdBtn" class="primary">Save ID</button>
+            <div id="autoQuranPlanBox" style="background:var(--card);border:1px solid var(--quran-border);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12px;"></div>
+            <div class="add-row" style="margin-top:0;margin-bottom:6px;">
+              <input id="qzIdInp" placeholder="QZ Student ID (saved locally)..." />
+              <select id="quranTrackSel" style="max-width:145px;" title="Auto daily track">
+                <option value="juz30">Juz Amma (جزء عمّ)</option>
+                <option value="juz29">Juz Tabarak (تبارك)</option>
+                <option value="khatma">Full Khatma (ختمة)</option>
+              </select>
+              <button id="saveQzIdBtn" class="primary">Save</button>
             </div>
-            <div id="qzLinksBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+            <div id="qzLinksBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
             <div id="quranWirdList" class="tasks"></div>
             <div class="add-row">
-              <input id="quranNoteInp" placeholder="Today's Surah / Ayah note (مثلاً: سورة المطففين ١–١٧)..." />
+              <input id="quranNoteInp" placeholder="Today's Surah / Ayah / QZ Score note..." />
               <button id="saveQuranNoteBtn">Save</button>
             </div>
           </div>
 
-          <!-- Daily Digital & Social Option -->
           <div class="panel" style="background:var(--digital-bg);border-color:var(--digital-border);">
             <h3>
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
                 <input id="digitalEnabledChk" type="checkbox" />
                 <span>📱 Daily Digital &amp; Social Option</span>
               </label>
-              <span class="ar small" style="font-weight:700;">الوقت الرقمي والتواصل</span>
+              <span class="ar small" style="font-weight:700;">الوقت الرقمي</span>
             </h3>
             <div id="digitalBody">
               <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center;">
                 <label class="small">Limit:
                   <select id="digitalLimitSel" style="padding:4px 8px;">
-                    <option value="15">15 min</option>
-                    <option value="30">30 min</option>
-                    <option value="45">45 min</option>
-                    <option value="60">60 min</option>
-                    <option value="90">90 min</option>
+                    <option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option>
                   </select>
                 </label>
                 <label class="small">Window:
@@ -350,15 +430,11 @@
             </div>
           </div>
 
-          <!-- Additional Custom Checklist -->
           <div class="panel">
-            <h3>
-              <span>✅ Additional Daily Checklist</span>
-              <span class="ar small" style="font-weight:700;">قائمة تحقق يومية إضافية</span>
-            </h3>
+            <h3><span>✅ Additional Daily Checklist</span><span class="ar small" style="font-weight:700;">قائمة تحقق يومية</span></h3>
             <div id="customChecklist" class="tasks"></div>
             <div class="add-row">
-              <input id="newChecklistInp" placeholder="Add recurring checklist item (أضف بنداً يومياً)..." />
+              <input id="newChecklistInp" placeholder="Add recurring checklist item..." />
               <button id="addChecklistBtn" class="primary">+ Add</button>
             </div>
           </div>
@@ -366,9 +442,7 @@
       </div>
     </section>
 
-    <!-- ============================================================
-         WEEK RADIAL WHEEL VIEW
-         ============================================================ -->
+    <!-- WEEK WHEEL -->
     <section id="view-week" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <div style="display:flex;gap:6px;align-items:center;">
@@ -376,24 +450,17 @@
           <strong id="weekHeading" style="font-size:16px;"></strong>
           <button id="nextWeekBtn">Next Week &gt;</button>
         </div>
-        <span class="small">Click any day slice on the 7-day wheel to open its 24h Clock &amp; Tasks</span>
+        <span class="small">Click any day slice to open its 24h Clock &amp; Tasks</span>
       </div>
       <div class="split-wheel">
         <div class="wheel-wrap" style="margin-bottom:0;">
           <svg id="weekWheelSvg" viewBox="0 0 420 420" width="400" height="400"></svg>
-          <div class="wheel-legend">
-            <span class="leg-item"><span class="leg-dot" style="background:#10b981"></span>Mon/Thu Fast</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#8b5cf6"></span>White Day (13-15 هـ)</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Workday</span>
-          </div>
         </div>
         <div id="weekCards" class="week-cards"></div>
       </div>
     </section>
 
-    <!-- ============================================================
-         MONTH RADIAL WHEEL + CALENDAR VIEW
-         ============================================================ -->
+    <!-- MONTH WHEEL -->
     <section id="view-month" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <div style="display:flex;gap:6px;align-items:center;">
@@ -402,16 +469,15 @@
           <button id="nextMonthBtn">&gt;</button>
         </div>
         <div style="font-size:12px;">
-          <span class="badge b-green">Mon/Thu الإثنين والخميس</span>
-          <span class="badge b-purple">13-15 Hijri أيام البيض</span>
+          <span class="badge b-green">Mon/Thu</span>
+          <span class="badge b-purple">13-15 Hijri</span>
           <span class="badge b-blue">Ramadan</span>
-          <span class="badge b-red">Eid/Tashriq Excluded</span>
+          <span class="badge b-red">Eid/Tashriq</span>
         </div>
       </div>
       <div class="split-wheel">
         <div class="wheel-wrap" style="margin-bottom:0;">
           <svg id="monthWheelSvg" viewBox="0 0 420 420" width="400" height="400"></svg>
-          <div class="small" style="margin-top:6px;">Click any day wedge (1–31) to open its 24h Clock</div>
         </div>
         <div>
           <div class="cal-grid" id="calHead"></div>
@@ -420,58 +486,128 @@
       </div>
     </section>
 
-    <!-- ============================================================
-         YEAR 12-MONTH RADIAL WHEEL VIEW
-         ============================================================ -->
+    <!-- YEAR WHEEL -->
     <section id="view-year" class="card hidden">
       <div id="yearSummary" style="margin-bottom:12px;font-size:14px;font-weight:700;"></div>
       <div class="split-wheel">
         <div class="wheel-wrap" style="margin-bottom:0;">
           <svg id="yearWheelSvg" viewBox="0 0 420 420" width="400" height="400"></svg>
-          <div class="small" style="margin-top:6px;">Click any month slice (Jan–Dec) to zoom into its Month Wheel</div>
         </div>
         <div id="yearGrid" class="year-grid"></div>
       </div>
     </section>
 
     <!-- ============================================================
-         GOOGLE CALENDAR & MS OUTLOOK SYNC HUB
+         📊 COMPARISON STUDIO (Day / Week / Month / Year — CR22122026 #3)
          ============================================================ -->
+    <section id="view-compare" class="card hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;">📊 Comparison Studio <span class="ar" style="color:var(--accent)">مقارنة الأيام والأسابيع والشهور والسنوات</span></h2>
+          <p class="small" style="margin:3px 0 0;">Compare prayer shifts, fasting durations, White Days, completed tasks, and Quran consistency side-by-side.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="cmpModeBtns">
+          <button type="button" class="cmp-mode primary" data-cmode="day">Day vs Day</button>
+          <button type="button" class="cmp-mode" data-cmode="week">Week vs Week</button>
+          <button type="button" class="cmp-mode" data-cmode="month">Month vs Month</button>
+          <button type="button" class="cmp-mode" data-cmode="year">Year vs Year</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Pickers -->
+      <div id="cmpPickers" class="panel" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;"></div>
+
+      <!-- KPI Comparison Cards -->
+      <div id="cmpKpis" class="cmp-grid" style="margin-bottom:14px;"></div>
+
+      <!-- Visual Dual SVG Chart -->
+      <div class="wheel-wrap">
+        <strong id="cmpChartTitle" style="font-size:14px;margin-bottom:8px;"></strong>
+        <svg id="cmpChartSvg" viewBox="0 0 760 240" width="760" height="240"></svg>
+      </div>
+
+      <!-- Detailed Side-by-Side Table -->
+      <div id="cmpDetailTable" class="panel" style="overflow-x:auto;"></div>
+    </section>
+
+    <!-- SYNC HUB -->
     <section id="view-sync" class="card hidden">
       <h2 style="margin:0 0 6px;font-size:18px;">🔄 Two-Way Calendar Sync: Google Calendar &amp; MS Office / Outlook</h2>
-      <p class="small" style="margin:0 0 14px;">Push your Prayer Times, Sunnah Fasting Days, Work Blocks &amp; Tasks to Google/Outlook — AND import your Google/Outlook meetings right into Barakah Planner!</p>
-
+      <p class="small" style="margin:0 0 14px;">Export Prayers, Fasting Days &amp; Tasks to Google/Outlook — AND import your Google/Outlook meetings into Barakah Planner.</p>
       <div class="sync-grid">
         <div class="panel" style="background:var(--sync-bg);border-color:var(--sync-border);">
           <h3><span>📤 1. Barakah ➔ Google &amp; MS Outlook</span></h3>
-          <p class="small" style="margin:0 0 10px;">Download a standard <strong>.ics</strong> calendar file and import it into <strong>Google Calendar</strong> (Settings ➔ Import) or double-click to open directly in <strong>Microsoft Outlook / MS 365</strong>.</p>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button id="exportDayIcsBtn" class="primary">⬇ Export Selected Day (Prayers + Work + Tasks .ics)</button>
-            <button id="exportMonthIcsBtn" class="accent2">⬇ Export Full Month (Fasting + Prayers + Tasks .ics)</button>
-            <button id="exportYearFastIcsBtn">⬇ Export Full Year Fasting Days (Mon/Thu &amp; 13-15 Hijri .ics)</button>
+            <button id="exportDayIcsBtn" class="primary">⬇ Export Selected Day (.ics)</button>
+            <button id="exportMonthIcsBtn" class="accent2">⬇ Export Full Month (.ics)</button>
+            <button id="exportYearFastIcsBtn">⬇ Export Full Year Fasting Days (.ics)</button>
           </div>
           <div id="quickDirectLinks" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
         </div>
-
         <div class="panel" style="background:var(--quran-bg);border-color:var(--quran-border);">
           <h3><span>📥 2. Google &amp; MS Outlook ➔ Barakah</span></h3>
-          <p class="small" style="margin:0 0 10px;">Export your calendar as <strong>.ics</strong> from Google Calendar or Outlook, then drop/select it here. Every meeting automatically snaps into the exact matching <strong>Date &amp; Prayer/Work Block</strong>!</p>
+          <p class="small" style="margin:0 0 10px;">Import any <strong>.ics</strong> exported from Google Calendar or MS Outlook — events snap into matching Prayer/Work blocks!</p>
           <input id="importIcsFile" type="file" accept=".ics,text/calendar" style="width:100%;margin-bottom:8px;" />
           <div id="importSummary" class="small">No calendar imported yet.</div>
         </div>
       </div>
+    </section>
 
-      <div class="panel" style="margin-top:12px;">
-        <h3><span>⚡ Want Automatic Real-Time 2-Way Sync (Without .ics Files)?</span></h3>
-        <div class="small" style="line-height:1.6;">
-          Because GitHub Pages is a static site, instant <strong>.ics Export/Import + Quick-Add Links</strong> work 100% securely with zero servers.<br/>
-          For <strong>live real-time 2-way sync</strong>, connect <strong>Google Calendar API (OAuth 2.0)</strong> + <strong>Microsoft Graph API (MS 365 / Entra ID)</strong> via a lightweight workflow backend (such as <strong>n8n</strong>, Cloudflare Workers, or Supabase).
+    <!-- ============================================================
+         📋 CHANGE REQUEST TRACKER & REPORT (CR22122026)
+         ============================================================ -->
+    <section id="view-cr" class="card hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;">📋 Change Request Tracking &amp; Modification Report <span class="badge b-accent">CR22122026</span></h2>
+          <p class="small" style="margin:3px 0 0;">Formal audit log of every portal Change Request (CR), status, deliverables, and linked GitHub releases.</p>
+        </div>
+        <div class="no-print" style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button id="exportCrMdBtn" class="primary">⬇ Export CR Report (.md)</button>
+          <button id="printCrBtn" class="accent2">🖨 Print / Save PDF</button>
+        </div>
+      </div>
+
+      <!-- CR Summary KPIs -->
+      <div id="crSummaryGrid" class="cmp-grid" style="margin-bottom:14px;"></div>
+
+      <!-- CR Audit Table -->
+      <div class="panel" style="overflow-x:auto;">
+        <table class="cr-table">
+          <thead>
+            <tr>
+              <th>CR Sequence</th>
+              <th>Date</th>
+              <th>Release</th>
+              <th>Status</th>
+              <th>Scope &amp; Modifications</th>
+              <th>GitHub Link</th>
+            </tr>
+          </thead>
+          <tbody id="crTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Log New Change Request Locally -->
+      <div class="panel no-print">
+        <h3><span>➕ Log New Change Request (CRddmmyyyy)</span><span class="ar small">إضافة طلب تعديل جديد</span></h3>
+        <div class="add-row">
+          <input id="newCrId" placeholder="CR ID (e.g. CR25122026)" style="max-width:170px;" />
+          <input id="newCrScope" placeholder="Modification summary / scope..." />
+          <select id="newCrStatus" style="max-width:140px;">
+            <option value="Planned">Planned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Implemented ✅">Implemented ✅</option>
+          </select>
+          <button id="addCrBtn" class="primary">+ Add CR</button>
         </div>
       </div>
     </section>
 
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
+      <span>•</span>
+      <span class="mono">CR22122026 (v1.3.0)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -480,29 +616,108 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
+  <audio id="adhanAudio" preload="none"></audio>
+
+  <!-- 🎬 PRESENTATION MODE OVERLAY FOR AK 24-HOUR RADIAL CLOCK (CR22122026 #4) -->
+  <div id="presOverlay" class="pres-overlay hidden">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;max-width:1240px;width:100%;margin:0 auto;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge b-accent" style="font-size:13px;padding:4px 10px;">AK PRESENTATION</span>
+        <strong id="presDateTitle" style="font-size:17px;"></strong>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span id="presLiveClock" class="mono" style="font-size:16px;font-weight:900;color:var(--accent);">--:--:--</span>
+        <button id="presPrevStepBtn" type="button">&lt; Prev Slide</button>
+        <button id="presNextStepBtn" type="button" class="primary">Next Slide &gt;</button>
+        <button id="presAutoPlayBtn" type="button" class="accent2">▶ Auto Play</button>
+        <button id="presFullBtn" type="button">⛶ Fullscreen</button>
+        <button id="presCloseBtn" type="button" class="danger">✕ Close</button>
+      </div>
+    </div>
+    <div class="pres-stage">
+      <div class="wheel-wrap" style="margin:0;padding:18px;">
+        <svg id="presWheelSvg" viewBox="0 0 560 440" width="600" height="470"></svg>
+      </div>
+      <div class="pres-slide-card">
+        <div id="presStepBadge" class="badge b-accent" style="font-size:12px;">Slide 1 / 7</div>
+        <h2 id="presStepTitle" style="margin:10px 0 6px;font-size:22px;"></h2>
+        <div id="presStepTime" class="mono" style="font-size:16px;font-weight:800;color:var(--accent);margin-bottom:10px;"></div>
+        <p id="presStepDesc" style="font-size:14px;line-height:1.65;color:var(--muted);margin:0 0 14px;"></p>
+        <div id="presStepTasks" class="tasks"></div>
+        <div id="presStepFooter" class="small" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">Use ← / → Arrow Keys to navigate slides • Press Esc to exit</div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const CITIES = {
-      riyadh:   { name: 'Riyadh (الرياض)',    lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.5, isha: 0,    ishaMin: 90 },
-      makkah:   { name: 'Makkah (مكة)',       lat: 21.3891, lng: 39.8579, tz: 3, fajr: 18.5, isha: 0,    ishaMin: 90 },
-      cairo:    { name: 'Cairo (القاهرة)',    lat: 30.0444, lng: 31.2357, tz: 2, fajr: 19.5, isha: 17.5, ishaMin: 0  },
-      dubai:    { name: 'Dubai (دبي)',        lat: 25.2048, lng: 55.2708, tz: 4, fajr: 18.5, isha: 0,    ishaMin: 90 },
-      istanbul: { name: 'Istanbul (إسطنبول)', lat: 41.0082, lng: 28.9784, tz: 3, fajr: 18.0, isha: 17.0, ishaMin: 0  },
-      london:   { name: 'London (لندن)',      lat: 51.5072, lng: -0.1276, tz: 0, fajr: 15.0, isha: 15.0, ishaMin: 0  }
+    const COUNTRIES = {
+      sa: { name: 'Saudi Arabia (السعودية)', cities: {
+        riyadh:  { name: 'Riyadh (الرياض)',   lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.5, isha: 0, ishaMin: 90 },
+        makkah:  { name: 'Makkah (مكة)',      lat: 21.3891, lng: 39.8579, tz: 3, fajr: 18.5, isha: 0, ishaMin: 90 },
+        madinah: { name: 'Madinah (المدينة)', lat: 24.4672, lng: 39.6111, tz: 3, fajr: 18.5, isha: 0, ishaMin: 90 },
+        jeddah:  { name: 'Jeddah (جدة)',      lat: 21.4858, lng: 39.1925, tz: 3, fajr: 18.5, isha: 0, ishaMin: 90 },
+        dammam:  { name: 'Dammam (الدمام)',   lat: 26.4207, lng: 50.0888, tz: 3, fajr: 18.5, isha: 0, ishaMin: 90 }
+      }},
+      eg: { name: 'Egypt (مصر)', cities: {
+        cairo:      { name: 'Cairo (القاهرة)',         lat: 30.0444, lng: 31.2357, tz: 2, fajr: 19.5, isha: 17.5, ishaMin: 0 },
+        alexandria: { name: 'Alexandria (الإسكندرية)', lat: 31.2001, lng: 29.9187, tz: 2, fajr: 19.5, isha: 17.5, ishaMin: 0 },
+        mansoura:   { name: 'Mansoura (المنصورة)',     lat: 31.0409, lng: 31.3785, tz: 2, fajr: 19.5, isha: 17.5, ishaMin: 0 }
+      }},
+      ae: { name: 'UAE (الإمارات)', cities: {
+        dubai:    { name: 'Dubai (دبي)',        lat: 25.2048, lng: 55.2708, tz: 4, fajr: 18.5, isha: 0, ishaMin: 90 },
+        abudhabi: { name: 'Abu Dhabi (أبوظبي)', lat: 24.4539, lng: 54.3773, tz: 4, fajr: 18.5, isha: 0, ishaMin: 90 }
+      }},
+      kw: { name: 'Kuwait (الكويت)', cities: { kuwait: { name: 'Kuwait City (الكويت)', lat: 29.3759, lng: 47.9774, tz: 3, fajr: 18.0, isha: 17.5, ishaMin: 0 } } },
+      qa: { name: 'Qatar (قطر)', cities: { doha: { name: 'Doha (الدوحة)', lat: 25.2854, lng: 51.5310, tz: 3, fajr: 18.0, isha: 0, ishaMin: 90 } } },
+      jo: { name: 'Jordan (الأردن)', cities: { amman: { name: 'Amman (عمّان)', lat: 31.9454, lng: 35.9284, tz: 3, fajr: 18.0, isha: 18.0, ishaMin: 0 } } },
+      tr: { name: 'Turkey (تركيا)', cities: {
+        istanbul: { name: 'Istanbul (إسطنبول)', lat: 41.0082, lng: 28.9784, tz: 3, fajr: 18.0, isha: 17.0, ishaMin: 0 },
+        ankara:   { name: 'Ankara (أنقرة)',     lat: 39.9334, lng: 32.8597, tz: 3, fajr: 18.0, isha: 17.0, ishaMin: 0 }
+      }},
+      ma: { name: 'Morocco (المغرب)', cities: {
+        casablanca: { name: 'Casablanca (الدار البيضاء)', lat: 33.5731, lng: -7.5898, tz: 1, fajr: 19.0, isha: 17.0, ishaMin: 0 },
+        rabat:      { name: 'Rabat (الرباط)',             lat: 34.0209, lng: -6.8416, tz: 1, fajr: 19.0, isha: 17.0, ishaMin: 0 }
+      }},
+      uk: { name: 'United Kingdom (بريطانيا)', cities: {
+        london:     { name: 'London (لندن)',         lat: 51.5072, lng: -0.1276, tz: 0, fajr: 15.0, isha: 15.0, ishaMin: 0 },
+        birmingham: { name: 'Birmingham (برمنغهام)', lat: 52.4862, lng: -1.8904, tz: 0, fajr: 15.0, isha: 15.0, ishaMin: 0 }
+      }},
+      us: { name: 'United States (أمريكا)', cities: {
+        newyork: { name: 'New York (نيويورك)', lat: 40.7128, lng: -74.0060, tz: -5, fajr: 15.0, isha: 15.0, ishaMin: 0 },
+        chicago: { name: 'Chicago (شيكاغو)',   lat: 41.8781, lng: -87.6298, tz: -6, fajr: 15.0, isha: 15.0, ishaMin: 0 }
+      }},
+      my: { name: 'Malaysia (ماليزيا)', cities: { kl: { name: 'Kuala Lumpur (كوالالمبور)', lat: 3.1390, lng: 101.6869, tz: 8, fajr: 20.0, isha: 18.0, ishaMin: 0 } } },
+      pk: { name: 'Pakistan (باكستان)', cities: {
+        karachi:   { name: 'Karachi (كراتشي)',     lat: 24.8607, lng: 67.0011, tz: 5, fajr: 18.0, isha: 18.0, ishaMin: 0 },
+        islamabad: { name: 'Islamabad (إسلام آباد)', lat: 33.6844, lng: 73.0479, tz: 5, fajr: 18.0, isha: 18.0, ishaMin: 0 }
+      }}
     };
+
+    const ADHAN_URLS = {
+      makkah:  'https://cdn.aladhan.com/audio/adhans/a1.mp3',
+      madinah: 'https://cdn.aladhan.com/audio/adhans/a2.mp3'
+    };
+
+    const BUILTIN_CRS = [
+      { id: 'CR22122026', date: '2026-12-22', release: 'v1.3.0', status: 'Implemented ✅', scope: '1) Automatic Adhan audio & countdown alerts • 2) Auto GPS + Manual Country/City + Custom Lat/Lng • 3) Day/Week/Month/Year Comparison Studio • 4) Presentation Mode + Slide Walkthrough for AK 24h Radial Clock • 5) Categorized Quick-Select Task Dropdown • 6) Auto-Updating Daily Quran Schedule & QZ/Ertiqa sync • + CR Tracking Report.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/9' },
+      { id: 'CR21122026-C', date: '2026-12-21', release: 'v1.2.0', status: 'Implemented ✅', scope: 'AK geometric logo & favicon, 5 one-click themes, 4 AK Radial Time Wheels (Day 24h Clock, Week, Month, Year), and Two-Way Google Calendar / MS Outlook .ics sync.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/pull/8' },
+      { id: 'CR21122026-B', date: '2026-12-21', release: 'v1.1.0', status: 'Implemented ✅', scope: 'Working Time (08:00-17:00), Daily Digital/Social option, Additional Custom Checklists, Quick-Add Task Manager, and privacy-safe QZ/Ertiqa Quran links.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/pull/6' },
+      { id: 'CR21122026-A', date: '2026-12-21', release: 'v1.0.0', status: 'Implemented ✅', scope: 'Initial Barakah Planner release: Sunnah Fasting Engine (Mon/Thu + 13-15 Hijri + Eid/Tashriq exclusions), Astronomical Prayer Engine, CI/CD & GitHub Pages.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/releases/tag/v1.0.0' }
+    ];
+
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const QURAN_WIRD = [
-      { id: 'hifz',   label: 'New Memorization (الحفظ الجديد)' },
-      { id: 'near',   label: 'Recent Review (المراجعة القريبة)' },
-      { id: 'far',    label: 'Old Review (المراجعة البعيدة)' },
+      { id: 'hifz', label: 'New Memorization (الحفظ الجديد)' },
+      { id: 'near', label: 'Recent Review (المراجعة القريبة)' },
+      { id: 'far', label: 'Old Review (المراجعة البعيدة)' },
       { id: 'tilawa', label: 'Daily Tilawah (التلاوة اليومية)' }
     ];
     const DIGITAL_ITEMS = [
       { id: 'no_fajr_phone', label: 'No phone scrolling before Fajr (لا جوال قبل الفجر)' },
-      { id: 'within_limit',  label: 'Stayed within daily social budget (الالتزام بالحد اليومي)' },
-      { id: 'digital_sunset',label: 'Screens off 30 min before sleep (إغلاق الشاشات قبل النوم)' }
+      { id: 'within_limit', label: 'Stayed within daily social budget (الالتزام بالحد اليومي)' },
+      { id: 'digital_sunset', label: 'Screens off 30 min before sleep (إغلاق الشاشات قبل النوم)' }
     ];
     const DEFAULT_CHECKLIST = [
       'Morning Adhkar (أذكار الصباح)',
@@ -515,27 +730,56 @@
     const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
     const pad2 = n => String(n).padStart(2, '0');
     const toMins = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
-    const fmt12 = hhmm => { const [h, m] = hhmm.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; const h12 = h % 12 === 0 ? 12 : h % 12; return `${pad2(h12)}:${pad2(m)} ${ap}`; };
+    const fmtDur = mins => { const sign = mins < 0 ? '-' : ''; const a = Math.abs(mins); return `${sign}${Math.floor(a/60)}h ${pad2(a%60)}m`; };
+    const fmt12 = hhmm => { const [h, m] = hhmm.split(':').map(Number); return `${pad2(h%12===0?12:h%12)}:${pad2(m)} ${h>=12?'PM':'AM'}`; };
     const escIcs = s => String(s || '').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
-
-    // Geometry Helpers for AK Radial Wheels
     const polar = (cx, cy, r, a) => ({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    const minToRad = mins => (mins / 1440) * Math.PI * 2 - Math.PI / 2;
+
     function annularArc(cx, cy, rIn, rOut, a1, a2) {
-      let span = a2 - a1;
-      if (span < 0) span += Math.PI * 2;
-      if (span >= Math.PI * 1.999) span = Math.PI * 1.999;
-      const end = a1 + span;
-      const large = span > Math.PI ? 1 : 0;
-      const p1 = polar(cx, cy, rOut, a1), p2 = polar(cx, cy, rOut, end);
-      const p3 = polar(cx, cy, rIn, end), p4 = polar(cx, cy, rIn, a1);
+      let span = a2 - a1; if (span < 0) span += Math.PI * 2; if (span >= Math.PI * 1.999) span = Math.PI * 1.999;
+      const end = a1 + span, large = span > Math.PI ? 1 : 0;
+      const p1 = polar(cx, cy, rOut, a1), p2 = polar(cx, cy, rOut, end), p3 = polar(cx, cy, rIn, end), p4 = polar(cx, cy, rIn, a1);
       return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} L ${p3.x.toFixed(1)} ${p3.y.toFixed(1)} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x.toFixed(1)} ${p4.y.toFixed(1)} Z`;
     }
-    const minToRad = mins => (mins / 1440) * Math.PI * 2 - Math.PI / 2; // 00:00 at TOP, clockwise!
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    // ============================================================
+    // LOCATION & ASTRONOMICAL PRAYER ENGINE
+    // ============================================================
+    const loadJson = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } };
+    const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    let prefs = loadJson('barakah_prefs_v3', {
+      theme: 'emerald', locMode: 'manual', country: 'sa', city: 'riyadh',
+      autoLoc: null, customLoc: { name: 'Custom City', lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.0, isha: 17.5, ishaMin: 0 },
+      adhanEnabled: true, adhanVoice: 'makkah',
+      workEnabled: true, workStart: '08:00', workEnd: '17:00',
+      digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
+      qzStudentId: '', quranTrack: 'juz30', lastQzSync: '', customItems: DEFAULT_CHECKLIST, customCrs: []
+    });
+    // Migrate v2 prefs smoothly if present
+    const oldV2 = loadJson('barakah_prefs_v2', null);
+    if (oldV2 && !localStorage.getItem('barakah_prefs_v3')) {
+      prefs.theme = oldV2.theme || prefs.theme;
+      prefs.qzStudentId = oldV2.qzStudentId || '';
+      prefs.customItems = oldV2.customItems || DEFAULT_CHECKLIST;
+      prefs.workStart = oldV2.workStart || '08:00';
+      prefs.workEnd = oldV2.workEnd || '17:00';
+    }
+    let dailyData = loadJson('barakah_daily_v2', {});
+    let state = { view: 'day', year: new Date().getFullYear(), month: new Date().getMonth(), day: new Date().getDate(), cmpMode: 'day' };
+
+    function getActiveLocation() {
+      if (prefs.locMode === 'auto' && prefs.autoLoc) return prefs.autoLoc;
+      if (prefs.locMode === 'custom' && prefs.customLoc) return prefs.customLoc;
+      const co = COUNTRIES[prefs.country] || COUNTRIES.sa;
+      return co.cities[prefs.city] || Object.values(co.cities)[0];
     }
 
     function getHijri(date) {
@@ -556,8 +800,8 @@
       return { fast: reasons.length > 0, forbidden: false, kind: isWhite ? 'white' : (reasons.length ? 'fast' : ''), reasons, hijri: h };
     }
 
-    function calcPrayers(date, key) {
-      const c = CITIES[key] || CITIES.riyadh;
+    function calcPrayers(date, loc = getActiveLocation()) {
+      const c = { lat: +loc.lat, lng: +loc.lng, tz: +loc.tz, fajr: loc.fajr ?? 18.0, isha: loc.isha ?? 17.5, ishaMin: loc.ishaMin ?? 0 };
       const jd = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + 2440587.5;
       const d = jd - 2451545.0, g = rad((357.529 + 0.98560028 * d) % 360), q = (280.459 + 0.98564736 * d) % 360;
       const L = rad((q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360), e = rad(23.439 - 0.00000036 * d);
@@ -569,6 +813,97 @@
       const fajr = dhuhr - ha(-c.fajr), sunrise = dhuhr - ha(-0.833), asr = dhuhr + ha(deg(Math.atan(1/(1+Math.tan(Math.abs(rad(c.lat)-decl)))))), maghrib = dhuhr + ha(-0.833), isha = c.ishaMin ? maghrib + c.ishaMin/60 : dhuhr + ha(-c.isha);
       return { fajr: fmt(fajr), sunrise: fmt(sunrise), dhuhr: fmt(dhuhr), asr: fmt(asr), maghrib: fmt(maghrib), isha: fmt(isha) };
     }
+
+    // ============================================================
+    // 🔔 ADHAN AUDIO ENGINE (MP3 + Offline Web Audio Chime + Custom MP3)
+    // ============================================================
+    let customAudioUrl = null;
+    let audioCtx = null;
+    let lastFiredPrayerKey = '';
+    const audioEl = document.getElementById('adhanAudio');
+
+    function playOfflineChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [392.0, 440.0, 523.25, 493.88, 440.0, 392.0, 329.63, 392.0];
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.42);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.42);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.42 + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.42 + 0.39);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.42); osc.stop(now + idx * 0.42 + 0.4);
+        });
+      } catch (e) { console.warn('Audio chime error', e); }
+    }
+
+    function playAdhan(prayerName = 'Prayer') {
+      document.getElementById('stopAdhanBtn').classList.remove('hidden');
+      showToast(`🕌 Adhan Time: ${prayerName} — حان الآن موعد أذان ${prayerName}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(`AK Barakah Planner — ${prayerName} Adhan`, { body: `It is now time for ${prayerName} prayer.` });
+      }
+      if (prefs.adhanVoice === 'chime') {
+        playOfflineChime();
+        setTimeout(() => document.getElementById('stopAdhanBtn').classList.add('hidden'), 3600);
+        return;
+      }
+      const src = prefs.adhanVoice === 'custom' && customAudioUrl ? customAudioUrl : (ADHAN_URLS[prefs.adhanVoice] || ADHAN_URLS.makkah);
+      audioEl.src = src;
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => {
+        showToast('Playing offline Adhan chime (browser blocked remote audio)');
+        playOfflineChime();
+      });
+    }
+
+    function stopAdhan() {
+      audioEl.pause(); audioEl.currentTime = 0;
+      document.getElementById('stopAdhanBtn').classList.add('hidden');
+    }
+    audioEl.onended = () => document.getElementById('stopAdhanBtn').classList.add('hidden');
+
+    function tickAdhanClock() {
+      const now = new Date();
+      const todayP = calcPrayers(now);
+      const list = [
+        ['Fajr (الفجر)', todayP.fajr], ['Dhuhr (الظهر)', todayP.dhuhr],
+        ['Asr (العصر)', todayP.asr], ['Maghrib (المغرب)', todayP.maghrib], ['Isha (العشاء)', todayP.isha]
+      ];
+      const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const curHHMM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      let next = null;
+      for (const [nm, tm] of list) {
+        const pSec = toMins(tm) * 60;
+        if (prefs.adhanEnabled && tm === curHHMM) {
+          const fireKey = `${dateKey(now.getFullYear(), now.getMonth(), now.getDate())}-${nm}`;
+          if (lastFiredPrayerKey !== fireKey) { lastFiredPrayerKey = fireKey; playAdhan(nm); }
+        }
+        if (pSec > curSec && !next) next = { nm, diff: pSec - curSec, tm };
+      }
+      if (!next) {
+        const tomP = calcPrayers(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
+        next = { nm: 'Fajr (الفجر)', diff: (86400 - curSec) + toMins(tomP.fajr) * 60, tm: tomP.fajr };
+      }
+      const h = Math.floor(next.diff / 3600), m = Math.floor((next.diff % 3600) / 60), s = next.diff % 60;
+      document.getElementById('nextPrayerCountdown').textContent = `Next: ${next.nm} (${fmt12(next.tm)}) in ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    }
+
+    // ============================================================
+    // CORE PLANNER + RADIAL WHEELS
+    // ============================================================
+    const dateKey = (y = state.year, m = state.month, d = state.day) => `${y}-${pad2(m+1)}-${pad2(d)}`;
+    function getDayStore(k = dateKey()) {
+      if (!dailyData[k]) dailyData[k] = { tasks: {}, quran: {}, quranNote: '', digital: {}, custom: {} };
+      return dailyData[k];
+    }
+    const persistAll = () => { saveJson('barakah_prefs_v3', prefs); saveJson('barakah_daily_v2', dailyData); };
 
     function getBlocks(p, isFast, workCfg) {
       const blocks = [];
@@ -584,16 +919,16 @@
         if (wEndBeforeMaghrib) {
           blocks.push(
             { id:'asr',     start:p.asr, end:workCfg.end,     range:`${p.asr} - ${workCfg.end}`,     title:'Work Wrap-up + Asr Prayer (صلاة العصر وإغلاق العمل)', focus:'Asr prayer, finish tasks & close workday', isWork:true },
-            { id:'evening', start:workCfg.end, end:p.maghrib, range:`${workCfg.end} - ${p.maghrib}`, title:isFast ? 'Post-Work & Pre-Iftar Dua (ما بعد العمل وتجهيز الإفطار)' : 'Post-Work & Evening Adhkar (أذكار المساء والعودة)', focus:isFast ? 'Evening Adhkar, Dua & Iftar prep' : 'Commute, walk & evening Adhkar', isWork:false }
+            { id:'evening', start:workCfg.end, end:p.maghrib, range:`${workCfg.end} - ${p.maghrib}`, title:isFast ? 'Post-Work & Pre-Iftar Dua' : 'Post-Work & Evening Adhkar', focus:isFast ? 'Evening Adhkar, Dua & Iftar prep' : 'Commute, walk & evening Adhkar', isWork:false }
           );
         } else {
-          blocks.push({ id:'asr', start:p.asr, end:p.maghrib, title:'Work Wrap-up + Asr -> Maghrib (العصر ونهاية العمل)', range:`${p.asr} - ${p.maghrib}`, focus:isFast ? 'Close work, Asr & prepare for Iftar' : 'Close work, Asr & evening Adhkar', isWork:true });
+          blocks.push({ id:'asr', start:p.asr, end:p.maghrib, title:'Work Wrap-up + Asr -> Maghrib', range:`${p.asr} - ${p.maghrib}`, focus:'Close work, Asr & prepare for Maghrib', isWork:true });
         }
       } else {
         blocks.push(
           { id:'morning', start:p.sunrise, end:p.dhuhr, range:`${p.sunrise} - ${p.dhuhr}`, title:'Sunrise -> Dhuhr (الفترة الصباحية)', focus:'Personal projects, errands & family', isWork:false },
           { id:'dhuhr',   start:p.dhuhr, end:p.asr,     range:`${p.dhuhr} - ${p.asr}`,     title:'Dhuhr -> Asr (الظهر والقيلولة)', focus:'Dhuhr prayer, lunch & Qailulah', isWork:false },
-          { id:'asr',     start:p.asr, end:p.maghrib,   range:`${p.asr} - ${p.maghrib}`,   title:isFast ? 'Asr -> Maghrib (أذكار المساء وتجهيز الإفطار)' : 'Asr -> Maghrib (أذكار المساء ومراجعة اليوم)', focus:isFast ? 'Light tasks & Dua before Iftar' : 'Reading & evening Adhkar', isWork:false }
+          { id:'asr',     start:p.asr, end:p.maghrib,   range:`${p.asr} - ${p.maghrib}`,   title:isFast ? 'Asr -> Maghrib (تجهيز الإفطار)' : 'Asr -> Maghrib (أذكار المساء)', focus:'Reading & evening Adhkar', isWork:false }
         );
       }
       blocks.push(
@@ -603,334 +938,55 @@
       return blocks;
     }
 
-    // ============================================================
-    // 1. DAY 24-HOUR RADIAL CLOCK (Matches Your AK Sketch!)
-    // ============================================================
     function renderDayWheel(dt, p, f) {
       const svg = document.getElementById('dayWheelSvg');
       const cx = 280, cy = 220, r = 132;
-
       const sleepEnd = f.fast ? Math.max(0, toMins(p.fajr) - 45) : toMins(p.fajr);
-      const suhoorStart = sleepEnd;
-      let html = `
-        <defs>
-          <marker id="prayerArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--prayer-arrow)" />
-          </marker>
-        </defs>`;
-
-      // Background base ring
+      let html = `<defs><marker id="prayerArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--prayer-arrow)" /></marker></defs>`;
       html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="var(--border)" stroke-width="2" />`;
-
-      // Colored time arcs (Sleep, Suhoor, Fajr Barakah, Work 8-5)
       html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(23*60), minToRad(sleepEnd))}" fill="#38bdf8" fill-opacity="0.22" />`;
-      if (f.fast) {
-        html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(suhoorStart), minToRad(toMins(p.fajr)))}" fill="#8b5cf6" fill-opacity="0.32" />`;
-      }
+      if (f.fast) html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(sleepEnd), minToRad(toMins(p.fajr)))}" fill="#8b5cf6" fill-opacity="0.32" />`;
       html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(toMins(p.fajr)), minToRad(toMins(p.sunrise)))}" fill="#10b981" fill-opacity="0.35" />`;
-      if (prefs.workEnabled) {
-        html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(toMins(prefs.workStart)), minToRad(toMins(prefs.workEnd)))}" fill="#f59e0b" fill-opacity="0.28" />`;
-      }
+      if (prefs.workEnabled) html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(toMins(prefs.workStart)), minToRad(toMins(prefs.workEnd)))}" fill="#f59e0b" fill-opacity="0.28" />`;
 
-      // 8 Radial Axis Spokes (24:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00, 21:00)
-      const spokes = [
-        { h: 0,  t24: '24:00', t12: '12 AM Midnight' },
-        { h: 3,  t24: '03:00', t12: '3 AM' },
-        { h: 6,  t24: '06:00', t12: '6 AM' },
-        { h: 9,  t24: '09:00', t12: '9 AM' },
-        { h: 12, t24: '12:00', t12: '12 PM Noon' },
-        { h: 15, t24: '15:00', t12: '3 PM' },
-        { h: 18, t24: '18:00', t12: '6 PM' },
-        { h: 21, t24: '21:00', t12: '9 PM' }
-      ];
-      spokes.forEach(s => {
-        const a = minToRad(s.h * 60);
-        const outer = polar(cx, cy, r + 24, a);
-        const lbl = polar(cx, cy, r + 48, a);
-        html += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1.5" />`;
+      [
+        { h: 0, t24: '24:00', t12: '12 AM Midnight' }, { h: 3, t24: '03:00', t12: '3 AM' },
+        { h: 6, t24: '06:00', t12: '6 AM' }, { h: 9, t24: '09:00', t12: '9 AM' },
+        { h: 12, t24: '12:00', t12: '12 PM Noon' }, { h: 15, t24: '15:00', t12: '3 PM' },
+        { h: 18, t24: '18:00', t12: '6 PM' }, { h: 21, t24: '21:00', t12: '9 PM' }
+      ].forEach(s => {
+        const a = minToRad(s.h * 60), outer = polar(cx, cy, r + 24, a), lbl = polar(cx, cy, r + 48, a);
         const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : (Math.cos(a) > 0 ? 'start' : 'end');
-        const lx = lbl.x + (anchor === 'start' ? -4 : (anchor === 'end' ? 4 : 0));
-        html += `<text x="${lx.toFixed(1)}" y="${(lbl.y - 3).toFixed(1)}" text-anchor="${anchor}" fill="var(--accent)" font-size="11.5" font-weight="800" font-family="ui-monospace,monospace">${s.t24}</text>`;
-        html += `<text x="${lx.toFixed(1)}" y="${(lbl.y + 10).toFixed(1)}" text-anchor="${anchor}" fill="var(--muted)" font-size="10.5" font-weight="600">${s.t12}</text>`;
+        html += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1.5" />`;
+        html += `<text x="${lbl.x.toFixed(1)}" y="${(lbl.y - 3).toFixed(1)}" text-anchor="${anchor}" fill="var(--accent)" font-size="11.5" font-weight="800" font-family="ui-monospace,monospace">${s.t24}</text>`;
+        html += `<text x="${lbl.x.toFixed(1)}" y="${(lbl.y + 10).toFixed(1)}" text-anchor="${anchor}" fill="var(--muted)" font-size="10.5" font-weight="600">${s.t12}</text>`;
       });
 
-      // Outer 24-hour tick marks
-      for (let h = 0; h < 24; h++) {
-        const a = minToRad(h * 60);
-        const p1 = polar(cx, cy, r - 4, a), p2 = polar(cx, cy, r + 4, a);
-        html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="var(--border)" stroke-width="${h%3===0?2:1}" />`;
-      }
-
-      // 5 Red Prayer Arrows from Center (Just like your sketch!)
-      const prayers = [
-        { name: 'Fajr',    tm: p.fajr,    nudge: 16 },
-        { name: 'Dhuhr',   tm: p.dhuhr,   nudge: 16 },
-        { name: 'Asr',     tm: p.asr,     nudge: 16 },
-        { name: 'Maghrib', tm: p.maghrib, nudge: 16 },
-        { name: 'Isha',    tm: p.isha,    nudge: 28 }
-      ];
-      prayers.forEach(pr => {
-        const a = minToRad(toMins(pr.tm));
-        const tip = polar(cx, cy, r - 6, a);
-        const pt = polar(cx, cy, r + pr.nudge, a);
+      [{ name:'Fajr', tm:p.fajr, nudge:16 }, { name:'Dhuhr', tm:p.dhuhr, nudge:16 }, { name:'Asr', tm:p.asr, nudge:16 }, { name:'Maghrib', tm:p.maghrib, nudge:16 }, { name:'Isha', tm:p.isha, nudge:28 }].forEach(pr => {
+        const a = minToRad(toMins(pr.tm)), tip = polar(cx, cy, r - 6, a), pt = polar(cx, cy, r + pr.nudge, a);
         const anchor = Math.cos(a) >= 0 ? 'start' : 'end';
         html += `<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="var(--prayer-arrow)" stroke-width="2.2" marker-end="url(#prayerArrow)" />`;
         html += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="${anchor}" fill="var(--prayer-arrow)" font-size="11" font-weight="800">${pr.name} ${fmt12(pr.tm)}</text>`;
       });
 
-      // Live current-time hand if viewing today
       const now = new Date();
       if (now.getFullYear() === dt.getFullYear() && now.getMonth() === dt.getMonth() && now.getDate() === dt.getDate()) {
-        const na = minToRad(now.getHours() * 60 + now.getMinutes());
-        const np = polar(cx, cy, r - 28, na);
+        const np = polar(cx, cy, r - 28, minToRad(now.getHours() * 60 + now.getMinutes()));
         html += `<line x1="${cx}" y1="${cy}" x2="${np.x.toFixed(1)}" y2="${np.y.toFixed(1)}" stroke="var(--text)" stroke-width="2.5" stroke-dasharray="4 3" />`;
       }
-
-      // Center AK Hub
-      html += `<circle cx="${cx}" cy="${cy}" r="18" fill="var(--accent)" stroke="var(--card)" stroke-width="3" />`;
-      html += `<text x="${cx}" y="${cy + 4.5}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">AK</text>`;
-
+      html += `<circle cx="${cx}" cy="${cy}" r="18" fill="var(--accent)" stroke="var(--card)" stroke-width="3" /><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">AK</text>`;
       svg.innerHTML = html;
     }
 
-    // ============================================================
-    // 2. WEEK 7-DAY RADIAL WHEEL
-    // ============================================================
-    function getWeekStart(dt) {
-      const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 12);
-      s.setDate(s.getDate() - s.getDay());
-      return s;
-    }
-
-    function renderWeek() {
-      const cur = new Date(state.year, state.month, state.day, 12);
-      const start = getWeekStart(cur);
-      const end = new Date(start); end.setDate(end.getDate() + 6);
-      document.getElementById('weekHeading').textContent = `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} – ${SHORT_MONTHS[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
-
-      const cx = 210, cy = 210, rIn = 64, rOut = 166;
-      const step = (Math.PI * 2) / 7;
-      let svgHtml = '', cardsHtml = '';
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(start); d.setDate(start.getDate() + i);
-        const f = getFasting(d);
-        const isSel = d.getFullYear()===state.year && d.getMonth()===state.month && d.getDate()===state.day;
-        const a1 = i * step - Math.PI / 2, a2 = (i + 1) * step - Math.PI / 2, mid = (a1 + a2) / 2;
-        const fill = f.kind==='white' ? '#8b5cf6' : (f.kind==='ramadan' ? '#3b82f6' : (f.kind==='forbidden' ? '#ef4444' : (f.fast ? '#10b981' : (i<=4 ? '#f59e0b' : '#94a3b8'))));
-        const op = f.fast ? 0.34 : 0.18;
-
-        svgHtml += `<path class="wheel-slice" onclick="jumpDate(${d.getFullYear()},${d.getMonth()},${d.getDate()})" d="${annularArc(cx, cy, rIn, rOut, a1 + 0.025, a2 - 0.025)}" fill="${fill}" fill-opacity="${isSel ? 0.52 : op}" stroke="${isSel ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isSel ? 3 : 1.3}" />`;
-        const lp = polar(cx, cy, (rIn + rOut) / 2, mid);
-        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y - 6).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" pointer-events="none">${DAYS_SHORT[i]}</text>`;
-        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + 9).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700" pointer-events="none">${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</text>`;
-        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + 23).toFixed(1)}" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-weight="700" pointer-events="none">${f.hijri.day}/${f.hijri.month} هـ</text>`;
-
-        const bClass = f.kind==='white' ? 'b-purple' : (f.kind==='ramadan' ? 'b-blue' : (f.kind==='forbidden' ? 'b-red' : 'b-green'));
-        const k = dateKey(d.getFullYear(), d.getMonth(), d.getDate());
-        const tCount = dailyData[k] ? Object.values(dailyData[k].tasks || {}).reduce((s, arr) => s + arr.length, 0) : 0;
-        cardsHtml += `<div class="week-day-card ${isSel?'selected':''}" onclick="jumpDate(${d.getFullYear()},${d.getMonth()},${d.getDate()})">
-          <div style="display:flex;justify-content:space-between;font-weight:800;"><span>${DAYS_SHORT[i]} ${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</span><span class="small">${f.hijri.day}/${f.hijri.month} هـ</span></div>
-          <div style="margin-top:4px;">${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge b-accent">Regular Day</span>'} ${i<=4?'<span class="badge b-amber">💼 8-5</span>':''}</div>
-          <div class="small" style="margin-top:6px;">Planned tasks: <strong>${tCount}</strong></div>
-        </div>`;
-      }
-
-      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="var(--card)" stroke="var(--accent)" stroke-width="2" />`;
-      svgHtml += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="900">AK WEEK</text>`;
-      svgHtml += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted)" font-size="11">7-Day Wheel</text>`;
-
-      document.getElementById('weekWheelSvg').innerHTML = svgHtml;
-      document.getElementById('weekCards').innerHTML = cardsHtml;
-    }
-
-    // ============================================================
-    // 3. MONTH 30-DAY RADIAL WHEEL + GRID
-    // ============================================================
-    function renderMonth() {
-      document.getElementById('monthHeading').textContent = `${MONTHS[state.month]} ${state.year}`;
-      document.getElementById('calHead').innerHTML = DAYS_SHORT.map(d => `<div class="cal-head">${d}</div>`).join('');
-      const firstDow = new Date(state.year, state.month, 1).getDay();
-      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
-
-      // Radial Wheel
-      const cx = 210, cy = 210, rIn = 72, rOut = 172;
-      const step = (Math.PI * 2) / daysInMonth;
-      let svgHtml = '', gridHtml = '', fastCount = 0;
-
-      for (let i = 0; i < firstDow; i++) gridHtml += `<div></div>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dt = new Date(state.year, state.month, d, 12);
-        const f = getFasting(dt);
-        if (f.fast) fastCount++;
-        const isSel = d === state.day;
-        const a1 = (d - 1) * step - Math.PI / 2, a2 = d * step - Math.PI / 2, mid = (a1 + a2) / 2;
-        const fill = f.kind==='white' ? '#8b5cf6' : (f.kind==='ramadan' ? '#3b82f6' : (f.kind==='forbidden' ? '#ef4444' : (f.fast ? '#10b981' : '#94a3b8')));
-        const op = f.fast ? 0.42 : (f.forbidden ? 0.35 : 0.14);
-
-        svgHtml += `<path class="wheel-slice" onclick="state.day=${d};setView('day')" d="${annularArc(cx, cy, rIn, rOut, a1 + 0.012, a2 - 0.012)}" fill="${fill}" fill-opacity="${isSel ? 0.72 : op}" stroke="${isSel ? 'var(--accent)' : 'var(--card)'}" stroke-width="${isSel ? 2.5 : 1}" />`;
-        const lp = polar(cx, cy, rOut - 18, mid);
-        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + 4).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="800" pointer-events="none">${d}</text>`;
-        if ([13,14,15].includes(f.hijri.day) && !f.forbidden) {
-          const hp = polar(cx, cy, rIn + 15, mid);
-          svgHtml += `<text x="${hp.x.toFixed(1)}" y="${(hp.y + 3).toFixed(1)}" text-anchor="middle" fill="#5b21b6" font-size="9.5" font-weight="900" pointer-events="none">${f.hijri.day}</text>`;
-        }
-
-        const bClass = f.kind==='white' ? 'b-purple' : (f.kind==='ramadan' ? 'b-blue' : (f.kind==='forbidden' ? 'b-red' : 'b-green'));
-        gridHtml += `<div class="day-cell ${f.kind}${isSel?' selected':''}" onclick="state.day=${d};setView('day')">
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${d}</strong><span class="small">${f.hijri.day}/${f.hijri.month}</span></div>
-          ${f.reasons.map(r => `<div class="badge ${bClass}">${r}</div>`).join('')}
-        </div>`;
-      }
-
-      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="var(--card)" stroke="var(--accent)" stroke-width="2" />`;
-      svgHtml += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="900">${SHORT_MONTHS[state.month]} ${state.year}</text>`;
-      svgHtml += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">${fastCount} Fasting Days</text>`;
-      svgHtml += `<text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="var(--muted)" font-size="10">AK Month Wheel</text>`;
-
-      document.getElementById('monthWheelSvg').innerHTML = svgHtml;
-      document.getElementById('calGrid').innerHTML = gridHtml;
-    }
-
-    // ============================================================
-    // 4. YEAR 12-MONTH RADIAL WHEEL + CARDS
-    // ============================================================
-    function renderYear() {
-      const cx = 210, cy = 210, rIn = 66, rOut = 168;
-      const step = (Math.PI * 2) / 12;
-      let totalFast = 0, totalWhite = 0, cardsHtml = '', svgHtml = '';
-
-      for (let m = 0; m < 12; m++) {
-        let fast = 0, white = 0, hasRamadan = false, dt = new Date(state.year, m, 1, 12);
-        while (dt.getMonth() === m) {
-          const f = getFasting(dt);
-          if (f.fast) fast++;
-          if (f.kind === 'white') white++;
-          if (f.kind === 'ramadan') hasRamadan = true;
-          dt.setDate(dt.getDate() + 1);
-        }
-        totalFast += fast; totalWhite += white;
-        const a1 = m * step - Math.PI / 2, a2 = (m + 1) * step - Math.PI / 2, mid = (a1 + a2) / 2;
-        const isSel = m === state.month;
-        const fill = hasRamadan ? '#3b82f6' : (m % 2 === 0 ? '#10b981' : '#8b5cf6');
-        const op = hasRamadan ? 0.42 : 0.24;
-
-        svgHtml += `<path class="wheel-slice" onclick="state.month=${m};setView('month')" d="${annularArc(cx, cy, rIn, rOut, a1 + 0.02, a2 - 0.02)}" fill="${fill}" fill-opacity="${isSel ? 0.55 : op}" stroke="${isSel ? 'var(--accent)' : 'var(--card)'}" stroke-width="${isSel ? 2.8 : 1.4}" />`;
-        const lp = polar(cx, cy, (rIn + rOut) / 2, mid);
-        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y - 3).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="800" pointer-events="none">${SHORT_MONTHS[m]}</text>`;
-        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + 13).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700" pointer-events="none">${fast}d${hasRamadan?' 🌙':''}</text>`;
-
-        cardsHtml += `<div class="month-card" onclick="state.month=${m};setView('month')">
-          <div style="display:flex;justify-content:space-between;font-weight:800;"><span>${MONTHS[m]}</span><span style="color:var(--accent)">${m+1}</span></div>
-          <div class="small" style="margin-top:6px;">Fasting: <strong style="color:var(--accent)">${fast}</strong> • White: <strong>${white}</strong>${hasRamadan?' • <strong style="color:#2563eb">Ramadan</strong>':''}</div>
-        </div>`;
-      }
-
-      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="var(--card)" stroke="var(--accent)" stroke-width="2" />`;
-      svgHtml += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="900">${state.year}</text>`;
-      svgHtml += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">${totalFast} Fast Days</text>`;
-      svgHtml += `<text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="var(--muted)" font-size="10">AK Year Wheel</text>`;
-
-      document.getElementById('yearWheelSvg').innerHTML = svgHtml;
-      document.getElementById('yearSummary').textContent = `Year ${state.year}: ${totalFast} Sunnah/Ramadan fasting days (${totalWhite} White Days 13-15 Hijri) — click any month slice to zoom in.`;
-      document.getElementById('yearGrid').innerHTML = cardsHtml;
-    }
-
-    // Calendar Export / Import Helpers
-    const fmtIcsD = d => `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`;
-    const fmtIcsDT = (d, hm) => { const [h,m] = hm.split(':').map(Number); return `${fmtIcsD(d)}T${pad2(h)}${pad2(m)}00`; };
-    function downloadIcs(filename, events) {
-      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AK//Barakah Planner v1.2.0//EN','X-WR-CALNAME:AK Barakah Planner','CALSCALE:GREGORIAN'];
-      const stamp = `${fmtIcsD(new Date())}T000000Z`;
-      events.forEach((ev, idx) => {
-        lines.push('BEGIN:VEVENT', `UID:ak-barakah-${idx}-${Date.now()}@barakah`, `DTSTAMP:${stamp}`);
-        if (ev.allDay) {
-          const nxt = new Date(ev.date.getFullYear(), ev.date.getMonth(), ev.date.getDate() + 1);
-          lines.push(`DTSTART;VALUE=DATE:${fmtIcsD(ev.date)}`, `DTEND;VALUE=DATE:${fmtIcsD(nxt)}`);
-        } else {
-          lines.push(`DTSTART:${fmtIcsDT(ev.date, ev.start)}`, `DTEND:${fmtIcsDT(ev.date, ev.end)}`);
-        }
-        lines.push(`SUMMARY:${escIcs(ev.title)}`);
-        if (ev.description) lines.push(`DESCRIPTION:${escIcs(ev.description)}`);
-        lines.push('END:VEVENT');
-      });
-      lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
-      showToast(`Exported ${events.length} events to ${filename} ✅`);
-    }
-
-    function googleUrl(title, date, start, end, desc = '') {
-      const dates = start && end ? `${fmtIcsDT(date, start)}/${fmtIcsDT(date, end)}` : `${fmtIcsD(date)}/${fmtIcsD(new Date(date.getFullYear(), date.getMonth(), date.getDate()+1))}`;
-      return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action:'TEMPLATE', text:title, dates, details:desc }).toString()}`;
-    }
-    function outlookUrl(title, date, start, end, desc = '') {
-      const iso = `${date.getFullYear()}-${pad2(date.getMonth()+1)}-${pad2(date.getDate())}`;
-      return `https://outlook.live.com/calendar/0/deeplink/compose?${new URLSearchParams({ path:'/calendar/action/compose', rru:'addevent', subject:title, startdt:`${iso}T${start||'08:00'}:00`, enddt:`${iso}T${end||'09:00'}:00`, body:desc }).toString()}`;
-    }
-
-    function parseIcsText(text) {
-      const unfolded = String(text).replace(/\r?\n[ \t]/g, '');
-      return unfolded.split('BEGIN:VEVENT').slice(1).map(raw => {
-        const body = raw.split('END:VEVENT')[0];
-        const get = k => { const m = body.match(new RegExp(`^${k}(?:;[^:]*)?:(.*)$`, 'mi')); return m ? m[1].trim() : ''; };
-        const title = get('SUMMARY').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\n/g,' ');
-        const dm = get('DTSTART').match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
-        if (!title || !dm) return null;
-        return { title, year:+dm[1], month:+dm[2]-1, day:+dm[3], dateKey:`${dm[1]}-${dm[2]}-${dm[3]}`, time: dm[4]&&dm[5] ? `${dm[4]}:${dm[5]}` : null };
-      }).filter(Boolean);
-    }
-
-    // Storage
-    const loadJson = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } };
-    const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-
-    let prefs = loadJson('barakah_prefs_v2', {
-      theme: 'emerald', city: 'riyadh', workEnabled: true, workStart: '08:00', workEnd: '17:00',
-      digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
-      qzStudentId: '', customItems: DEFAULT_CHECKLIST
-    });
-    if (!prefs.theme) prefs.theme = 'emerald';
-    let dailyData = loadJson('barakah_daily_v2', {});
-    let state = { view: 'day', year: new Date().getFullYear(), month: new Date().getMonth(), day: new Date().getDate() };
-
-    const dateKey = (y = state.year, m = state.month, d = state.day) => `${y}-${pad2(m+1)}-${pad2(d)}`;
-    function getDayStore(k = dateKey()) {
-      if (!dailyData[k]) dailyData[k] = { tasks: {}, quran: {}, quranNote: '', digital: {}, custom: {} };
-      return dailyData[k];
-    }
-    const persistAll = () => { saveJson('barakah_prefs_v2', prefs); saveJson('barakah_daily_v2', dailyData); };
-
-    function applyTheme(t) {
-      prefs.theme = t;
-      document.documentElement.setAttribute('data-theme', t);
-      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
-      persistAll();
-    }
-
-    function setView(v) {
-      state.view = v;
-      ['day','week','month','year','sync'].forEach(k => document.getElementById(`view-${k}`).classList.toggle('hidden', k !== v));
-      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-      render();
-    }
-
-    window.jumpDate = (y, m, d) => { state.year = y; state.month = m; state.day = d; yearSel.value = y; setView('day'); };
-
     function renderDay() {
       const dt = new Date(state.year, state.month, state.day, 12);
-      const f = getFasting(dt), p = calcPrayers(dt, prefs.city), ds = getDayStore();
+      const f = getFasting(dt), p = calcPrayers(dt), ds = getDayStore();
       const bClass = f.kind === 'white' ? 'b-purple' : (f.kind === 'ramadan' ? 'b-blue' : (f.kind === 'forbidden' ? 'b-red' : 'b-green'));
+      const fastDur = toMins(p.maghrib) - toMins(p.fajr);
 
       document.getElementById('dayBanner').innerHTML = `
-        <div>
-          <strong style="font-size:17px;">${dt.toDateString()}</strong>
-          <span class="small" style="margin-left:8px;">Hijri: ${f.hijri.day}/${f.hijri.month}/${f.hijri.year} هـ</span>
-        </div>
-        <div>
-          ${prefs.workEnabled ? `<span class="badge b-amber">💼 Work ${prefs.workStart}-${prefs.workEnd}</span>` : ''}
-          ${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge b-accent">Regular Day</span>'}
-        </div>`;
+        <div><strong style="font-size:17px;">${dt.toDateString()}</strong> <span class="small" style="margin-left:8px;">Hijri: ${f.hijri.day}/${f.hijri.month}/${f.hijri.year} هـ • Daylight/Fast: <strong>${fmtDur(fastDur)}</strong></span></div>
+        <div>${prefs.workEnabled ? `<span class="badge b-amber">💼 Work ${prefs.workStart}-${prefs.workEnd}</span>` : ''} ${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge b-accent">Regular Day</span>'}</div>`;
 
       document.getElementById('prayersBar').innerHTML = [
         ['Fajr الفجر', p.fajr], ['Sunrise الشروق', p.sunrise], ['Dhuhr الظهر', p.dhuhr],
@@ -944,8 +1000,7 @@
       renderDayWheel(dt, p, f);
 
       const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
-      const qSel = document.getElementById('quickBlockSel');
-      const prevSel = qSel.value;
+      const qSel = document.getElementById('quickBlockSel'), prevSel = qSel.value;
       qSel.innerHTML = blocks.map(b => `<option value="${b.id}">${b.range} — ${b.title.split('(')[0].trim()}</option>`).join('');
       if (blocks.some(b => b.id === prevSel)) qSel.value = prevSel;
 
@@ -955,10 +1010,7 @@
         list.forEach(t => { totalItems++; if (t.done) doneItems++; });
         const cls = b.id === 'suhoor' ? 'suhoor' : (b.isWork ? 'work-block' : '');
         return `<div class="block ${cls}">
-          <div class="block-top">
-            <strong>${b.isWork ? '💼 ' : ''}${b.title}</strong>
-            <span class="range ${b.isWork ? 'work-range' : ''}">${b.range}</span>
-          </div>
+          <div class="block-top"><strong>${b.isWork ? '💼 ' : ''}${b.title}</strong><span class="range ${b.isWork ? 'work-range' : ''}">${b.range}</span></div>
           <div class="small" style="margin-top:2px;">${b.focus}</div>
           <div class="tasks">${list.map((t, i) => `
             <div class="task-row ${t.done ? 'done' : ''}">
@@ -966,34 +1018,49 @@
                 <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${b.id}',${i})" />
                 <span>${t.tag ? `<strong style="color:var(--accent);font-size:11px;">[${t.tag}]</strong> ` : ''}${t.text}</span>
               </label>
-              <div style="display:flex;gap:4px;align-items:center;">
-                <a class="mini-btn" style="text-decoration:none;border:1px solid var(--border);color:var(--accent);font-weight:700;" title="Add to Google Calendar" target="_blank" rel="noopener noreferrer" href="${googleUrl(t.text, dt, b.start, b.end, 'AK Barakah Planner: ' + b.title)}">G</a>
-                <a class="mini-btn" style="text-decoration:none;border:1px solid var(--border);color:var(--accent-2);font-weight:700;" title="Add to MS Outlook" target="_blank" rel="noopener noreferrer" href="${outlookUrl(t.text, dt, b.start, b.end, 'AK Barakah Planner: ' + b.title)}">MS</a>
+              <div style="display:flex;gap:4px;">
+                <a class="mini-btn" style="text-decoration:none;border:1px solid var(--border);color:var(--accent);font-weight:700;" target="_blank" rel="noopener noreferrer" href="${googleUrl(t.text, dt, b.start, b.end, b.title)}">G</a>
+                <a class="mini-btn" style="text-decoration:none;border:1px solid var(--border);color:var(--accent-2);font-weight:700;" target="_blank" rel="noopener noreferrer" href="${outlookUrl(t.text, dt, b.start, b.end, b.title)}">MS</a>
                 <button class="mini-btn" onclick="delTask('${b.id}',${i})">x</button>
               </div>
-            </div>`).join('')}
-          </div>
-          <div class="add-row">
-            <input id="inp-${b.id}" placeholder="Add task to this block..." onkeydown="if(event.key==='Enter')addBlockTask('${b.id}')" />
-            <button onclick="addBlockTask('${b.id}')">+ Add</button>
-          </div>
+            </div>`).join('')}</div>
+          <div class="add-row"><input id="inp-${b.id}" placeholder="Add task to this block..." onkeydown="if(event.key==='Enter')addBlockTask('${b.id}')" /><button onclick="addBlockTask('${b.id}')">+ Add</button></div>
         </div>`;
       }).join('');
 
       document.getElementById('qzIdInp').value = prefs.qzStudentId || '';
+      document.getElementById('quranTrackSel').value = prefs.quranTrack || 'juz30';
+
+      // Auto-Updating Daily Quran Plan based on today's date (CR22122026 #6)
+      const JUZ30_SURAHS = ['الناس (114)','الفلق (113)','الإخلاص (112)','المسد (111)','النصر (110)','الكافرون (109)','الكوثر (108)','الماعون (107)','قريش (106)','الفيل (105)','الهمزة (104)','العصر (103)','التكاثر (102)','القارعة (101)','العاديات (100)','الزلزلة (99)','البينة (98)','القدر (97)','العلق (96)','التين (95)','الشرح (94)','الضحى (93)','الليل (92)','الشمس (91)','البلد (90)','الفجر (89)','الغاشية (88)','الأعلى (87)','الطارق (86)','البروج (85)','الانشقاق (84)','المطففين (83)','الانفطار (82)','التكوير (81)','عبس (80)','النازعات (79)','النبأ (78)'];
+      const dayOfYear = Math.floor((dt - new Date(dt.getFullYear(), 0, 0)) / 86400000);
+      let autoPlanHtml = '';
+      if ((prefs.quranTrack || 'juz30') === 'juz30') {
+        const idx = dayOfYear % JUZ30_SURAHS.length;
+        const prevIdx = (idx - 1 + JUZ30_SURAHS.length) % JUZ30_SURAHS.length;
+        autoPlanHtml = `<div><strong style="color:var(--accent);">Auto Daily Wird (${dt.toLocaleDateString()}):</strong></div>
+          <div class="ar" style="margin-top:3px;"><strong>الحفظ / التثبيت:</strong> سورة ${JUZ30_SURAHS[idx]} • <strong>المراجعة القريبة:</strong> سورة ${JUZ30_SURAHS[prevIdx]}</div>`;
+      } else if (prefs.quranTrack === 'juz29') {
+        const juz29 = ['المرسلات','الإنسان','القيامة','المدثر','المزمل','الجن','نوح','المعارج','الحاقة','القلم','الملك'];
+        autoPlanHtml = `<div><strong style="color:var(--accent);">Auto Daily Wird (Juz Tabarak):</strong></div><div class="ar" style="margin-top:3px;"><strong>السورة اليوم:</strong> سورة ${juz29[dayOfYear % juz29.length]} • <strong>صفحة يومية + مراجعة صفحتين</strong></div>`;
+      } else {
+        const juzNum = (dayOfYear % 30) + 1;
+        autoPlanHtml = `<div><strong style="color:var(--accent);">Auto Daily Khatma:</strong></div><div class="ar" style="margin-top:3px;"><strong>الورد اليومي:</strong> الجزء ${juzNum} (٢٠ صفحة / ٤ صفحات بعد كل صلاة)</div>`;
+      }
+      if (prefs.lastQzSync) autoPlanHtml += `<div class="small" style="margin-top:3px;">Last QZ Auto-Sync: <strong>${prefs.lastQzSync}</strong></div>`;
+      document.getElementById('autoQuranPlanBox').innerHTML = autoPlanHtml;
+
       const qzBox = document.getElementById('qzLinksBox');
       if (prefs.qzStudentId) {
         const sid = encodeURIComponent(prefs.qzStudentId.trim());
-        qzBox.innerHTML = `
-          <a class="link-btn" style="background:#7c3aed;" target="_blank" rel="noopener noreferrer" href="https://my.qz.org.sa/index.php?StID=${sid}">📖 Daily Quran (my.qz.org.sa)</a>
-          <a class="link-btn" style="background:#2563eb;" target="_blank" rel="noopener noreferrer" href="https://sys.qz.org.sa/ertiqa/statistics/studentexams.php?StudentID=${sid}">📊 Ertiqa Exams (sys.qz.org.sa)</a>`;
+        qzBox.innerHTML = `<a class="link-btn" style="background:#7c3aed;" target="_blank" rel="noopener noreferrer" href="https://my.qz.org.sa/index.php?StID=${sid}">📖 Daily Quran (my.qz.org.sa)</a> <a class="link-btn" style="background:#2563eb;" target="_blank" rel="noopener noreferrer" href="https://sys.qz.org.sa/ertiqa/statistics/studentexams.php?StudentID=${sid}">📊 Ertiqa Exams</a>`;
       } else {
-        qzBox.innerHTML = `<span class="small">Paste your QZ Student ID above and click <strong>Save ID</strong> (kept privately in your browser).</span>`;
+        qzBox.innerHTML = `<span class="small">Paste your QZ Student ID above and click <strong>Save</strong> (kept privately in your browser).</span>`;
       }
 
       document.getElementById('quranWirdList').innerHTML = QURAN_WIRD.map(q => {
         const chk = Boolean(ds.quran[q.id]); totalItems++; if (chk) doneItems++;
-        return `<div class="task-row ${chk ? 'done' : ''}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleQuran('${q.id}')" /><span>${q.label}</span></label></div>`;
+        return `<div class="task-row ${chk?'done':''}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;"><input type="checkbox" ${chk?'checked':''} onchange="toggleQuran('${q.id}')" /><span>${q.label}</span></label></div>`;
       }).join('');
       document.getElementById('quranNoteInp').value = ds.quranNote || '';
 
@@ -1004,13 +1071,13 @@
       if (prefs.digitalEnabled) {
         document.getElementById('digitalChecklist').innerHTML = DIGITAL_ITEMS.map(d => {
           const chk = Boolean(ds.digital[d.id]); totalItems++; if (chk) doneItems++;
-          return `<div class="task-row ${chk ? 'done' : ''}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleDigital('${d.id}')" /><span>${d.label}</span></label></div>`;
+          return `<div class="task-row ${chk?'done':''}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;"><input type="checkbox" ${chk?'checked':''} onchange="toggleDigital('${d.id}')" /><span>${d.label}</span></label></div>`;
         }).join('');
       }
 
       document.getElementById('customChecklist').innerHTML = prefs.customItems.map((label, idx) => {
         const chk = Boolean(ds.custom[label]); totalItems++; if (chk) doneItems++;
-        return `<div class="task-row ${chk ? 'done' : ''}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleCustom(${idx})" /><span>${label}</span></label><button class="mini-btn" onclick="delCustom(${idx})">x</button></div>`;
+        return `<div class="task-row ${chk?'done':''}"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" ${chk?'checked':''} onchange="toggleCustom(${idx})" /><span>${label}</span></label><button class="mini-btn" onclick="delCustom(${idx})">x</button></div>`;
       }).join('');
 
       const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
@@ -1020,84 +1087,412 @@
       document.getElementById('overallProgressPill').textContent = `Today: ${doneItems}/${totalItems} (${pct}%)`;
     }
 
-    function renderSync() {
-      const dt = new Date(state.year, state.month, state.day, 12);
-      const f = getFasting(dt), p = calcPrayers(dt, prefs.city);
-      const title = f.fast ? `AK Barakah Fasting Day: ${f.reasons.join(' + ')}` : `AK Barakah Focus Day (${dt.toDateString()})`;
-      const desc = `Fajr ${p.fajr} | Dhuhr ${p.dhuhr} | Asr ${p.asr} | Maghrib ${p.maghrib} | Isha ${p.isha}`;
-      document.getElementById('quickDirectLinks').innerHTML = `
-        <a class="link-btn" style="background:#2563eb;" target="_blank" rel="noopener noreferrer" href="${googleUrl(title, dt, null, null, desc)}">📅 Quick Add Day to Google Calendar</a>
-        <a class="link-btn" style="background:#0f766e;" target="_blank" rel="noopener noreferrer" href="${outlookUrl(title, dt, prefs.workStart, prefs.workEnd, desc)}">📧 Quick Add Day to MS Outlook</a>`;
+    function getWeekStart(dt) { const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 12); s.setDate(s.getDate() - s.getDay()); return s; }
+
+    function renderWeek() {
+      const start = getWeekStart(new Date(state.year, state.month, state.day, 12));
+      const end = new Date(start); end.setDate(end.getDate() + 6);
+      document.getElementById('weekHeading').textContent = `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} – ${SHORT_MONTHS[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
+      const cx = 210, cy = 210, rIn = 64, rOut = 166, step = (Math.PI * 2) / 7;
+      let svgHtml = '', cardsHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start); d.setDate(start.getDate() + i);
+        const f = getFasting(d), isSel = d.getFullYear()===state.year && d.getMonth()===state.month && d.getDate()===state.day;
+        const a1 = i * step - Math.PI / 2, a2 = (i + 1) * step - Math.PI / 2, mid = (a1 + a2) / 2;
+        const fill = f.kind==='white' ? '#8b5cf6' : (f.kind==='ramadan' ? '#3b82f6' : (f.kind==='forbidden' ? '#ef4444' : (f.fast ? '#10b981' : (i<=4 ? '#f59e0b' : '#94a3b8'))));
+        svgHtml += `<path class="wheel-slice" onclick="jumpDate(${d.getFullYear()},${d.getMonth()},${d.getDate()})" d="${annularArc(cx, cy, rIn, rOut, a1 + 0.025, a2 - 0.025)}" fill="${fill}" fill-opacity="${isSel ? 0.52 : (f.fast ? 0.34 : 0.18)}" stroke="${isSel ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isSel ? 3 : 1.3}" />`;
+        const lp = polar(cx, cy, (rIn + rOut) / 2, mid);
+        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y - 6).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" pointer-events="none">${DAYS_SHORT[i]}</text><text x="${lp.x.toFixed(1)}" y="${(lp.y + 9).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700" pointer-events="none">${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</text><text x="${lp.x.toFixed(1)}" y="${(lp.y + 23).toFixed(1)}" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-weight="700" pointer-events="none">${f.hijri.day}/${f.hijri.month} هـ</text>`;
+        const bClass = f.kind==='white' ? 'b-purple' : (f.kind==='ramadan' ? 'b-blue' : (f.kind==='forbidden' ? 'b-red' : 'b-green'));
+        const k = dateKey(d.getFullYear(), d.getMonth(), d.getDate());
+        const tCount = dailyData[k] ? Object.values(dailyData[k].tasks || {}).reduce((s, arr) => s + arr.length, 0) : 0;
+        cardsHtml += `<div class="week-day-card ${isSel?'selected':''}" onclick="jumpDate(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><div style="display:flex;justify-content:space-between;font-weight:800;"><span>${DAYS_SHORT[i]} ${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}</span><span class="small">${f.hijri.day}/${f.hijri.month} هـ</span></div><div style="margin-top:4px;">${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge b-accent">Regular</span>'} ${i<=4?'<span class="badge b-amber">💼 8-5</span>':''}</div><div class="small" style="margin-top:6px;">Tasks: <strong>${tCount}</strong></div></div>`;
+      }
+      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="var(--card)" stroke="var(--accent)" stroke-width="2" /><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="900">AK WEEK</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted)" font-size="11">7-Day Wheel</text>`;
+      document.getElementById('weekWheelSvg').innerHTML = svgHtml;
+      document.getElementById('weekCards').innerHTML = cardsHtml;
     }
 
+    function renderMonth() {
+      document.getElementById('monthHeading').textContent = `${MONTHS[state.month]} ${state.year}`;
+      document.getElementById('calHead').innerHTML = DAYS_SHORT.map(d => `<div class="cal-head">${d}</div>`).join('');
+      const firstDow = new Date(state.year, state.month, 1).getDay(), daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      const cx = 210, cy = 210, rIn = 72, rOut = 172, step = (Math.PI * 2) / daysInMonth;
+      let svgHtml = '', gridHtml = '', fastCount = 0;
+      for (let i = 0; i < firstDow; i++) gridHtml += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(state.year, state.month, d, 12), f = getFasting(dt);
+        if (f.fast) fastCount++;
+        const isSel = d === state.day, a1 = (d - 1) * step - Math.PI / 2, a2 = d * step - Math.PI / 2, mid = (a1 + a2) / 2;
+        const fill = f.kind==='white' ? '#8b5cf6' : (f.kind==='ramadan' ? '#3b82f6' : (f.kind==='forbidden' ? '#ef4444' : (f.fast ? '#10b981' : '#94a3b8')));
+        svgHtml += `<path class="wheel-slice" onclick="state.day=${d};setView('day')" d="${annularArc(cx, cy, rIn, rOut, a1 + 0.012, a2 - 0.012)}" fill="${fill}" fill-opacity="${isSel ? 0.72 : (f.fast ? 0.42 : 0.14)}" stroke="${isSel ? 'var(--accent)' : 'var(--card)'}" stroke-width="${isSel ? 2.5 : 1}" />`;
+        const lp = polar(cx, cy, rOut - 18, mid);
+        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y + 4).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="800" pointer-events="none">${d}</text>`;
+        const bClass = f.kind==='white' ? 'b-purple' : (f.kind==='ramadan' ? 'b-blue' : (f.kind==='forbidden' ? 'b-red' : 'b-green'));
+        gridHtml += `<div class="day-cell ${f.kind}${isSel?' selected':''}" onclick="state.day=${d};setView('day')"><div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${d}</strong><span class="small">${f.hijri.day}/${f.hijri.month}</span></div>${f.reasons.map(r => `<div class="badge ${bClass}">${r}</div>`).join('')}</div>`;
+      }
+      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="var(--card)" stroke="var(--accent)" stroke-width="2" /><text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="900">${SHORT_MONTHS[state.month]} ${state.year}</text><text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">${fastCount} Fasting Days</text><text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="var(--muted)" font-size="10">AK Month Wheel</text>`;
+      document.getElementById('monthWheelSvg').innerHTML = svgHtml;
+      document.getElementById('calGrid').innerHTML = gridHtml;
+    }
+
+    function renderYear() {
+      const cx = 210, cy = 210, rIn = 66, rOut = 168, step = (Math.PI * 2) / 12;
+      let totalFast = 0, totalWhite = 0, cardsHtml = '', svgHtml = '';
+      for (let m = 0; m < 12; m++) {
+        let fast = 0, white = 0, hasRamadan = false, dt = new Date(state.year, m, 1, 12);
+        while (dt.getMonth() === m) { const f = getFasting(dt); if (f.fast) fast++; if (f.kind === 'white') white++; if (f.kind === 'ramadan') hasRamadan = true; dt.setDate(dt.getDate() + 1); }
+        totalFast += fast; totalWhite += white;
+        const a1 = m * step - Math.PI / 2, a2 = (m + 1) * step - Math.PI / 2, mid = (a1 + a2) / 2, isSel = m === state.month;
+        const fill = hasRamadan ? '#3b82f6' : (m % 2 === 0 ? '#10b981' : '#8b5cf6');
+        svgHtml += `<path class="wheel-slice" onclick="state.month=${m};setView('month')" d="${annularArc(cx, cy, rIn, rOut, a1 + 0.02, a2 - 0.02)}" fill="${fill}" fill-opacity="${isSel ? 0.55 : (hasRamadan ? 0.42 : 0.24)}" stroke="${isSel ? 'var(--accent)' : 'var(--card)'}" stroke-width="${isSel ? 2.8 : 1.4}" />`;
+        const lp = polar(cx, cy, (rIn + rOut) / 2, mid);
+        svgHtml += `<text x="${lp.x.toFixed(1)}" y="${(lp.y - 3).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="800" pointer-events="none">${SHORT_MONTHS[m]}</text><text x="${lp.x.toFixed(1)}" y="${(lp.y + 13).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700" pointer-events="none">${fast}d${hasRamadan?' 🌙':''}</text>`;
+        cardsHtml += `<div class="month-card" onclick="state.month=${m};setView('month')"><div style="display:flex;justify-content:space-between;font-weight:800;"><span>${MONTHS[m]}</span><span style="color:var(--accent)">${m+1}</span></div><div class="small" style="margin-top:6px;">Fasting: <strong style="color:var(--accent)">${fast}</strong> • White: <strong>${white}</strong>${hasRamadan?' • <strong style="color:#2563eb">Ramadan</strong>':''}</div></div>`;
+      }
+      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="var(--card)" stroke="var(--accent)" stroke-width="2" /><text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="900">${state.year}</text><text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">${totalFast} Fast Days</text><text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="var(--muted)" font-size="10">AK Year Wheel</text>`;
+      document.getElementById('yearWheelSvg').innerHTML = svgHtml;
+      document.getElementById('yearSummary').textContent = `Year ${state.year}: ${totalFast} Sunnah/Ramadan fasting days (${totalWhite} White Days 13-15 Hijri).`;
+      document.getElementById('yearGrid').innerHTML = cardsHtml;
+    }
+
+    // ============================================================
+    // 📊 COMPARISON STUDIO (CR22122026 #3)
+    // ============================================================
+    function dayMetrics(dt) {
+      const k = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate()), ds = dailyData[k] || {};
+      const f = getFasting(dt), p = calcPrayers(dt);
+      let tasksTotal = 0, tasksDone = 0;
+      Object.values(ds.tasks || {}).forEach(list => list.forEach(t => { tasksTotal++; if (t.done) tasksDone++; }));
+      const quranDone = Object.values(ds.quran || {}).filter(Boolean).length;
+      const customDone = Object.values(ds.custom || {}).filter(Boolean).length;
+      return { dateKey: k, f, p, fastMins: Math.max(0, toMins(p.maghrib) - toMins(p.fajr)), tasksTotal, tasksDone, quranDone, customDone };
+    }
+
+    function rangeMetrics(startDt, count) {
+      let fastingDays = 0, whiteDays = 0, totalFastMins = 0, tasksDone = 0, quranDone = 0, customDone = 0;
+      const daily = [];
+      for (let i = 0; i < count; i++) {
+        const dt = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + i, 12);
+        const m = dayMetrics(dt);
+        if (m.f.fast) fastingDays++;
+        if ([13,14,15].includes(m.f.hijri.day) && !m.f.forbidden) whiteDays++;
+        totalFastMins += m.fastMins; tasksDone += m.tasksDone; quranDone += m.quranDone; customDone += m.customDone;
+        daily.push(m);
+      }
+      return { count, fastingDays, whiteDays, avgFastMins: Math.round(totalFastMins / count), tasksDone, quranDone, customDone, daily };
+    }
+
+    function drawDualBarChart(labels, valsA, valsB, labelA, labelB, unit = '') {
+      const svg = document.getElementById('cmpChartSvg');
+      const W = 760, H = 240, padL = 42, padR = 20, padT = 26, padB = 40;
+      const maxV = Math.max(1, ...valsA, ...valsB);
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const step = plotW / labels.length, barW = Math.min(24, (step - 10) / 2);
+
+      let html = `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+      // Legend top
+      html += `<rect x="${padL}" y="6" width="12" height="12" rx="3" fill="var(--accent)" /><text x="${padL+17}" y="16" font-size="11.5" font-weight="700" fill="var(--text)">${labelA}</text>`;
+      html += `<rect x="${padL+175}" y="6" width="12" height="12" rx="3" fill="var(--accent-2)" /><text x="${padL+192}" y="16" font-size="11.5" font-weight="700" fill="var(--text)">${labelB}</text>`;
+
+      // Baseline
+      html += `<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="var(--border)" stroke-width="1.5"/>`;
+
+      labels.forEach((lbl, i) => {
+        const cx = padL + i * step + step / 2;
+        const hA = (valsA[i] / maxV) * plotH, hB = (valsB[i] / maxV) * plotH;
+        const yA = padT + plotH - hA, yB = padT + plotH - hB;
+        html += `<rect x="${(cx - barW - 2).toFixed(1)}" y="${yA.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, hA).toFixed(1)}" rx="4" fill="var(--accent)" fill-opacity="0.88"><title>${labelA} (${lbl}): ${valsA[i]}${unit}</title></rect>`;
+        html += `<rect x="${(cx + 2).toFixed(1)}" y="${yB.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, hB).toFixed(1)}" rx="4" fill="var(--accent-2)" fill-opacity="0.88"><title>${labelB} (${lbl}): ${valsB[i]}${unit}</title></rect>`;
+        html += `<text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${lbl}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    let cmpValues = {
+      dayA: dateKey(),
+      dayB: dateKey(state.year, 5, 21), // Summer comparison default!
+      weekA: dateKey(getWeekStart(new Date()).getFullYear(), getWeekStart(new Date()).getMonth(), getWeekStart(new Date()).getDate() - 7),
+      weekB: dateKey(getWeekStart(new Date()).getFullYear(), getWeekStart(new Date()).getMonth(), getWeekStart(new Date()).getDate()),
+      monthA: `${state.year}-${pad2(state.month+1)}`,
+      monthB: `${state.year}-06`,
+      yearA: state.year,
+      yearB: state.year + 1
+    };
+
+    function parseIso(iso) { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m - 1, d || 1, 12); }
+    const deltaBadge = (val, suffix = '') => `<span class="badge ${val >= 0 ? 'b-green' : 'b-red'}">${val >= 0 ? '+' : ''}${val}${suffix}</span>`;
+
+    function renderCompare() {
+      document.querySelectorAll('.cmp-mode').forEach(b => {
+        const isA = b.dataset.cmode === state.cmpMode;
+        b.classList.toggle('primary', isA);
+      });
+
+      const pickers = document.getElementById('cmpPickers');
+      const kpis = document.getElementById('cmpKpis');
+      const tbl = document.getElementById('cmpDetailTable');
+
+      if (state.cmpMode === 'day') {
+        pickers.innerHTML = `
+          <label><strong>Day A:</strong> <input id="cmpDayA" type="date" value="${cmpValues.dayA}" /></label>
+          <span style="font-weight:800;color:var(--accent);">VS</span>
+          <label><strong>Day B:</strong> <input id="cmpDayB" type="date" value="${cmpValues.dayB}" /></label>`;
+        document.getElementById('cmpDayA').onchange = e => { cmpValues.dayA = e.target.value; renderCompare(); };
+        document.getElementById('cmpDayB').onchange = e => { cmpValues.dayB = e.target.value; renderCompare(); };
+
+        const a = dayMetrics(parseIso(cmpValues.dayA)), b = dayMetrics(parseIso(cmpValues.dayB));
+        const dFast = b.fastMins - a.fastMins;
+        kpis.innerHTML = `
+          <div class="cmp-kpi"><div class="small">Fasting / Daylight Length</div><div class="big">${fmtDur(a.fastMins)} vs ${fmtDur(b.fastMins)}</div><div>${deltaBadge(Math.round(dFast), ' min')} (${fmtDur(dFast)})</div></div>
+          <div class="cmp-kpi"><div class="small">Tasks Completed</div><div class="big">${a.tasksDone} vs ${b.tasksDone}</div><div>${deltaBadge(b.tasksDone - a.tasksDone)}</div></div>
+          <div class="cmp-kpi"><div class="small">Quran Wird (out of 4)</div><div class="big">${a.quranDone}/4 vs ${b.quranDone}/4</div><div>${deltaBadge(b.quranDone - a.quranDone)}</div></div>`;
+        document.getElementById('cmpChartTitle').textContent = `Prayer Hour Comparison (Hours from Midnight): ${cmpValues.dayA} vs ${cmpValues.dayB}`;
+        drawDualBarChart(['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],
+          ['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k => +(toMins(a.p[k])/60).toFixed(2)),
+          ['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k => +(toMins(b.p[k])/60).toFixed(2)),
+          cmpValues.dayA, cmpValues.dayB, 'h');
+        tbl.innerHTML = `<table class="cr-table"><thead><tr><th>Metric</th><th>Day A (${cmpValues.dayA})</th><th>Day B (${cmpValues.dayB})</th></tr></thead><tbody>
+          <tr><td>Hijri Date</td><td>${a.f.hijri.day}/${a.f.hijri.month}/${a.f.hijri.year} هـ</td><td>${b.f.hijri.day}/${b.f.hijri.month}/${b.f.hijri.year} هـ</td></tr>
+          <tr><td>Fasting Status</td><td>${a.f.reasons.join(', ') || 'Regular'}</td><td>${b.f.reasons.join(', ') || 'Regular'}</td></tr>
+          <tr><td>Fajr / Maghrib</td><td>${a.p.fajr} / ${a.p.maghrib}</td><td>${b.p.fajr} / ${b.p.maghrib}</td></tr>
+          <tr><td>Checklist Items Done</td><td>${a.customDone}</td><td>${b.customDone}</td></tr>
+        </tbody></table>`;
+      } else if (state.cmpMode === 'week') {
+        pickers.innerHTML = `
+          <label><strong>Week A Start:</strong> <input id="cmpWeekA" type="date" value="${cmpValues.weekA}" /></label>
+          <span style="font-weight:800;color:var(--accent);">VS</span>
+          <label><strong>Week B Start:</strong> <input id="cmpWeekB" type="date" value="${cmpValues.weekB}" /></label>`;
+        document.getElementById('cmpWeekA').onchange = e => { cmpValues.weekA = e.target.value; renderCompare(); };
+        document.getElementById('cmpWeekB').onchange = e => { cmpValues.weekB = e.target.value; renderCompare(); };
+
+        const a = rangeMetrics(parseIso(cmpValues.weekA), 7), b = rangeMetrics(parseIso(cmpValues.weekB), 7);
+        kpis.innerHTML = `
+          <div class="cmp-kpi"><div class="small">Fasting Days (7d)</div><div class="big">${a.fastingDays} vs ${b.fastingDays}</div><div>${deltaBadge(b.fastingDays - a.fastingDays, ' days')}</div></div>
+          <div class="cmp-kpi"><div class="small">Avg Fast Duration</div><div class="big">${fmtDur(a.avgFastMins)} vs ${fmtDur(b.avgFastMins)}</div><div>${deltaBadge(b.avgFastMins - a.avgFastMins, ' min')}</div></div>
+          <div class="cmp-kpi"><div class="small">Tasks &amp; Quran Done</div><div class="big">${a.tasksDone+a.quranDone} vs ${b.tasksDone+b.quranDone}</div><div>${deltaBadge((b.tasksDone+b.quranDone)-(a.tasksDone+a.quranDone))}</div></div>`;
+        document.getElementById('cmpChartTitle').textContent = `7-Day Fasting Duration (Hours): Week A vs Week B`;
+        drawDualBarChart(DAYS_SHORT, a.daily.map(d => +(d.fastMins/60).toFixed(2)), b.daily.map(d => +(d.fastMins/60).toFixed(2)), `Week A (${cmpValues.weekA})`, `Week B (${cmpValues.weekB})`, 'h');
+        tbl.innerHTML = `<table class="cr-table"><thead><tr><th>Metric</th><th>Week A</th><th>Week B</th></tr></thead><tbody>
+          <tr><td>White Days (13-15 هـ)</td><td>${a.whiteDays}</td><td>${b.whiteDays}</td></tr>
+          <tr><td>Completed Tasks</td><td>${a.tasksDone}</td><td>${b.tasksDone}</td></tr>
+          <tr><td>Quran Wird Checks</td><td>${a.quranDone}</td><td>${b.quranDone}</td></tr>
+        </tbody></table>`;
+      } else if (state.cmpMode === 'month') {
+        pickers.innerHTML = `
+          <label><strong>Month A:</strong> <input id="cmpMonthA" type="month" value="${cmpValues.monthA}" /></label>
+          <span style="font-weight:800;color:var(--accent);">VS</span>
+          <label><strong>Month B:</strong> <input id="cmpMonthB" type="month" value="${cmpValues.monthB}" /></label>`;
+        document.getElementById('cmpMonthA').onchange = e => { cmpValues.monthA = e.target.value; renderCompare(); };
+        document.getElementById('cmpMonthB').onchange = e => { cmpValues.monthB = e.target.value; renderCompare(); };
+
+        const [yA, mA] = cmpValues.monthA.split('-').map(Number), [yB, mB] = cmpValues.monthB.split('-').map(Number);
+        const a = rangeMetrics(new Date(yA, mA - 1, 1, 12), new Date(yA, mA, 0).getDate());
+        const b = rangeMetrics(new Date(yB, mB - 1, 1, 12), new Date(yB, mB, 0).getDate());
+        kpis.innerHTML = `
+          <div class="cmp-kpi"><div class="small">Fasting Days</div><div class="big">${a.fastingDays} vs ${b.fastingDays}</div><div>${deltaBadge(b.fastingDays - a.fastingDays, ' days')}</div></div>
+          <div class="cmp-kpi"><div class="small">Avg Fast Duration</div><div class="big">${fmtDur(a.avgFastMins)} vs ${fmtDur(b.avgFastMins)}</div><div>${deltaBadge(b.avgFastMins - a.avgFastMins, ' min')}</div></div>
+          <div class="cmp-kpi"><div class="small">White Days (13-15 هـ)</div><div class="big">${a.whiteDays} vs ${b.whiteDays}</div><div>${deltaBadge(b.whiteDays - a.whiteDays)}</div></div>`;
+        document.getElementById('cmpChartTitle').textContent = `Month Metrics: ${cmpValues.monthA} vs ${cmpValues.monthB}`;
+        drawDualBarChart(['Fasting Days','White Days','Avg Fast (h)','Tasks Done','Quran Checks'],
+          [a.fastingDays, a.whiteDays, +(a.avgFastMins/60).toFixed(1), a.tasksDone, a.quranDone],
+          [b.fastingDays, b.whiteDays, +(b.avgFastMins/60).toFixed(1), b.tasksDone, b.quranDone],
+          cmpValues.monthA, cmpValues.monthB);
+        tbl.innerHTML = `<table class="cr-table"><thead><tr><th>Metric</th><th>${cmpValues.monthA}</th><th>${cmpValues.monthB}</th></tr></thead><tbody>
+          <tr><td>Total Days</td><td>${a.count}</td><td>${b.count}</td></tr>
+          <tr><td>Fasting Days (Mon/Thu + White + Ramadan)</td><td>${a.fastingDays}</td><td>${b.fastingDays}</td></tr>
+          <tr><td>Tasks / Quran / Checklist Done</td><td>${a.tasksDone} / ${a.quranDone} / ${a.customDone}</td><td>${b.tasksDone} / ${b.quranDone} / ${b.customDone}</td></tr>
+        </tbody></table>`;
+      } else {
+        const curY = new Date().getFullYear();
+        const opts = [curY-2, curY-1, curY, curY+1, curY+2].map(y => `<option value="${y}">${y}</option>`).join('');
+        pickers.innerHTML = `
+          <label><strong>Year A:</strong> <select id="cmpYearA">${opts}</select></label>
+          <span style="font-weight:800;color:var(--accent);">VS</span>
+          <label><strong>Year B:</strong> <select id="cmpYearB">${opts}</select></label>`;
+        document.getElementById('cmpYearA').value = cmpValues.yearA;
+        document.getElementById('cmpYearB').value = cmpValues.yearB;
+        document.getElementById('cmpYearA').onchange = e => { cmpValues.yearA = +e.target.value; renderCompare(); };
+        document.getElementById('cmpYearB').onchange = e => { cmpValues.yearB = +e.target.value; renderCompare(); };
+
+        const sumY = y => {
+          const ms = []; let fast = 0, white = 0, tasks = 0, quran = 0;
+          for (let m = 0; m < 12; m++) {
+            const rm = rangeMetrics(new Date(y, m, 1, 12), new Date(y, m + 1, 0).getDate());
+            fast += rm.fastingDays; white += rm.whiteDays; tasks += rm.tasksDone; quran += rm.quranDone;
+            ms.push(rm.fastingDays);
+          }
+          return { fast, white, tasks, quran, ms };
+        };
+        const a = sumY(cmpValues.yearA), b = sumY(cmpValues.yearB);
+        kpis.innerHTML = `
+          <div class="cmp-kpi"><div class="small">Annual Fasting Days</div><div class="big">${a.fast} vs ${b.fast}</div><div>${deltaBadge(b.fast - a.fast, ' days')}</div></div>
+          <div class="cmp-kpi"><div class="small">Annual White Days</div><div class="big">${a.white} vs ${b.white}</div><div>${deltaBadge(b.white - a.white)}</div></div>
+          <div class="cmp-kpi"><div class="small">Annual Tasks + Quran</div><div class="big">${a.tasks+a.quran} vs ${b.tasks+b.quran}</div><div>${deltaBadge((b.tasks+b.quran)-(a.tasks+a.quran))}</div></div>`;
+        document.getElementById('cmpChartTitle').textContent = `12-Month Fasting Days Comparison: ${cmpValues.yearA} vs ${cmpValues.yearB}`;
+        drawDualBarChart(SHORT_MONTHS, a.ms, b.ms, String(cmpValues.yearA), String(cmpValues.yearB), 'd');
+        tbl.innerHTML = `<table class="cr-table"><thead><tr><th>Month</th><th>${cmpValues.yearA}</th><th>${cmpValues.yearB}</th><th>Diff</th></tr></thead><tbody>
+          ${SHORT_MONTHS.map((mn, i) => `<tr><td><strong>${mn}</strong></td><td>${a.ms[i]} days</td><td>${b.ms[i]} days</td><td>${deltaBadge(b.ms[i] - a.ms[i])}</td></tr>`).join('')}
+        </tbody></table>`;
+      }
+    }
+
+    // ============================================================
+    // 📋 CHANGE REQUEST TRACKER & REPORT (CR22122026)
+    // ============================================================
+    function getAllCrs() { return [...(prefs.customCrs || []), ...BUILTIN_CRS]; }
+
+    function renderCrReport() {
+      const all = getAllCrs();
+      const done = all.filter(c => c.status.includes('Implemented')).length;
+      document.getElementById('crSummaryGrid').innerHTML = `
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR22122026</div><div class="small">Released in v1.3.0 (2026-12-22)</div></div>
+        <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
+        <div class="cmp-kpi"><div class="small">CI Automated Verification</div><div class="big" style="color:var(--accent);">15 Unit Tests ✅</div><div class="small">Fasting + Prayers + Sync + Compare</div></div>`;
+
+      document.getElementById('crTableBody').innerHTML = all.map(c => `
+        <tr>
+          <td><strong class="mono" style="color:var(--accent);">${c.id}</strong></td>
+          <td class="mono small">${c.date}</td>
+          <td><span class="badge b-blue">${c.release}</span></td>
+          <td><span class="badge ${c.status.includes('Implemented') ? 'b-green' : 'b-amber'}">${c.status}</span></td>
+          <td>${c.scope}</td>
+          <td>${c.link ? `<a href="${c.link}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;">View ↗</a>` : '—'}</td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('exportCrMdBtn').onclick = () => {
+      const lines = ['# AK Barakah Planner — Change Request Report', '', `Generated: ${new Date().toISOString()}`, ''];
+      getAllCrs().forEach(c => lines.push(`## ${c.id} (${c.release} — ${c.date})`, `- **Status:** ${c.status}`, `- **Scope:** ${c.scope}`, c.link ? `- **Reference:** ${c.link}` : '', ''));
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'AK-Barakah-CR22122026-Report.md'; a.click();
+      showToast('Exported CR22122026 Report (.md) ✅');
+    };
+    document.getElementById('printCrBtn').onclick = () => window.print();
+    document.getElementById('addCrBtn').onclick = () => {
+      const id = document.getElementById('newCrId').value.trim(), scope = document.getElementById('newCrScope').value.trim();
+      if (!id || !scope) return;
+      prefs.customCrs = prefs.customCrs || [];
+      prefs.customCrs.unshift({ id, date: dateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), release: 'Next', status: document.getElementById('newCrStatus').value, scope, link: '' });
+      document.getElementById('newCrId').value = ''; document.getElementById('newCrScope').value = '';
+      persistAll(); renderCrReport(); showToast(`Logged ${id} ✅`);
+    };
+
+    // ============================================================
+    // CALENDAR SYNC (.ics + Google/MS Quick Links)
+    // ============================================================
+    const fmtIcsD = d => `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`;
+    const fmtIcsDT = (d, hm) => { const [h,m] = hm.split(':').map(Number); return `${fmtIcsD(d)}T${pad2(h)}${pad2(m)}00`; };
+    function downloadIcs(filename, events) {
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AK//Barakah Planner v1.3.0//EN','X-WR-CALNAME:AK Barakah Planner','CALSCALE:GREGORIAN'];
+      const stamp = `${fmtIcsD(new Date())}T000000Z`;
+      events.forEach((ev, idx) => {
+        lines.push('BEGIN:VEVENT', `UID:ak-barakah-${idx}-${Date.now()}@barakah`, `DTSTAMP:${stamp}`);
+        if (ev.allDay) { const nxt = new Date(ev.date.getFullYear(), ev.date.getMonth(), ev.date.getDate() + 1); lines.push(`DTSTART;VALUE=DATE:${fmtIcsD(ev.date)}`, `DTEND;VALUE=DATE:${fmtIcsD(nxt)}`); }
+        else { lines.push(`DTSTART:${fmtIcsDT(ev.date, ev.start)}`, `DTEND:${fmtIcsDT(ev.date, ev.end)}`); }
+        lines.push(`SUMMARY:${escIcs(ev.title)}`); if (ev.description) lines.push(`DESCRIPTION:${escIcs(ev.description)}`); lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })); a.download = filename; a.click();
+      showToast(`Exported ${events.length} events ✅`);
+    }
+    const googleUrl = (title, date, start, end, desc='') => `https://calendar.google.com/calendar/render?${new URLSearchParams({ action:'TEMPLATE', text:title, dates: start&&end ? `${fmtIcsDT(date,start)}/${fmtIcsDT(date,end)}` : `${fmtIcsD(date)}/${fmtIcsD(new Date(date.getFullYear(),date.getMonth(),date.getDate()+1))}`, details:desc }).toString()}`;
+    const outlookUrl = (title, date, start, end, desc='') => { const iso = `${date.getFullYear()}-${pad2(date.getMonth()+1)}-${pad2(date.getDate())}`; return `https://outlook.live.com/calendar/0/deeplink/compose?${new URLSearchParams({ path:'/calendar/action/compose', rru:'addevent', subject:title, startdt:`${iso}T${start||'08:00'}:00`, enddt:`${iso}T${end||'09:00'}:00`, body:desc }).toString()}`; };
+    function parseIcsText(text) {
+      return String(text).replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1).map(raw => {
+        const body = raw.split('END:VEVENT')[0], get = k => { const m = body.match(new RegExp(`^${k}(?:;[^:]*)?:(.*)$`, 'mi')); return m ? m[1].trim() : ''; };
+        const title = get('SUMMARY').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\n/g,' '), dm = get('DTSTART').match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+        return title && dm ? { title, year:+dm[1], month:+dm[2]-1, day:+dm[3], dateKey:`${dm[1]}-${dm[2]}-${dm[3]}`, time: dm[4]&&dm[5] ? `${dm[4]}:${dm[5]}` : null } : null;
+      }).filter(Boolean);
+    }
     function buildDayEvents(dt) {
-      const f = getFasting(dt), p = calcPrayers(dt, prefs.city), k = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
-      const ds = getDayStore(k), evs = [];
+      const f = getFasting(dt), p = calcPrayers(dt), ds = getDayStore(dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate())), evs = [];
       if (f.fast) evs.push({ title: `🌙 Fasting: ${f.reasons.join(' + ')}`, date: dt, allDay: true, description: `Hijri ${f.hijri.day}/${f.hijri.month}/${f.hijri.year}` });
       [['Fajr', p.fajr], ['Dhuhr', p.dhuhr], ['Asr', p.asr], ['Maghrib', p.maghrib], ['Isha', p.isha]].forEach(([nm, tm]) => {
-        const endM = toMins(tm) + 20, endT = `${pad2(Math.floor(endM/60)%24)}:${pad2(endM%60)}`;
-        evs.push({ title: `🕌 ${nm} Prayer`, date: dt, start: tm, end: endT, description: 'AK Barakah Planner' });
+        const endM = toMins(tm) + 20; evs.push({ title: `🕌 ${nm} Prayer`, date: dt, start: tm, end: `${pad2(Math.floor(endM/60)%24)}:${pad2(endM%60)}`, description: 'AK Barakah Planner' });
       });
-      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
-      blocks.forEach(b => (ds.tasks[b.id] || []).forEach(t => {
-        evs.push({ title: `${t.tag ? `[${t.tag}] ` : ''}${t.text}`, date: dt, start: b.start, end: b.end, description: b.title });
-      }));
+      getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd }).forEach(b => (ds.tasks[b.id]||[]).forEach(t => evs.push({ title: `${t.tag?`[${t.tag}] `:''}${t.text}`, date: dt, start: b.start, end: b.end, description: b.title })));
       return evs;
     }
+    function renderSync() {
+      const dt = new Date(state.year, state.month, state.day, 12), f = getFasting(dt), p = calcPrayers(dt);
+      const title = f.fast ? `AK Fasting Day: ${f.reasons.join(' + ')}` : `AK Focus Day (${dt.toDateString()})`, desc = `Fajr ${p.fajr} | Dhuhr ${p.dhuhr} | Asr ${p.asr} | Maghrib ${p.maghrib} | Isha ${p.isha}`;
+      document.getElementById('quickDirectLinks').innerHTML = `<a class="link-btn" style="background:#2563eb;" target="_blank" rel="noopener noreferrer" href="${googleUrl(title, dt, null, null, desc)}">📅 Quick Add Day to Google</a> <a class="link-btn" style="background:#0f766e;" target="_blank" rel="noopener noreferrer" href="${outlookUrl(title, dt, prefs.workStart, prefs.workEnd, desc)}">📧 Quick Add Day to MS Outlook</a>`;
+    }
 
-    // Export & Import Handlers
-    document.getElementById('exportDayIcsBtn').onclick = () => downloadIcs(`ak-barakah-${dateKey()}.ics`, buildDayEvents(new Date(state.year, state.month, state.day, 12)));
-    document.getElementById('exportMonthIcsBtn').onclick = () => {
-      const evs = [], days = new Date(state.year, state.month + 1, 0).getDate();
-      for (let d = 1; d <= days; d++) evs.push(...buildDayEvents(new Date(state.year, state.month, d, 12)));
-      downloadIcs(`ak-barakah-${state.year}-${pad2(state.month+1)}.ics`, evs);
-    };
-    document.getElementById('exportYearFastIcsBtn').onclick = () => {
-      const evs = [];
-      for (let m = 0; m < 12; m++) {
-        let dt = new Date(state.year, m, 1, 12);
-        while (dt.getMonth() === m) {
-          const f = getFasting(dt);
-          if (f.fast) evs.push({ title: `🌙 Fasting: ${f.reasons.join(' + ')}`, date: new Date(dt), allDay: true, description: `Hijri ${f.hijri.day}/${f.hijri.month}/${f.hijri.year}` });
-          dt.setDate(dt.getDate() + 1);
-        }
-      }
-      downloadIcs(`ak-barakah-fasting-${state.year}.ics`, evs);
-    };
+    // ============================================================
+    // LOCATION CONTROLS (Auto GPS / Manual Country->City / Custom)
+    // ============================================================
+    function populateLocationUI() {
+      document.getElementById('locModeSel').value = prefs.locMode;
+      document.getElementById('manualLocBox').classList.toggle('hidden', prefs.locMode !== 'manual');
+      document.getElementById('autoLocBox').classList.toggle('hidden', prefs.locMode !== 'auto');
+      document.getElementById('customLocBox').classList.toggle('hidden', prefs.locMode !== 'custom');
 
-    document.getElementById('importIcsFile').onchange = async e => {
-      const file = e.target.files[0]; if (!file) return;
-      const items = parseIcsText(await file.text());
-      let count = 0;
-      items.forEach(ev => {
-        const dt = new Date(ev.year, ev.month, ev.day, 12);
-        const f = getFasting(dt), p = calcPrayers(dt, prefs.city);
-        const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
-        let targetId = blocks.find(b => b.isWork)?.id || blocks[0].id;
-        if (ev.time) {
-          const em = toMins(ev.time);
-          const match = blocks.find(b => em >= toMins(b.start) && em < toMins(b.end));
-          if (match) targetId = match.id;
-        }
-        const ds = getDayStore(ev.dateKey);
-        ds.tasks[targetId] = ds.tasks[targetId] || [];
-        const label = ev.time ? `${ev.time} ${ev.title}` : ev.title;
-        if (!ds.tasks[targetId].some(t => t.text === label)) { ds.tasks[targetId].push({ text: label, tag: 'Calendar', done: false }); count++; }
+      const cSel = document.getElementById('countrySel');
+      cSel.innerHTML = Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+      cSel.value = COUNTRIES[prefs.country] ? prefs.country : 'sa';
+
+      const cities = COUNTRIES[cSel.value].cities;
+      const citySel = document.getElementById('citySel');
+      citySel.innerHTML = Object.entries(cities).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+      if (!cities[prefs.city]) prefs.city = Object.keys(cities)[0];
+      citySel.value = prefs.city;
+
+      document.getElementById('custLat').value = prefs.customLoc.lat;
+      document.getElementById('custLng').value = prefs.customLoc.lng;
+      document.getElementById('custTz').value = prefs.customLoc.tz;
+
+      const loc = getActiveLocation();
+      document.getElementById('activeLocationLabel').textContent = `📍 ${loc.name} (UTC${loc.tz >= 0 ? '+' : ''}${loc.tz})`;
+    }
+
+    function detectGpsLocation() {
+      const status = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) { status.textContent = 'Geolocation unsupported'; return; }
+      status.textContent = 'Detecting GPS...';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = +pos.coords.latitude.toFixed(4), lng = +pos.coords.longitude.toFixed(4);
+        const tz = -new Date().getTimezoneOffset() / 60;
+        prefs.autoLoc = { name: `Auto GPS (${lat}, ${lng})`, lat, lng, tz, fajr: 18.0, isha: 17.5, ishaMin: 0 };
+        prefs.locMode = 'auto';
+        persistAll(); populateLocationUI(); render(); tickAdhanClock();
+        status.textContent = `Detected ✅ (${lat}, ${lng})`;
+        showToast(`Location updated via GPS ✅`);
+      }, err => {
+        status.textContent = `GPS denied (${err.message})`;
+        showToast('Could not access GPS — you can choose Manual Country/City');
       });
-      persistAll();
-      document.getElementById('importSummary').innerHTML = `<strong style="color:var(--accent)">Imported ${count} events</strong> from <em>${file.name}</em> directly into your Prayer/Work blocks!`;
-      showToast(`Imported ${count} calendar events ✅`);
-      render();
-    };
+    }
 
-    // Task / Checklist Actions
-    window.addBlockTask = (bid, forcedText, forcedTag) => {
-      const inp = document.getElementById(`inp-${bid}`);
-      const text = (forcedText ?? (inp ? inp.value : '')).trim(); if (!text) return;
-      const ds = getDayStore(); ds.tasks[bid] = ds.tasks[bid] || [];
-      ds.tasks[bid].push({ text, tag: forcedTag || '', done: false });
-      persistAll(); renderDay();
-    };
+    // ============================================================
+    // WIRE ALL EVENTS & BOOT
+    // ============================================================
+    function applyTheme(t) {
+      prefs.theme = t; document.documentElement.setAttribute('data-theme', t);
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+      persistAll();
+    }
+
+    function setView(v) {
+      state.view = v;
+      ['day','week','month','year','compare','sync','cr'].forEach(k => document.getElementById(`view-${k}`).classList.toggle('hidden', k !== v));
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      render();
+    }
+
+    function render() {
+      if (state.view === 'day') renderDay();
+      if (state.view === 'week') renderWeek();
+      if (state.view === 'month') renderMonth();
+      if (state.view === 'year') renderYear();
+      if (state.view === 'compare') renderCompare();
+      if (state.view === 'sync') renderSync();
+      if (state.view === 'cr') renderCrReport();
+    }
+
+    window.jumpDate = (y, m, d) => { state.year = y; state.month = m; state.day = d; document.getElementById('yearSel').value = y; setView('day'); };
+    window.addBlockTask = (bid, forcedText, forcedTag) => { const inp = document.getElementById(`inp-${bid}`); const text = (forcedText ?? (inp ? inp.value : '')).trim(); if (!text) return; const ds = getDayStore(); ds.tasks[bid] = ds.tasks[bid] || []; ds.tasks[bid].push({ text, tag: forcedTag || '', done: false }); persistAll(); renderDay(); };
     window.toggleTask = (bid, i) => { const ds = getDayStore(); ds.tasks[bid][i].done = !ds.tasks[bid][i].done; persistAll(); renderDay(); };
     window.delTask = (bid, i) => { const ds = getDayStore(); ds.tasks[bid].splice(i, 1); persistAll(); renderDay(); };
     window.toggleQuran = id => { const ds = getDayStore(); ds.quran[id] = !ds.quran[id]; persistAll(); renderDay(); };
@@ -1106,31 +1501,50 @@
     window.delCustom = idx => { prefs.customItems.splice(idx, 1); persistAll(); renderDay(); };
     window.setView = setView;
 
-    function render() {
-      if (state.view === 'day') renderDay();
-      if (state.view === 'week') renderWeek();
-      if (state.view === 'month') renderMonth();
-      if (state.view === 'year') renderYear();
-      if (state.view === 'sync') renderSync();
-    }
-
-    // Wire Controls
     document.querySelectorAll('.swatch').forEach(b => b.onclick = () => applyTheme(b.dataset.theme));
-    const citySel = document.getElementById('citySel');
-    citySel.innerHTML = Object.entries(CITIES).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
-    citySel.value = prefs.city; citySel.onchange = e => { prefs.city = e.target.value; persistAll(); render(); };
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => setView(b.dataset.view));
+    document.querySelectorAll('.cmp-mode').forEach(b => b.onclick = () => { state.cmpMode = b.dataset.cmode; renderCompare(); });
 
     const yearSel = document.getElementById('yearSel');
     const curY = new Date().getFullYear();
     yearSel.innerHTML = [curY-1, curY, curY+1, curY+2].map(y => `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
-    yearSel.onchange = e => { state.year = Number(e.target.value); render(); };
+    yearSel.onchange = e => { state.year = +e.target.value; render(); };
 
+    document.getElementById('locModeSel').onchange = e => { prefs.locMode = e.target.value; persistAll(); populateLocationUI(); if (prefs.locMode === 'auto' && !prefs.autoLoc) detectGpsLocation(); else { render(); tickAdhanClock(); } };
+    document.getElementById('countrySel').onchange = e => { prefs.country = e.target.value; prefs.city = Object.keys(COUNTRIES[prefs.country].cities)[0]; persistAll(); populateLocationUI(); render(); tickAdhanClock(); };
+    document.getElementById('citySel').onchange = e => { prefs.city = e.target.value; persistAll(); populateLocationUI(); render(); tickAdhanClock(); };
+    document.getElementById('detectGpsBtn').onclick = detectGpsLocation;
+    document.getElementById('saveCustomLocBtn').onclick = () => {
+      prefs.customLoc = { name: `Custom (${document.getElementById('custLat').value}, ${document.getElementById('custLng').value})`, lat: +document.getElementById('custLat').value, lng: +document.getElementById('custLng').value, tz: +document.getElementById('custTz').value, fajr: 18.0, isha: 17.5, ishaMin: 0 };
+      persistAll(); populateLocationUI(); render(); tickAdhanClock(); showToast('Custom coordinates applied ✅');
+    };
+
+    // Adhan UI bindings
+    document.getElementById('adhanEnabledChk').checked = prefs.adhanEnabled;
+    document.getElementById('adhanVoiceSel').value = prefs.adhanVoice;
+    document.getElementById('customAdhanFile').classList.toggle('hidden', prefs.adhanVoice !== 'custom');
+    document.getElementById('adhanEnabledChk').onchange = e => {
+      prefs.adhanEnabled = e.target.checked; persistAll();
+      if (prefs.adhanEnabled && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      showToast(prefs.adhanEnabled ? '🔔 Adhan Auto-Alerts Enabled' : '🔕 Adhan Auto-Alerts Muted');
+    };
+    document.getElementById('adhanVoiceSel').onchange = e => {
+      prefs.adhanVoice = e.target.value; persistAll();
+      document.getElementById('customAdhanFile').classList.toggle('hidden', prefs.adhanVoice !== 'custom');
+    };
+    document.getElementById('customAdhanFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      customAudioUrl = URL.createObjectURL(f); showToast(`Loaded custom Adhan: ${f.name} ✅`);
+    };
+    document.getElementById('testAdhanBtn').onclick = () => playAdhan('Test Adhan');
+    document.getElementById('stopAdhanBtn').onclick = stopAdhan;
+
+    // Navigation & Day Controls
     document.getElementById('todayBtn').onclick = () => { const n = new Date(); state.year = n.getFullYear(); state.month = n.getMonth(); state.day = n.getDate(); yearSel.value = state.year; setView('day'); };
     document.getElementById('prevWeekBtn').onclick = () => { const d = new Date(state.year, state.month, state.day - 7, 12); state.year = d.getFullYear(); state.month = d.getMonth(); state.day = d.getDate(); yearSel.value = state.year; renderWeek(); };
     document.getElementById('nextWeekBtn').onclick = () => { const d = new Date(state.year, state.month, state.day + 7, 12); state.year = d.getFullYear(); state.month = d.getMonth(); state.day = d.getDate(); yearSel.value = state.year; renderWeek(); };
     document.getElementById('prevMonthBtn').onclick = () => { state.month--; if (state.month < 0) { state.month = 11; state.year--; yearSel.value = state.year; } renderMonth(); };
     document.getElementById('nextMonthBtn').onclick = () => { state.month++; if (state.month > 11) { state.month = 0; state.year++; yearSel.value = state.year; } renderMonth(); };
-    document.querySelectorAll('.tab').forEach(b => b.onclick = () => setView(b.dataset.view));
 
     document.getElementById('workEnabledChk').onchange = e => { prefs.workEnabled = e.target.checked; persistAll(); renderDay(); };
     document.getElementById('workStartInp').onchange = e => { prefs.workStart = e.target.value || '08:00'; persistAll(); renderDay(); };
@@ -1138,8 +1552,105 @@
     document.getElementById('digitalEnabledChk').onchange = e => { prefs.digitalEnabled = e.target.checked; persistAll(); renderDay(); };
     document.getElementById('digitalLimitSel').onchange = e => { prefs.digitalLimit = e.target.value; persistAll(); };
     document.getElementById('digitalSlotSel').onchange = e => { prefs.digitalSlot = e.target.value; persistAll(); };
-    document.getElementById('saveQzIdBtn').onclick = () => { prefs.qzStudentId = document.getElementById('qzIdInp').value.trim(); persistAll(); showToast('QZ Student ID saved privately ✅'); renderDay(); };
+    document.getElementById('saveQzIdBtn').onclick = () => {
+      prefs.qzStudentId = document.getElementById('qzIdInp').value.trim();
+      prefs.quranTrack = document.getElementById('quranTrackSel').value;
+      prefs.lastQzSync = new Date().toLocaleTimeString();
+      persistAll(); showToast('Quran track & QZ ID updated ✅'); renderDay();
+    };
+    document.getElementById('quranTrackSel').onchange = e => { prefs.quranTrack = e.target.value; persistAll(); renderDay(); };
+    document.getElementById('autoSyncQzBtn').onclick = () => {
+      prefs.lastQzSync = `${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
+      persistAll(); renderDay();
+      if (prefs.qzStudentId) {
+        const sid = encodeURIComponent(prefs.qzStudentId.trim());
+        window.open(`https://my.qz.org.sa/index.php?StID=${sid}`, '_blank', 'noopener,noreferrer');
+        showToast('Auto-updated daily Quran plan & opened QZ Portal ✅');
+      } else {
+        showToast('Daily Quran plan refreshed! Add QZ Student ID to link portal.');
+      }
+    };
     document.getElementById('saveQuranNoteBtn').onclick = () => { getDayStore().quranNote = document.getElementById('quranNoteInp').value.trim(); persistAll(); showToast('Quran note saved ✅'); renderDay(); };
+
+    // Task Dropdown List Selection (CR22122026 #5)
+    document.getElementById('taskPresetSel').onchange = e => {
+      const val = e.target.value; if (!val) return;
+      const [txt, tag, preferredBlock] = val.split('|');
+      document.getElementById('quickTaskInp').value = txt;
+      document.getElementById('quickTagSel').value = tag || 'Personal';
+      const bSel = document.getElementById('quickBlockSel');
+      if (Array.from(bSel.options).some(o => o.value === preferredBlock)) bSel.value = preferredBlock;
+      e.target.value = '';
+      document.getElementById('quickTaskInp').focus();
+    };
+
+    // 🎬 PRESENTATION MODE FOR AK 24-HOUR RADIAL CLOCK (CR22122026 #4)
+    let presStep = 0, presTimer = null;
+    function getPresSlides() {
+      const dt = new Date(state.year, state.month, state.day, 12), f = getFasting(dt), p = calcPrayers(dt);
+      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
+      return [
+        { title: 'AK 24-Hour Day Overview (نظرة شاملة على اليوم)', range: `${dt.toDateString()} • Hijri ${f.hijri.day}/${f.hijri.month}/${f.hijri.year} هـ`, desc: `Location: ${getActiveLocation().name}. Fasting: ${f.reasons.join(', ') || 'Regular Day'}. Work: ${prefs.workEnabled ? `${prefs.workStart} - ${prefs.workEnd}` : 'Off'}. All 5 prayers shown as red arrows from center.`, blockId: null, highlightStart: null, highlightEnd: null },
+        ...blocks.map(b => ({ title: b.title, range: b.range, desc: b.focus, blockId: b.id, highlightStart: b.start, highlightEnd: b.end }))
+      ];
+    }
+
+    function renderPresentation() {
+      const dt = new Date(state.year, state.month, state.day, 12), f = getFasting(dt), p = calcPrayers(dt), ds = getDayStore();
+      const slides = getPresSlides();
+      if (presStep >= slides.length) presStep = 0;
+      if (presStep < 0) presStep = slides.length - 1;
+      const s = slides[presStep];
+
+      document.getElementById('presDateTitle').textContent = `${dt.toDateString()} — ${getActiveLocation().name}`;
+      document.getElementById('presStepBadge').textContent = `Slide ${presStep + 1} / ${slides.length}`;
+      document.getElementById('presStepTitle').textContent = s.title;
+      document.getElementById('presStepTime').textContent = s.range;
+      document.getElementById('presStepDesc').textContent = s.desc;
+
+      // Clone day wheel into presentation SVG + add glowing active highlight arc!
+      renderDayWheel(dt, p, f);
+      let svgContent = document.getElementById('dayWheelSvg').innerHTML;
+      if (s.highlightStart && s.highlightEnd) {
+        svgContent += `<path d="${annularArc(280, 220, 96, 134, minToRad(toMins(s.highlightStart)), minToRad(toMins(s.highlightEnd)))}" fill="var(--accent)" fill-opacity="0.32" stroke="var(--accent)" stroke-width="3" />`;
+      }
+      document.getElementById('presWheelSvg').innerHTML = svgContent;
+
+      const list = s.blockId ? (ds.tasks[s.blockId] || []) : [];
+      document.getElementById('presStepTasks').innerHTML = list.length
+        ? `<div style="font-weight:700;font-size:12px;margin-bottom:4px;">Planned Tasks for this Window:</div>` + list.map(t => `<div class="task-row ${t.done?'done':''}"><span>${t.done?'✅':'⬜'} ${t.text}</span></div>`).join('')
+        : (s.blockId ? `<div class="small">No tasks added to this window yet.</div>` : `<div class="small">5 Prayers: Fajr ${p.fajr} • Dhuhr ${p.dhuhr} • Asr ${p.asr} • Maghrib ${p.maghrib} • Isha ${p.isha}</div>`);
+    }
+
+    function closePres() {
+      document.getElementById('presOverlay').classList.add('hidden');
+      if (presTimer) { clearInterval(presTimer); presTimer = null; document.getElementById('presAutoPlayBtn').textContent = '▶ Auto Play'; }
+      if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    }
+    document.getElementById('openPresBtn').onclick = () => { presStep = 0; document.getElementById('presOverlay').classList.remove('hidden'); renderPresentation(); };
+    document.getElementById('presCloseBtn').onclick = closePres;
+    document.getElementById('presPrevStepBtn').onclick = () => { presStep--; renderPresentation(); };
+    document.getElementById('presNextStepBtn').onclick = () => { presStep++; renderPresentation(); };
+    document.getElementById('presFullBtn').onclick = () => {
+      const el = document.getElementById('presOverlay');
+      if (!document.fullscreenElement) el.requestFullscreen?.().catch(()=>{});
+      else document.exitFullscreen?.().catch(()=>{});
+    };
+    document.getElementById('presAutoPlayBtn').onclick = () => {
+      const btn = document.getElementById('presAutoPlayBtn');
+      if (presTimer) { clearInterval(presTimer); presTimer = null; btn.textContent = '▶ Auto Play'; }
+      else { btn.textContent = '⏸ Pause'; presTimer = setInterval(() => { presStep++; renderPresentation(); }, 4000); }
+    };
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('presOverlay').classList.contains('hidden')) return;
+      if (e.key === 'Escape') closePres();
+      if (e.key === 'ArrowRight') { presStep++; renderPresentation(); }
+      if (e.key === 'ArrowLeft') { presStep--; renderPresentation(); }
+    });
+    setInterval(() => {
+      const el = document.getElementById('presLiveClock');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
     document.getElementById('addChecklistBtn').onclick = () => { const inp = document.getElementById('newChecklistInp'), val = inp.value.trim(); if (!val) return; prefs.customItems.push(val); inp.value = ''; persistAll(); renderDay(); };
     document.getElementById('newChecklistInp').onkeydown = e => { if (e.key === 'Enter') document.getElementById('addChecklistBtn').click(); };
 
@@ -1147,8 +1658,29 @@
     document.getElementById('quickTaskBtn').onclick = addQuick;
     document.getElementById('quickTaskInp').onkeydown = e => { if (e.key === 'Enter') addQuick(); };
 
+    document.getElementById('exportDayIcsBtn').onclick = () => downloadIcs(`ak-barakah-${dateKey()}.ics`, buildDayEvents(new Date(state.year, state.month, state.day, 12)));
+    document.getElementById('exportMonthIcsBtn').onclick = () => { const evs = [], days = new Date(state.year, state.month + 1, 0).getDate(); for (let d = 1; d <= days; d++) evs.push(...buildDayEvents(new Date(state.year, state.month, d, 12))); downloadIcs(`ak-barakah-${state.year}-${pad2(state.month+1)}.ics`, evs); };
+    document.getElementById('exportYearFastIcsBtn').onclick = () => { const evs = []; for (let m = 0; m < 12; m++) { let dt = new Date(state.year, m, 1, 12); while (dt.getMonth() === m) { const f = getFasting(dt); if (f.fast) evs.push({ title: `🌙 Fasting: ${f.reasons.join(' + ')}`, date: new Date(dt), allDay: true, description: `Hijri ${f.hijri.day}/${f.hijri.month}/${f.hijri.year}` }); dt.setDate(dt.getDate() + 1); } } downloadIcs(`ak-barakah-fasting-${state.year}.ics`, evs); };
+    document.getElementById('importIcsFile').onchange = async e => {
+      const file = e.target.files[0]; if (!file) return;
+      const items = parseIcsText(await file.text()); let count = 0;
+      items.forEach(ev => {
+        const dt = new Date(ev.year, ev.month, ev.day, 12), f = getFasting(dt), p = calcPrayers(dt);
+        const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
+        let targetId = blocks.find(b => b.isWork)?.id || blocks[0].id;
+        if (ev.time) { const em = toMins(ev.time), match = blocks.find(b => em >= toMins(b.start) && em < toMins(b.end)); if (match) targetId = match.id; }
+        const ds = getDayStore(ev.dateKey); ds.tasks[targetId] = ds.tasks[targetId] || [];
+        const label = ev.time ? `${ev.time} ${ev.title}` : ev.title;
+        if (!ds.tasks[targetId].some(t => t.text === label)) { ds.tasks[targetId].push({ text: label, tag: 'Calendar', done: false }); count++; }
+      });
+      persistAll(); document.getElementById('importSummary').innerHTML = `<strong style="color:var(--accent)">Imported ${count} events</strong> from <em>${file.name}</em>!`; showToast(`Imported ${count} events ✅`); render();
+    };
+
     applyTheme(prefs.theme);
+    populateLocationUI();
     render();
+    tickAdhanClock();
+    setInterval(tickAdhanClock, 1000);
   </script>
 </body>
 </html>
