@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR22122026-2 — Release `v1.4.0` (2026-12-22)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #11
+- **Branch:** `feat/compact-mini-background`
+- **Requested Modifications:**
+  1. **3 Display Modes (`Full` • `📐 Compact` • `🗕 Minimize`):** Instant 1-click switch between Full Dashboard, Compact high-density layout, and ultra-slim Mini Floating Bar.
+  2. **Pop-Out Always-On-Top Mini Widget (`🪟 Pop-out`):** Uses Document Picture-in-Picture API (Chrome/Edge) with clean popup fallback so the live prayer countdown, Adhan control, and quick-add task stay visible while working in other apps.
+  3. **Background Operation Engine (`🟢 Background Mode`):** Dedicated unthrottled Web Worker timer so Adhan alerts & OS Desktop Notifications fire accurately even when minimized/in background tabs, live browser tab-title countdown (`⏰ Next Prayer • AK Barakah`), plus installable **PWA (`manifest.json` + `sw.js`)** so the app installs onto Windows/Mobile taskbar and works offline.
+- **Affected Files:** `index.html`, `manifest.json`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR22122026 — Release `v1.3.0` (2026-12-22)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #9
