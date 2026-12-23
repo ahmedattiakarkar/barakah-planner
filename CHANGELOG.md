@@ -4,6 +4,19 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR23122026-2 — Release `v1.5.0` (2026-12-23)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #16
+- **Branch:** `feat/iphone-wheel-gadget`
+- **Requested Modifications:**
+  1. **iPhone Home Screen AK Wheel Widget (`ios-widget/ak-barakah-widget.js`):** Ready-to-run native iOS widget script for **Scriptable** supporting **Small**, **Medium**, and **Large** iPhone Home Screen widgets — draws the live **AK 24-Hour Radial Clock** (5 red prayer arrows, Work 8–5 arc, Fajr Barakah arc, Suhoor arc, live time hand, Hijri date, fasting badge & Auto-GPS).
+  2. **In-App Wheel Gadget Mode (`🎛️ Wheel Gadget` / `?gadget=wheel`):** Clean standalone radial-clock gadget screen designed for iPhone StandBy / bedside clock / dedicated Home Screen shortcut.
+  3. **Save Wheel as Lock-Screen / Widget PNG (`📸 Save PNG`):** Renders the live AK 24-Hour Wheel directly to a crisp PNG image for iPhone Photo Widget or Lock Screen wallpaper.
+  4. **1-Tap iPhone Gadget Setup Modal (`📱 iPhone Widget`):** Copy the live Scriptable widget script in 1 tap with step-by-step EN + AR iPhone Home Screen widget setup instructions.
+- **Affected Files:** `ios-widget/ak-barakah-widget.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR23122026 — Release `v1.4.1` (2026-12-23)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #14
