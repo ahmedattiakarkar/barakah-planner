@@ -80,11 +80,29 @@
     }
 
     * { box-sizing: border-box; }
+    html { font-size: var(--app-font-scale, 100%); }
     html, body { margin: 0; max-width: 100%; overflow-x: hidden; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); transition: background 0.25s, color 0.25s; }
+    body { font-size: 0.9rem; }
     .wrap { max-width: 1220px; width: 100%; margin: 0 auto; padding: 14px 12px 44px; min-width: 0; }
     .card, .panel, .wheel-wrap, .split-wheel > *, .day-layout > * { min-width: 0; max-width: 100%; }
 
-    .hero { background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px; }
+    .hero { position: relative; overflow: hidden; background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px; }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.06; background-image: radial-gradient(circle at 20% 20%, var(--accent) 1.5px, transparent 1.5px), radial-gradient(circle at 80% 70%, var(--accent-2) 1.5px, transparent 1.5px); background-size: 28px 28px; }
+    .hero > * { position: relative; z-index: 1; }
+    @keyframes livePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .now-banner { animation: fadeSlideUp 0.3s ease; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 15px; border-radius: 15px; border: 1.5px solid var(--accent); background: linear-gradient(120deg, var(--accent-soft), var(--card) 70%); margin-bottom: 12px; }
+    .now-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; animation: livePulse 1.6s infinite; }
+    .act-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .act-cards { grid-template-columns: repeat(2, 1fr); } }
+    .act-card { border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; background: var(--surface); cursor: pointer; transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s; position: relative; overflow: hidden; }
+    .act-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+    .act-card .ac-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; }
+    .act-card .ac-val { font-size: 17px; font-weight: 900; margin: 3px 0 2px; color: var(--accent); }
+    .act-card .ac-bar { height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px; }
+    .act-card .ac-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .block.now-active { border: 2px solid var(--accent); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.14); position: relative; }
+    .p-pill.next-prayer { border: 2px solid var(--accent); background: var(--accent-soft); transform: translateY(-2px); box-shadow: var(--shadow); }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .ak-logo { width: 52px; height: 52px; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.14)); }
@@ -99,7 +117,7 @@
     .swatch.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
     .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
 
-    select, input, button, textarea { font: inherit; font-size: 13px; border-radius: 10px; border: 1px solid var(--border); padding: 6px 10px; background: var(--card); color: var(--text); }
+    select, input, button, textarea { font: inherit; font-size: 0.85rem; border-radius: 10px; border: 1px solid var(--border); padding: 6px 10px; background: var(--card); color: var(--text); }
     button { cursor: pointer; font-weight: 700; transition: transform 0.12s, opacity 0.14s; }
     button:hover { opacity: 0.92; transform: translateY(-1px); }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -328,7 +346,7 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.5.0 • CR23122026-2</span>
+              <span class="badge b-accent">v1.6.0 • CR23122026-3</span>
             </h1>
             <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
           </div>
@@ -406,6 +424,12 @@
           <button type="button" class="swatch" data-theme="ocean"><span class="dot" style="background:#2563eb"></span>Ocean</button>
           <button type="button" class="swatch" data-theme="desert"><span class="dot" style="background:#b45309"></span>Desert Gold</button>
           <button type="button" class="swatch" data-theme="midnight"><span class="dot" style="background:#0f172a"></span>Midnight 🌙</button>
+          <span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding-left:8px;border-left:1px solid var(--border);">
+            <span class="small" style="font-weight:700;">🔤 Font:</span>
+            <button type="button" id="fontDownBtn" class="mini-btn" title="Decrease font size">A-</button>
+            <button type="button" id="fontResetBtn" class="mini-btn" title="Reset font size">100%</button>
+            <button type="button" id="fontUpBtn" class="mini-btn" title="Increase font size">A+</button>
+          </span>
         </div>
         <div id="overallProgressPill" class="badge b-accent" style="font-size:12px;padding:5px 11px;">Today: 0% done</div>
       </div>
@@ -427,6 +451,12 @@
          ============================================================ -->
     <section id="view-day" class="card">
       <div id="dayBanner" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;"></div>
+
+      <!-- ✨ DYNAMIC "RIGHT NOW" LIVE ACTIVITY SPOTLIGHT -->
+      <div id="nowActivityBanner" class="now-banner"></div>
+
+      <!-- 🎯 4 ACTIVITY-LINKED SCORE CARDS (Work • Quran • Fasting • Digital) -->
+      <div id="activityCardsRow" class="act-cards"></div>
 
       <div style="margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
@@ -510,9 +540,9 @@
       </div>
 
       <div class="day-layout">
-        <div><div id="hourlyBlocks"></div></div>
+        <div id="sec-timeline"><div id="hourlyBlocks"></div></div>
         <div>
-          <div class="panel" style="background:var(--quran-bg);border-color:var(--quran-border);">
+          <div id="sec-quran" class="panel" style="background:var(--quran-bg);border-color:var(--quran-border);">
             <h3>
               <span>📖 Daily Quran &amp; QZ / Ertiqa</span>
               <button id="autoSyncQzBtn" type="button" class="mini-btn primary" title="Auto-refresh daily Quran plan &amp; sync QZ">🔄 Auto-Update</button>
@@ -535,7 +565,7 @@
             </div>
           </div>
 
-          <div class="panel" style="background:var(--digital-bg);border-color:var(--digital-border);">
+          <div id="sec-digital" class="panel" style="background:var(--digital-bg);border-color:var(--digital-border);">
             <h3>
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
                 <input id="digitalEnabledChk" type="checkbox" />
@@ -562,7 +592,7 @@
             </div>
           </div>
 
-          <div class="panel">
+          <div id="sec-checklist" class="panel">
             <h3><span>✅ Additional Daily Checklist</span><span class="ar small" style="font-weight:700;">قائمة تحقق يومية</span></h3>
             <div id="customChecklist" class="tasks"></div>
             <div class="add-row">
@@ -739,7 +769,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR23122026-2 (v1.5.0)</span>
+      <span class="mono">CR23122026-3 (v1.6.0)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -877,6 +907,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR23122026-3', date: '2026-12-23', release: 'v1.6.0', status: 'Implemented ✅', scope: '1) Pop-out floating window upgraded with live AK 24h Radial Wheel, 5-theme swatch switcher & A-/A+ font sizing • 2) Global font-size scaling (85%-135%) • 3) Dynamic activity-aware design: live "Right Now" activity spotlight banner, 4 interactive Activity Score Cards (Work, Quran, Fasting, Digital), pulsing active block & next-prayer highlights.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/18' },
       { id: 'CR23122026-2', date: '2026-12-23', release: 'v1.5.0', status: 'Implemented ✅', scope: '1) Native iPhone Home Screen AK 24h Wheel Widget script (ios-widget/ak-barakah-widget.js for Scriptable: Small/Medium/Large sizes) • 2) Standalone Wheel Gadget Mode (🎛️ Wheel / ?gadget=wheel) • 3) 1-Click Save Wheel as high-res PNG • 4) Interactive iPhone Widget 1-Tap Copy & Setup Guide modal.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/16' },
       { id: 'CR23122026', date: '2026-12-23', release: 'v1.4.1', status: 'Implemented ✅', scope: '1) Fixed iPhone/mobile horizontal overflow on Radial Wheels & Month Calendar • 2) Added collapsible mobile Settings drawer & scrollable single-row tabs • 3) Generated PNG app icons (180/192/512) + Apple iOS PWA meta tags + always-visible Install App button with iPhone Add-to-Home-Screen guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/14' },
       { id: 'CR22122026-2', date: '2026-12-22', release: 'v1.4.0', status: 'Implemented ✅', scope: '1) Full / Compact / Minimize Display Modes • 2) Always-on-Top Pop-out Mini Widget (Document PiP / Popup) • 3) Background Execution Engine (Unthrottled Web Worker timer, live browser tab-title countdown, OS Desktop Notifications & installable offline PWA manifest + Service Worker).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/11' },
@@ -937,7 +968,7 @@
     const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
     let prefs = loadJson('barakah_prefs_v3', {
-      theme: 'emerald', displayMode: 'full', locMode: 'manual', country: 'sa', city: 'riyadh',
+      theme: 'emerald', fontScale: 100, displayMode: 'full', locMode: 'manual', country: 'sa', city: 'riyadh',
       autoLoc: null, customLoc: { name: 'Custom City', lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.0, isha: 17.5, ishaMin: 0 },
       adhanEnabled: true, adhanVoice: 'makkah',
       workEnabled: true, workStart: '08:00', workEnd: '17:00',
@@ -1083,7 +1114,11 @@
       // Live Background Tab Title Countdown!
       document.title = `⏰ ${next.nm} ${pad2(h)}:${pad2(m)} • AK Barakah`;
       // Update pop-out PiP window if open
-      if (window._pipCountdownEl) window._pipCountdownEl.textContent = countdownStr;
+      if (window._pipWin && !window._pipWin.closed) {
+        const cdEl = window._pipWin.document.getElementById('pipCd');
+        if (cdEl) cdEl.textContent = countdownStr;
+        if (now.getSeconds() === 0 && window._syncPopoutWheel) window._syncPopoutWheel();
+      }
     }
 
     // ============================================================
@@ -1169,20 +1204,62 @@
       svg.innerHTML = html;
     }
 
+    function getCurrentActivityPhase(p, f, blocks) {
+      const now = new Date();
+      const m = now.getHours() * 60 + now.getMinutes();
+      for (const b of blocks) {
+        const s = toMins(b.start), e = toMins(b.end);
+        if (m >= s && m < e) {
+          const pct = Math.max(2, Math.min(100, Math.round(((m - s) / Math.max(1, e - s)) * 100)));
+          return { blockId: b.id, icon: b.isWork ? '💼' : (b.id === 'fajr' ? '📖' : (b.id === 'suhoor' ? '🌙' : (b.id === 'maghrib' ? '🍽️' : (b.id === 'isha' ? '✨' : '🕌')))), title: b.title, focus: b.focus, range: b.range, pct };
+        }
+      }
+      return { blockId: null, icon: '😴', title: 'Night Rest & Recharge (الراحة والنوم)', focus: 'Sleep early to wake fresh for Fajr & Quran', range: '23:00 - Fajr', pct: 50 };
+    }
+
     function renderDay() {
       const dt = new Date(state.year, state.month, state.day, 12);
       const f = getFasting(dt), p = calcPrayers(dt), ds = getDayStore();
       const bClass = f.kind === 'white' ? 'b-purple' : (f.kind === 'ramadan' ? 'b-blue' : (f.kind === 'forbidden' ? 'b-red' : 'b-green'));
       const fastDur = toMins(p.maghrib) - toMins(p.fajr);
+      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
+      const now = new Date();
+      const isToday = now.getFullYear() === dt.getFullYear() && now.getMonth() === dt.getMonth() && now.getDate() === dt.getDate();
+      const nowPhase = getCurrentActivityPhase(p, f, blocks);
+
+      // Determine next prayer for highlighting its pill
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const pCheck = [['Fajr الفجر', p.fajr], ['Sunrise الشروق', p.sunrise], ['Dhuhr الظهر', p.dhuhr], ['Asr العصر', p.asr], ['Maghrib المغرب', p.maghrib], ['Isha العشاء', p.isha]];
+      const nextPrayerLabel = isToday ? (pCheck.find(([, tm]) => toMins(tm) > curMin)?.[0] || 'Fajr الفجر') : '';
 
       document.getElementById('dayBanner').innerHTML = `
         <div><strong style="font-size:17px;">${dt.toDateString()}</strong> <span class="small" style="margin-left:8px;">Hijri: ${f.hijri.day}/${f.hijri.month}/${f.hijri.year} هـ • Daylight/Fast: <strong>${fmtDur(fastDur)}</strong></span></div>
         <div>${prefs.workEnabled ? `<span class="badge b-amber">💼 Work ${prefs.workStart}-${prefs.workEnd}</span>` : ''} ${f.reasons.length ? f.reasons.map(r => `<span class="badge ${bClass}">${r}</span>`).join(' ') : '<span class="badge b-accent">Regular Day</span>'}</div>`;
 
-      document.getElementById('prayersBar').innerHTML = [
-        ['Fajr الفجر', p.fajr], ['Sunrise الشروق', p.sunrise], ['Dhuhr الظهر', p.dhuhr],
-        ['Asr العصر', p.asr], ['Maghrib المغرب', p.maghrib], ['Isha العشاء', p.isha]
-      ].map(([l, v]) => `<div class="p-pill"><div class="small">${l}</div><div class="pt">${v}</div></div>`).join('');
+      // ✨ Live "Right Now" Activity Spotlight Banner
+      document.getElementById('nowActivityBanner').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div style="font-size:26px;line-height:1;">${nowPhase.icon}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="now-dot"></span>
+              <span class="small" style="font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:0.4px;">${isToday ? 'Active Now (الآن)' : 'Selected Day Focus'}</span>
+              <span class="mono small" style="font-weight:700;">${nowPhase.range}</span>
+            </div>
+            <div style="font-weight:900;font-size:15px;margin-top:2px;">${nowPhase.title}</div>
+            <div class="small">${nowPhase.focus}</div>
+          </div>
+        </div>
+        <div style="min-width:150px;flex:0 1 200px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--accent-text);"><span>Block Progress</span><span>${nowPhase.pct}%</span></div>
+          <div class="progress-track" style="height:7px;margin-top:4px;"><div class="progress-fill" style="width:${nowPhase.pct}%"></div></div>
+        </div>`;
+
+      document.getElementById('prayersBar').innerHTML = pCheck.map(([l, v]) => `
+        <div class="p-pill ${l === nextPrayerLabel ? 'next-prayer' : ''}">
+          <div class="small">${l} ${l === nextPrayerLabel ? '<strong style="color:var(--accent)">• Next</strong>' : ''}</div>
+          <div class="pt">${v}</div>
+        </div>`).join('');
 
       document.getElementById('workEnabledChk').checked = prefs.workEnabled;
       document.getElementById('workStartInp').value = prefs.workStart;
@@ -1190,18 +1267,21 @@
 
       renderDayWheel(dt, p, f);
 
-      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
       const qSel = document.getElementById('quickBlockSel'), prevSel = qSel.value;
       qSel.innerHTML = blocks.map(b => `<option value="${b.id}">${b.range} — ${b.title.split('(')[0].trim()}</option>`).join('');
       if (blocks.some(b => b.id === prevSel)) qSel.value = prevSel;
 
-      let totalItems = 0, doneItems = 0;
+      let totalItems = 0, doneItems = 0, workDone = 0, workTotal = 0;
       document.getElementById('hourlyBlocks').innerHTML = blocks.map(b => {
         const list = ds.tasks[b.id] || [];
-        list.forEach(t => { totalItems++; if (t.done) doneItems++; });
-        const cls = b.id === 'suhoor' ? 'suhoor' : (b.isWork ? 'work-block' : '');
+        list.forEach(t => { totalItems++; if (t.done) doneItems++; if (b.isWork || t.tag === 'Work') { workTotal++; if (t.done) workDone++; } });
+        const isNowBlk = isToday && nowPhase.blockId === b.id;
+        const cls = (b.id === 'suhoor' ? 'suhoor' : (b.isWork ? 'work-block' : '')) + (isNowBlk ? ' now-active' : '');
         return `<div class="block ${cls}">
-          <div class="block-top"><strong>${b.isWork ? '💼 ' : ''}${b.title}</strong><span class="range ${b.isWork ? 'work-range' : ''}">${b.range}</span></div>
+          <div class="block-top">
+            <strong>${isNowBlk ? '<span class="now-dot" style="margin-right:5px;"></span>' : ''}${b.isWork ? '💼 ' : ''}${b.title} ${isNowBlk ? '<span class="badge b-accent">NOW</span>' : ''}</strong>
+            <span class="range ${b.isWork ? 'work-range' : ''}">${b.range}</span>
+          </div>
           <div class="small" style="margin-top:2px;">${b.focus}</div>
           <div class="tasks">${list.map((t, i) => `
             <div class="task-row ${t.done ? 'done' : ''}">
@@ -1276,6 +1356,41 @@
       document.getElementById('progressPct').textContent = `${pct}%`;
       document.getElementById('progressFill').style.width = `${pct}%`;
       document.getElementById('overallProgressPill').textContent = `Today: ${doneItems}/${totalItems} (${pct}%)`;
+
+      // 🎯 4 Dynamic Activity Score Cards (linked to sections!)
+      const quranDoneCount = QURAN_WIRD.filter(q => Boolean(ds.quran[q.id])).length;
+      const digDoneCount = DIGITAL_ITEMS.filter(d => Boolean(ds.digital[d.id])).length;
+      const custDoneCount = prefs.customItems.filter(lbl => Boolean(ds.custom[lbl])).length;
+      const workPct = workTotal ? Math.round((workDone / workTotal) * 100) : (prefs.workEnabled ? 0 : 100);
+      const quranPct = Math.round((quranDoneCount / QURAN_WIRD.length) * 100);
+      const digPct = Math.round((digDoneCount / DIGITAL_ITEMS.length) * 100);
+      const custPct = prefs.customItems.length ? Math.round((custDoneCount / prefs.customItems.length) * 100) : 0;
+
+      document.getElementById('activityCardsRow').innerHTML = `
+        <div class="act-card" onclick="document.getElementById('sec-timeline').scrollIntoView({behavior:'smooth'})">
+          <div class="ac-top"><span>💼 Work (${prefs.workStart}-${prefs.workEnd})</span><span class="small">${workPct}%</span></div>
+          <div class="ac-val" style="color:#d97706;">${workDone}/${workTotal || 0} tasks</div>
+          <div class="small">${prefs.workEnabled ? 'Workday active' : 'Day off'}</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:${workPct}%;background:#f59e0b;"></div></div>
+        </div>
+        <div class="act-card" onclick="document.getElementById('sec-quran').scrollIntoView({behavior:'smooth'})">
+          <div class="ac-top"><span>📖 Quran (QZ)</span><span class="small">${quranPct}%</span></div>
+          <div class="ac-val" style="color:#7c3aed;">${quranDoneCount}/${QURAN_WIRD.length} wird</div>
+          <div class="small ar">${prefs.quranTrack === 'juz30' ? 'جزء عمّ تلقائي' : (prefs.quranTrack === 'juz29' ? 'جزء تبارك' : 'ختمة يومية')}</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:${quranPct}%;background:#8b5cf6;"></div></div>
+        </div>
+        <div class="act-card" onclick="document.getElementById('sec-checklist').scrollIntoView({behavior:'smooth'})">
+          <div class="ac-top"><span>🌙 Worship &amp; Habits</span><span class="small">${custPct}%</span></div>
+          <div class="ac-val" style="color:#059669;">${custDoneCount}/${prefs.customItems.length}</div>
+          <div class="small">${f.fast ? f.reasons[0] : 'Adhkar & daily habits'}</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:${custPct}%;background:#10b981;"></div></div>
+        </div>
+        <div class="act-card" onclick="document.getElementById('sec-digital').scrollIntoView({behavior:'smooth'})">
+          <div class="ac-top"><span>📱 Digital Balance</span><span class="small">${digPct}%</span></div>
+          <div class="ac-val" style="color:#0284c7;">${prefs.digitalEnabled ? prefs.digitalLimit + ' min' : 'Off'}</div>
+          <div class="small">${digDoneCount}/${DIGITAL_ITEMS.length} healthy checks</div>
+          <div class="ac-bar"><div class="ac-fill" style="width:${digPct}%;background:#06b6d4;"></div></div>
+        </div>`;
     }
 
     function getWeekStart(dt) { const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 12); s.setDate(s.getDate() - s.getDay()); return s; }
@@ -1537,7 +1652,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-2</div><div class="small">Released in v1.5.0 (2026-12-23)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-3</div><div class="small">Released in v1.6.0 (2026-12-23)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
@@ -1662,6 +1777,24 @@
     function applyTheme(t) {
       prefs.theme = t; document.documentElement.setAttribute('data-theme', t);
       document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+      if (window._pipWin && !window._pipWin.closed) {
+        window._pipWin.document.documentElement.setAttribute('data-theme', t);
+        if (window._syncPopoutThemeBtns) window._syncPopoutThemeBtns(t);
+      }
+      persistAll();
+    }
+
+    function applyFontScale(scale) {
+      const clamped = Math.max(85, Math.min(135, Math.round(scale)));
+      prefs.fontScale = clamped;
+      document.documentElement.style.setProperty('--app-font-scale', `${clamped}%`);
+      const resetBtn = document.getElementById('fontResetBtn');
+      if (resetBtn) resetBtn.textContent = `${clamped}%`;
+      if (window._pipWin && !window._pipWin.closed) {
+        window._pipWin.document.documentElement.style.setProperty('--pop-scale', `${clamped}%`);
+        const pLbl = window._pipWin.document.getElementById('pipFsLbl');
+        if (pLbl) pLbl.textContent = `${clamped}%`;
+      }
       persistAll();
     }
 
@@ -1944,41 +2077,121 @@
     }
 
     async function openPopoutWidget() {
-      const now = new Date(), p = calcPrayers(now), loc = getActiveLocation();
-      const miniHtml = `
-        <div style="font-family:Segoe UI,system-ui,sans-serif;padding:12px;background:#f1f8f5;color:#0b241b;min-height:100vh;box-sizing:border-box;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="color:#059669;font-size:14px;">AK • Barakah Mini</strong>
-            <span style="font-size:11px;color:#4b6b5e;">${loc.name}</span>
+      const now = new Date(), p = calcPrayers(now), f = getFasting(now), loc = getActiveLocation();
+      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
+      const curPhase = getCurrentActivityPhase(p, f, blocks);
+      renderDayWheel(now, p, f);
+      const wheelInner = document.getElementById('dayWheelSvg').innerHTML;
+      const curScale = prefs.fontScale || 100;
+
+      const popStyles = `
+        :root, [data-theme="emerald"] { --bg:#f1f8f5; --card:#ffffff; --surface:#f7fcf9; --border:#cfe6db; --text:#0b241b; --muted:#4b6b5e; --accent:#059669; --accent-2:#d97706; --accent-soft:#d1fae5; --accent-text:#065f46; --prayer-arrow:#dc2626; }
+        [data-theme="dawn"] { --bg:#fdf6f3; --card:#ffffff; --surface:#fff9f7; --border:#f2d5c9; --text:#2a1815; --muted:#7a5750; --accent:#e11d48; --accent-2:#f59e0b; --accent-soft:#ffe4e6; --accent-text:#9f1239; --prayer-arrow:#be123c; }
+        [data-theme="ocean"] { --bg:#f0f6ff; --card:#ffffff; --surface:#f7faff; --border:#cbddf7; --text:#0c1b33; --muted:#4b6284; --accent:#2563eb; --accent-2:#06b6d4; --accent-soft:#dbeafe; --accent-text:#1e40af; --prayer-arrow:#dc2626; }
+        [data-theme="desert"] { --bg:#faf6ef; --card:#fffdf9; --surface:#f7f1e5; --border:#e5d5bc; --text:#291e12; --muted:#725c42; --accent:#b45309; --accent-2:#0f766e; --accent-soft:#fef3c7; --accent-text:#78350f; --prayer-arrow:#b91c1c; }
+        [data-theme="midnight"] { --bg:#0b1120; --card:#131c31; --surface:#0f172a; --border:#253351; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --accent-2:#fbbf24; --accent-soft:rgba(56,189,248,0.18); --accent-text:#7dd3fc; --prayer-arrow:#fb7185; }
+        * { box-sizing: border-box; }
+        html { font-size: var(--pop-scale, ${curScale}%); }
+        body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); padding:10px; transition:background 0.2s,color 0.2s; }
+        .top { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
+        .row { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+        .tdot { width:16px; height:16px; border-radius:50%; border:2px solid var(--card); cursor:pointer; padding:0; box-shadow:0 0 0 1px var(--border); }
+        .tdot.active { box-shadow:0 0 0 2px var(--accent); transform:scale(1.15); }
+        .btn { font:inherit; font-size:0.72rem; font-weight:700; padding:3px 7px; border-radius:7px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+        .btn.pri { background:var(--accent); color:#fff; border-color:var(--accent); }
+        .cd { background:var(--accent-soft); color:var(--accent-text); font-family:ui-monospace,monospace; font-weight:900; font-size:0.86rem; padding:7px; border-radius:10px; text-align:center; margin-bottom:7px; }
+        .wheel-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:4px; margin-bottom:7px; display:flex; justify-content:center; }
+        .wheel-box svg { width:100%; max-width:360px; height:auto; display:block; }
+        .pgrid { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; text-align:center; margin-bottom:7px; }
+        .pp { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:4px 2px; }
+        .pp .pn { color:var(--muted); font-size:0.65rem; }
+        .pp .pt { color:var(--accent); font-weight:800; font-size:0.78rem; }
+        .foot { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.7rem; color:var(--muted); }
+      `;
+
+      const popHtml = `
+        <div class="top">
+          <div>
+            <strong style="color:var(--accent);font-size:0.9rem;">AK • Barakah</strong>
+            <span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${loc.name} • ${f.hijri.day}/${f.hijri.month} هـ</span>
           </div>
-          <div id="pipCd" style="background:#d1fae5;color:#065f46;font-family:monospace;font-weight:900;font-size:14px;padding:8px;border-radius:10px;text-align:center;margin-bottom:8px;">${document.getElementById('nextPrayerCountdown').textContent}</div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px;">
-            ${[['Fajr',p.fajr],['Dhuhr',p.dhuhr],['Asr',p.asr],['Maghrib',p.maghrib],['Isha',p.isha]].map(([n,t])=>`<div style="background:#fff;border:1px solid #cfe6db;border-radius:8px;padding:4px 2px;"><div style="color:#4b6b5e;font-size:10px;">${n}</div><strong style="color:#059669;">${t}</strong></div>`).join('')}
+          <div class="row">
+            <button class="tdot" data-pt="emerald" style="background:#059669" title="Emerald"></button>
+            <button class="tdot" data-pt="dawn" style="background:#e11d48" title="Fajr Dawn"></button>
+            <button class="tdot" data-pt="ocean" style="background:#2563eb" title="Ocean"></button>
+            <button class="tdot" data-pt="desert" style="background:#b45309" title="Desert Gold"></button>
+            <button class="tdot" data-pt="midnight" style="background:#0f172a" title="Midnight"></button>
+            <button id="pipFsDown" class="btn" title="Smaller Font">A-</button>
+            <span id="pipFsLbl" style="font-size:0.68rem;font-weight:700;color:var(--muted);">${curScale}%</span>
+            <button id="pipFsUp" class="btn" title="Larger Font">A+</button>
           </div>
-          <div style="margin-top:8px;font-size:11px;color:#4b6b5e;text-align:center;">🟢 Background Adhan running from main AK Barakah window</div>
+        </div>
+        <div id="pipCd" class="cd">${document.getElementById('nextPrayerCountdown').textContent}</div>
+        <div style="text-align:center;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px;">${curPhase.icon} Now: <strong style="color:var(--text);">${curPhase.title.split('(')[0].trim()}</strong> (${curPhase.pct}%)</div>
+        <div id="pipWheelBox" class="wheel-box">
+          <svg id="pipWheelSvg" viewBox="0 0 560 440">${wheelInner}</svg>
+        </div>
+        <div class="pgrid">
+          ${[['Fajr',p.fajr],['Dhuhr',p.dhuhr],['Asr',p.asr],['Maghrib',p.maghrib],['Isha',p.isha]].map(([n,t])=>`<div class="pp"><div class="pn">${n}</div><div class="pt">${t}</div></div>`).join('')}
+        </div>
+        <div class="foot">
+          <span>${f.fast ? '🌙 ' + f.reasons.join(' + ') : '💼 Work ' + prefs.workStart + '-' + prefs.workEnd}</span>
+          <div class="row">
+            <button id="pipToggleWheel" class="btn">👁 Wheel</button>
+            <button id="pipTestAdhan" class="btn pri">🔔 Adhan</button>
+            <button id="pipStopAdhan" class="btn">⏹</button>
+          </div>
         </div>`;
 
-      // Prefer true Always-On-Top Document Picture-in-Picture in Chrome/Edge!
+      const mountPopout = win => {
+        window._pipWin = win;
+        win.document.title = 'AK • Barakah Pop-out Wheel';
+        win.document.documentElement.setAttribute('data-theme', prefs.theme || 'emerald');
+        win.document.documentElement.style.setProperty('--pop-scale', `${curScale}%`);
+        const st = win.document.createElement('style');
+        st.textContent = popStyles;
+        win.document.head.innerHTML = '';
+        win.document.head.appendChild(st);
+        win.document.body.innerHTML = popHtml;
+
+        window._syncPopoutThemeBtns = t => {
+          win.document.querySelectorAll('.tdot').forEach(d => d.classList.toggle('active', d.dataset.pt === t));
+        };
+        window._syncPopoutWheel = () => {
+          const dNow = new Date(), pNow = calcPrayers(dNow), fNow = getFasting(dNow);
+          renderDayWheel(dNow, pNow, fNow);
+          const svg = win.document.getElementById('pipWheelSvg');
+          if (svg) svg.innerHTML = document.getElementById('dayWheelSvg').innerHTML;
+        };
+        window._syncPopoutThemeBtns(prefs.theme || 'emerald');
+
+        win.document.querySelectorAll('.tdot').forEach(d => {
+          d.onclick = () => applyTheme(d.dataset.pt);
+        });
+        win.document.getElementById('pipFsDown').onclick = () => applyFontScale((prefs.fontScale || 100) - 10);
+        win.document.getElementById('pipFsUp').onclick = () => applyFontScale((prefs.fontScale || 100) + 10);
+        win.document.getElementById('pipToggleWheel').onclick = () => {
+          const box = win.document.getElementById('pipWheelBox');
+          box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+        };
+        win.document.getElementById('pipTestAdhan').onclick = () => playAdhan('Test Adhan');
+        win.document.getElementById('pipStopAdhan').onclick = stopAdhan;
+        win.addEventListener('pagehide', () => { window._pipWin = null; });
+      };
+
       if ('documentPictureInPicture' in window) {
         try {
-          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 370, height: 185 });
-          pipWin.document.body.style.margin = '0';
-          pipWin.document.body.innerHTML = miniHtml;
-          window._pipCountdownEl = pipWin.document.getElementById('pipCd');
-          pipWin.addEventListener('pagehide', () => { window._pipCountdownEl = null; });
+          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 410, height: 505 });
+          mountPopout(pipWin);
           return;
         } catch (_) {}
       }
-      // Fallback compact popup window
-      const pop = window.open('', 'AKBarakahMini', 'width=380,height=210,menubar=no,toolbar=no,location=no,status=no');
+      const pop = window.open('', 'AKBarakahMini', 'width=420,height=535,resizable=yes,menubar=no,toolbar=no,location=no,status=no');
       if (pop) {
-        pop.document.title = 'AK Barakah Mini';
-        pop.document.body.style.margin = '0';
-        pop.document.body.innerHTML = miniHtml;
-        window._pipCountdownEl = pop.document.getElementById('pipCd');
+        mountPopout(pop);
       } else {
-        applyDisplayMode('mini');
-        showToast('Popup blocked — switched to in-page Mini Mode!');
+        applyDisplayMode('wheel');
+        showToast('Popup blocked — switched to in-page Wheel Gadget!');
       }
     }
 
@@ -2076,7 +2289,13 @@
       }
     };
 
+    // Font Size Controls (CR23122026-3)
+    document.getElementById('fontDownBtn').onclick = () => applyFontScale((prefs.fontScale || 100) - 10);
+    document.getElementById('fontResetBtn').onclick = () => applyFontScale(100);
+    document.getElementById('fontUpBtn').onclick = () => applyFontScale((prefs.fontScale || 100) + 10);
+
     applyTheme(prefs.theme);
+    applyFontScale(prefs.fontScale || 100);
     populateLocationUI();
     render();
     const urlGadget = new URLSearchParams(location.search).get('gadget');
