@@ -240,6 +240,28 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
 
+    /* 📱 NATIVE IPHONE / MOBILE POP-OUT WHEEL SHEET (CR23122026-6) */
+    .mob-popout { position: fixed; inset: 0; z-index: 210; background: var(--bg); display: flex; flex-direction: column; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .mob-pop-inner { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .mob-pop-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mob-pop-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .mob-ak-pill { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--logo-a), var(--logo-b)); color: #fff; font-weight: 900; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+    .mob-pop-status { background: linear-gradient(135deg, var(--accent-soft), var(--card)); border: 1.5px solid var(--accent); border-radius: 16px; padding: 10px 12px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    .mob-pop-cd { font-family: ui-monospace, monospace; font-weight: 900; font-size: 0.95rem; color: var(--accent-text); letter-spacing: -0.2px; }
+    .mob-pop-now { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 3px; }
+    .mob-pop-wheel-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 22px; padding: 10px 4px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; }
+    .mob-pop-wheel-card svg { width: 100%; max-width: 440px; height: auto; aspect-ratio: 520 / 460; display: block; }
+    .mob-pop-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; padding: 0 8px; font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+    .mob-pop-pgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; text-align: center; }
+    .mob-pop-pp { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 7px 3px; transition: 0.15s; }
+    .mob-pop-pp.next { border: 2px solid var(--accent); background: var(--accent-soft); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .mob-pop-pp .pn { font-size: 0.66rem; color: var(--muted); font-weight: 700; }
+    .mob-pop-pp .pt { font-size: 0.84rem; font-weight: 900; color: var(--accent); margin-top: 2px; }
+    .mob-pop-dock { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; box-shadow: var(--shadow); }
+    .mob-pop-dock-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mob-tdot { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--card); padding: 0; cursor: pointer; box-shadow: 0 0 0 1px var(--border); }
+    .mob-tdot.active { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.14); }
+
     @media (max-width: 640px) {
       .wrap { padding: 10px 8px 34px; }
       .hero { padding: 12px; gap: 8px; border-radius: 16px; }
@@ -321,7 +343,7 @@
       </div>
       <div id="wgCountdown" class="mono" style="text-align:center;font-size:14px;font-weight:900;color:var(--accent-text);background:var(--accent-soft);padding:7px;border-radius:11px;margin:10px 0 8px;">Next: --:--</div>
       <div class="wheel-wrap" style="margin:0 0 8px;padding:6px;">
-        <svg id="wheelGadgetSvg" viewBox="0 0 560 440" style="width:100%;max-width:440px;height:auto;"></svg>
+        <svg id="wheelGadgetSvg" viewBox="0 0 520 460" style="width:100%;max-width:440px;height:auto;"></svg>
       </div>
       <div id="wgPrayersRow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px;"></div>
     </div>
@@ -346,7 +368,7 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.7.0 • CR23122026-5</span>
+              <span class="badge b-accent">v1.7.1 • CR23122026-6</span>
             </h1>
             <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
           </div>
@@ -489,7 +511,7 @@
             <button id="openPresBtn" type="button" class="primary mini-btn" style="padding:5px 11px;">🎬 Presentation Mode (عرض تقديمي)</button>
           </div>
         </div>
-        <svg id="dayWheelSvg" viewBox="0 0 560 440" width="560" height="440"></svg>
+        <svg id="dayWheelSvg" viewBox="0 0 520 460" width="520" height="460"></svg>
         <div class="wheel-legend">
           <span class="leg-item"><span class="leg-dot" style="background:var(--prayer-arrow)"></span>5 Prayer Arrows</span>
           <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Work Hours (8-5)</span>
@@ -769,7 +791,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR23122026-5 (v1.7.0)</span>
+      <span class="mono">CR23122026-6 (v1.7.1)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -844,7 +866,7 @@
     </div>
     <div class="pres-stage">
       <div class="wheel-wrap" style="margin:0;padding:18px;">
-        <svg id="presWheelSvg" viewBox="0 0 560 440" width="600" height="470"></svg>
+        <svg id="presWheelSvg" viewBox="0 0 520 460" width="560" height="495"></svg>
       </div>
       <div class="pres-slide-card">
         <div id="presStepBadge" class="badge b-accent" style="font-size:12px;">Slide 1 / 7</div>
@@ -853,6 +875,63 @@
         <p id="presStepDesc" style="font-size:14px;line-height:1.65;color:var(--muted);margin:0 0 14px;"></p>
         <div id="presStepTasks" class="tasks"></div>
         <div id="presStepFooter" class="small" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">Use ← / → Arrow Keys to navigate slides • Press Esc to exit</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📱 NATIVE IPHONE / MOBILE POP-OUT WHEEL SHEET (CR23122026-6) -->
+  <div id="mobilePopout" class="mob-popout hidden" role="dialog" aria-label="AK Barakah Pop-out Wheel">
+    <div class="mob-pop-inner">
+      <div class="mob-pop-head">
+        <div class="mob-pop-brand">
+          <span class="mob-ak-pill">AK</span>
+          <div style="min-width:0;">
+            <div style="font-weight:900;font-size:0.95rem;color:var(--text);line-height:1.2;">AK • Barakah Wheel</div>
+            <div id="mobPopSub" class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          </div>
+        </div>
+        <button id="mobPopCloseBtn" type="button" class="mini-btn" style="padding:7px 12px;border-radius:11px;font-weight:800;">✕ Close</button>
+      </div>
+
+      <div class="mob-pop-status">
+        <div id="mobPopCd" class="mob-pop-cd">Next Prayer: --:--</div>
+        <div id="mobPopNow" class="mob-pop-now"></div>
+      </div>
+
+      <div id="mobPopWheelCard" class="mob-pop-wheel-card">
+        <svg id="mobPopWheelSvg" viewBox="0 0 520 460"></svg>
+        <div class="mob-pop-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--prayer-arrow)"></span>5 Prayers</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Work</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#10b981"></span>Fajr/Quran</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#8b5cf6"></span>Suhoor</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Sleep</span>
+        </div>
+      </div>
+
+      <div id="mobPopPrayers" class="mob-pop-pgrid"></div>
+
+      <div class="mob-pop-dock">
+        <div class="mob-pop-dock-row">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <button type="button" class="mob-tdot" data-mt="emerald" style="background:#059669" title="Emerald"></button>
+            <button type="button" class="mob-tdot" data-mt="dawn" style="background:#e11d48" title="Fajr Dawn"></button>
+            <button type="button" class="mob-tdot" data-mt="ocean" style="background:#2563eb" title="Ocean"></button>
+            <button type="button" class="mob-tdot" data-mt="desert" style="background:#b45309" title="Desert Gold"></button>
+            <button type="button" class="mob-tdot" data-mt="midnight" style="background:#0f172a" title="Midnight"></button>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button type="button" id="mobPopFsDown" class="mini-btn" style="padding:5px 9px;">A-</button>
+            <span id="mobPopFsLbl" class="small" style="font-weight:800;min-width:34px;text-align:center;">100%</span>
+            <button type="button" id="mobPopFsUp" class="mini-btn" style="padding:5px 9px;">A+</button>
+          </div>
+        </div>
+        <div class="mob-pop-dock-row">
+          <button type="button" id="mobPopToggleWheelBtn" class="mini-btn" style="flex:1;padding:8px 10px;">🙈 Hide Wheel</button>
+          <button type="button" id="mobPopAdhanBtn" class="mini-btn primary" style="padding:8px 12px;">🔔 Adhan</button>
+          <button type="button" id="mobPopStopBtn" class="mini-btn danger hidden" style="padding:8px 10px;">⏹</button>
+          <button type="button" id="mobPopPngBtn" class="mini-btn accent2" style="padding:8px 11px;">📸 PNG</button>
+        </div>
       </div>
     </div>
   </div>
@@ -907,6 +986,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR23122026-6', date: '2026-12-23', release: 'v1.7.1', status: 'Implemented ✅', scope: '1) Native full-screen iPhone/mobile Pop-out Wheel Sheet (#mobilePopout) replacing unscaled iOS popup tabs, with safe-area padding, hero Wheel, Next Prayer glow, 5-theme dots, A-/A+ font controls & Hide/Show Wheel • 2) Crystal-clear AK 24h Radial Wheel redesign (520x460, larger dial, 24h watch ticks, inside hour numerals, zero-overlap prayer callout pills with leader lines & glowing live time hand).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/24' },
       { id: 'CR23122026-5', date: '2026-12-23', release: 'v1.7.0', status: 'Implemented ✅', scope: 'Automated GitHub-to-Hostinger CI/CD deployment pipeline (.github/workflows/deploy-hostinger.yml): triggers on every new GitHub Release (v*) or manual run, passes full unit tests + JS validation, pauses at protected production-hostinger Environment for explicit reviewer approval, and deploys clean production bundle via FTPS to Hostinger subfolder. Includes HOSTINGER_DEPLOY.md bilingual guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/22' },
       { id: 'CR23122026-4', date: '2026-12-23', release: 'v1.6.1', status: 'Implemented ✅', scope: 'Pop-out floating window now auto-resizes tightly to match its exact content height when hiding/showing the AK 24h Radial Wheel or changing font size (A-/A+), remembers Wheel visibility preference, and updates button label (Hide/Show Wheel).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/20' },
       { id: 'CR23122026-3', date: '2026-12-23', release: 'v1.6.0', status: 'Implemented ✅', scope: '1) Pop-out floating window upgraded with live AK 24h Radial Wheel, 5-theme swatch switcher & A-/A+ font sizing • 2) Global font-size scaling (85%-135%) • 3) Dynamic activity-aware design: live "Right Now" activity spotlight banner, 4 interactive Activity Score Cards (Work, Quran, Fasting, Digital), pulsing active block & next-prayer highlights.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/18' },
@@ -1060,13 +1140,14 @@
     function playAdhan(prayerName = 'Prayer') {
       document.getElementById('stopAdhanBtn').classList.remove('hidden');
       document.getElementById('miniStopAdhanBtn').classList.remove('hidden');
+      document.getElementById('mobPopStopBtn')?.classList.remove('hidden');
       showToast(`🕌 Adhan Time: ${prayerName} — حان الآن موعد أذان ${prayerName}`);
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification(`AK Barakah Planner — ${prayerName} Adhan`, { body: `It is now time for ${prayerName} prayer.` });
       }
       if (prefs.adhanVoice === 'chime') {
         playOfflineChime();
-        setTimeout(() => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); }, 3600);
+        setTimeout(() => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); document.getElementById('mobPopStopBtn')?.classList.add('hidden'); }, 3600);
         return;
       }
       const src = prefs.adhanVoice === 'custom' && customAudioUrl ? customAudioUrl : (ADHAN_URLS[prefs.adhanVoice] || ADHAN_URLS.makkah);
@@ -1082,8 +1163,9 @@
       audioEl.pause(); audioEl.currentTime = 0;
       document.getElementById('stopAdhanBtn').classList.add('hidden');
       document.getElementById('miniStopAdhanBtn').classList.add('hidden');
+      document.getElementById('mobPopStopBtn')?.classList.add('hidden');
     }
-    audioEl.onended = () => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); };
+    audioEl.onended = () => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); document.getElementById('mobPopStopBtn')?.classList.add('hidden'); };
 
     function tickAdhanClock() {
       const now = new Date();
@@ -1113,6 +1195,11 @@
       document.getElementById('miniCountdown').textContent = countdownStr;
       const wgCd = document.getElementById('wgCountdown');
       if (wgCd) wgCd.textContent = countdownStr;
+      const mobCd = document.getElementById('mobPopCd');
+      if (mobCd) mobCd.textContent = countdownStr;
+      if (now.getSeconds() === 0 && !document.getElementById('mobilePopout')?.classList.contains('hidden')) {
+        renderMobilePopout();
+      }
       // Live Background Tab Title Countdown!
       document.title = `⏰ ${next.nm} ${pad2(h)}:${pad2(m)} • AK Barakah`;
       // Update pop-out PiP window if open
@@ -1168,41 +1255,139 @@
 
     function renderDayWheel(dt, p, f) {
       const svg = document.getElementById('dayWheelSvg');
-      const cx = 280, cy = 220, r = 132;
+      const cx = 260, cy = 230, r = 142;
       const sleepEnd = f.fast ? Math.max(0, toMins(p.fajr) - 45) : toMins(p.fajr);
-      let html = `<defs><marker id="prayerArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--prayer-arrow)" /></marker></defs>`;
-      html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="var(--border)" stroke-width="2" />`;
-      html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(23*60), minToRad(sleepEnd))}" fill="#38bdf8" fill-opacity="0.22" />`;
-      if (f.fast) html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(sleepEnd), minToRad(toMins(p.fajr)))}" fill="#8b5cf6" fill-opacity="0.32" />`;
-      html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(toMins(p.fajr)), minToRad(toMins(p.sunrise)))}" fill="#10b981" fill-opacity="0.35" />`;
-      if (prefs.workEnabled) html += `<path d="${annularArc(cx, cy, r - 26, r - 2, minToRad(toMins(prefs.workStart)), minToRad(toMins(prefs.workEnd)))}" fill="#f59e0b" fill-opacity="0.28" />`;
-
-      [
-        { h: 0, t24: '24:00', t12: '12 AM Midnight' }, { h: 3, t24: '03:00', t12: '3 AM' },
-        { h: 6, t24: '06:00', t12: '6 AM' }, { h: 9, t24: '09:00', t12: '9 AM' },
-        { h: 12, t24: '12:00', t12: '12 PM Noon' }, { h: 15, t24: '15:00', t12: '3 PM' },
-        { h: 18, t24: '18:00', t12: '6 PM' }, { h: 21, t24: '21:00', t12: '9 PM' }
-      ].forEach(s => {
-        const a = minToRad(s.h * 60), outer = polar(cx, cy, r + 24, a), lbl = polar(cx, cy, r + 48, a);
-        const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : (Math.cos(a) > 0 ? 'start' : 'end');
-        html += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1.5" />`;
-        html += `<text x="${lbl.x.toFixed(1)}" y="${(lbl.y - 3).toFixed(1)}" text-anchor="${anchor}" fill="var(--accent)" font-size="11.5" font-weight="800" font-family="ui-monospace,monospace">${s.t24}</text>`;
-        html += `<text x="${lbl.x.toFixed(1)}" y="${(lbl.y + 10).toFixed(1)}" text-anchor="${anchor}" fill="var(--muted)" font-size="10.5" font-weight="600">${s.t12}</text>`;
-      });
-
-      [{ name:'Fajr', tm:p.fajr, nudge:16 }, { name:'Dhuhr', tm:p.dhuhr, nudge:16 }, { name:'Asr', tm:p.asr, nudge:16 }, { name:'Maghrib', tm:p.maghrib, nudge:16 }, { name:'Isha', tm:p.isha, nudge:28 }].forEach(pr => {
-        const a = minToRad(toMins(pr.tm)), tip = polar(cx, cy, r - 6, a), pt = polar(cx, cy, r + pr.nudge, a);
-        const anchor = Math.cos(a) >= 0 ? 'start' : 'end';
-        html += `<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="var(--prayer-arrow)" stroke-width="2.2" marker-end="url(#prayerArrow)" />`;
-        html += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="${anchor}" fill="var(--prayer-arrow)" font-size="11" font-weight="800">${pr.name} ${fmt12(pr.tm)}</text>`;
-      });
-
       const now = new Date();
-      if (now.getFullYear() === dt.getFullYear() && now.getMonth() === dt.getMonth() && now.getDate() === dt.getDate()) {
-        const np = polar(cx, cy, r - 28, minToRad(now.getHours() * 60 + now.getMinutes()));
-        html += `<line x1="${cx}" y1="${cy}" x2="${np.x.toFixed(1)}" y2="${np.y.toFixed(1)}" stroke="var(--text)" stroke-width="2.5" stroke-dasharray="4 3" />`;
+      const isToday = now.getFullYear() === dt.getFullYear() && now.getMonth() === dt.getMonth() && now.getDate() === dt.getDate();
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const prayers = [
+        { name: 'Fajr', tm: p.fajr },
+        { name: 'Dhuhr', tm: p.dhuhr },
+        { name: 'Asr', tm: p.asr },
+        { name: 'Maghrib', tm: p.maghrib },
+        { name: 'Isha', tm: p.isha }
+      ];
+      const nextPrayerName = isToday ? (prayers.find(pr => toMins(pr.tm) > curMin)?.name || 'Fajr') : '';
+      const fmtCompact12 = hhmm => { const [h, m] = hhmm.split(':').map(Number); return `${h%12===0?12:h%12}:${pad2(m)}${h>=12?'p':'a'}`; };
+
+      let html = `<defs>
+        <marker id="prayerArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="var(--prayer-arrow)" />
+        </marker>
+      </defs>`;
+
+      // Outer watch bezel & clean clock face
+      html += `<circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />`;
+      html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="var(--border)" stroke-width="1.8" />`;
+
+      // Crisp colored activity arcs (r=114..139)
+      html += `<path d="${annularArc(cx, cy, r - 28, r - 3, minToRad(23*60), minToRad(sleepEnd))}" fill="#38bdf8" fill-opacity="0.26" />`;
+      if (f.fast) html += `<path d="${annularArc(cx, cy, r - 28, r - 3, minToRad(sleepEnd), minToRad(toMins(p.fajr)))}" fill="#8b5cf6" fill-opacity="0.38" />`;
+      html += `<path d="${annularArc(cx, cy, r - 28, r - 3, minToRad(toMins(p.fajr)), minToRad(toMins(p.sunrise)))}" fill="#10b981" fill-opacity="0.42" />`;
+      if (prefs.workEnabled) html += `<path d="${annularArc(cx, cy, r - 28, r - 3, minToRad(toMins(prefs.workStart)), minToRad(toMins(prefs.workEnd)))}" fill="#f59e0b" fill-opacity="0.32" />`;
+
+      // Inner dial ring separating activity arcs from watch numerals
+      html += `<circle cx="${cx}" cy="${cy}" r="${r - 28}" fill="none" stroke="var(--border)" stroke-width="1" stroke-opacity="0.7" />`;
+
+      // 24-hour perimeter ticks
+      for (let h = 0; h < 24; h++) {
+        const a = minToRad(h * 60);
+        const major = h % 3 === 0;
+        const p1 = polar(cx, cy, major ? r - 3 : r, a);
+        const p2 = polar(cx, cy, major ? r + 6 : r + 4, a);
+        html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${major ? 'var(--accent)' : 'var(--muted)'}" stroke-opacity="${major ? 0.7 : 0.35}" stroke-width="${major ? 2 : 1}" />`;
       }
-      html += `<circle cx="${cx}" cy="${cy}" r="18" fill="var(--accent)" stroke="var(--card)" stroke-width="3" /><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">AK</text>`;
+
+      // Subtle crosshair guides + crisp inside watch-dial numerals (zero collision with outer prayer pills!)
+      [
+        { h: 0,  t24: '24:00', sub: '12AM', card: true },
+        { h: 3,  t24: '03',    sub: '',     card: false },
+        { h: 6,  t24: '06:00', sub: '6AM',  card: true },
+        { h: 9,  t24: '09',    sub: '',     card: false },
+        { h: 12, t24: '12:00', sub: '12PM', card: true },
+        { h: 15, t24: '15',    sub: '',     card: false },
+        { h: 18, t24: '18:00', sub: '6PM',  card: true },
+        { h: 21, t24: '21',    sub: '',     card: false }
+      ].forEach(s => {
+        const a = minToRad(s.h * 60);
+        const guideEnd = polar(cx, cy, r - 28, a);
+        html += `<line x1="${cx}" y1="${cy}" x2="${guideEnd.x.toFixed(1)}" y2="${guideEnd.y.toFixed(1)}" stroke="var(--accent)" stroke-opacity="${s.card ? 0.18 : 0.1}" stroke-width="1" />`;
+        const lbl = polar(cx, cy, s.card ? r - 48 : r - 44, a);
+        html += `<text x="${lbl.x.toFixed(1)}" y="${(lbl.y + (s.sub ? -1 : 4)).toFixed(1)}" text-anchor="middle" fill="${s.card ? 'var(--accent)' : 'var(--muted)'}" font-size="${s.card ? 12.5 : 11}" font-weight="800" font-family="ui-monospace,monospace">${s.t24}</text>`;
+        if (s.sub) {
+          html += `<text x="${lbl.x.toFixed(1)}" y="${(lbl.y + 10.5).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700">${s.sub}</text>`;
+        }
+      });
+
+      // 5 Prayer Arrows + rim dots + collision-free outer callout pills!
+      const pillW = 104, pillH = 24;
+      const rightItems = [], leftItems = [], bottomItems = [];
+      prayers.forEach(pr => {
+        const a = minToRad(toMins(pr.tm));
+        const tip = polar(cx, cy, r - 7, a);
+        const dot = polar(cx, cy, r, a);
+        const isNext = pr.name === nextPrayerName;
+        html += `<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="var(--prayer-arrow)" stroke-width="${isNext ? 3 : 2.1}" stroke-opacity="${isNext ? 1 : 0.88}" marker-end="url(#prayerArrow)" />`;
+        if (isNext) html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="8" fill="var(--prayer-arrow)" fill-opacity="0.22" />`;
+        html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="${isNext ? 4.8 : 3.8}" fill="var(--prayer-arrow)" stroke="var(--card)" stroke-width="1.6" />`;
+
+        const ideal = polar(cx, cy, r + 24, a);
+        const item = { pr, a, dot, idealY: ideal.y, idealX: ideal.x, isNext };
+        if (Math.sin(a) > 0.86) bottomItems.push(item);
+        else if (Math.cos(a) >= 0) rightItems.push(item);
+        else leftItems.push(item);
+      });
+
+      const resolveVertical = arr => {
+        arr.sort((a, b) => a.idealY - b.idealY);
+        const minGap = 31;
+        arr.forEach(it => { it.y = Math.max(20, Math.min(436, it.idealY)); });
+        for (let pass = 0; pass < 4; pass++) {
+          for (let i = 1; i < arr.length; i++) {
+            const overlap = (arr[i - 1].y + minGap) - arr[i].y;
+            if (overlap > 0) {
+              arr[i - 1].y = Math.max(20, arr[i - 1].y - overlap / 2);
+              arr[i].y = Math.min(436, arr[i].y + overlap / 2);
+            }
+          }
+        }
+      };
+      resolveVertical(rightItems);
+      resolveVertical(leftItems);
+
+      const drawPill = (it, px, py, attachX, attachY) => {
+        const bg = it.isNext ? 'var(--prayer-arrow)' : 'var(--card)';
+        const fg = it.isNext ? '#ffffff' : 'var(--prayer-arrow)';
+        html += `<line x1="${it.dot.x.toFixed(1)}" y1="${it.dot.y.toFixed(1)}" x2="${attachX.toFixed(1)}" y2="${attachY.toFixed(1)}" stroke="var(--prayer-arrow)" stroke-width="1.3" stroke-opacity="0.55" />`;
+        html += `<rect x="${px.toFixed(1)}" y="${(py - pillH / 2).toFixed(1)}" width="${pillW}" height="${pillH}" rx="12" fill="${bg}" stroke="var(--prayer-arrow)" stroke-width="${it.isNext ? 1.8 : 1.3}" />`;
+        html += `<text x="${(px + pillW / 2).toFixed(1)}" y="${(py + 4).toFixed(1)}" text-anchor="middle" fill="${fg}" font-size="11.5" font-weight="800">${it.pr.name} ${fmtCompact12(it.pr.tm)}</text>`;
+      };
+
+      rightItems.forEach(it => {
+        const px = 410;
+        drawPill(it, px, it.y, px, it.y);
+      });
+      leftItems.forEach(it => {
+        const px = 6;
+        drawPill(it, px, it.y, px + pillW, it.y);
+      });
+      bottomItems.forEach((it, idx) => {
+        const py = 408 + idx * 28;
+        const px = Math.max(8, Math.min(520 - pillW - 8, it.idealX - pillW / 2));
+        drawPill(it, px, py, px + pillW / 2, py - pillH / 2);
+      });
+
+      // Live current time hand with glowing tip
+      if (isToday) {
+        const na = minToRad(curMin);
+        const np = polar(cx, cy, r - 14, na);
+        html += `<line x1="${cx}" y1="${cy}" x2="${np.x.toFixed(1)}" y2="${np.y.toFixed(1)}" stroke="var(--text)" stroke-width="2.8" stroke-linecap="round" />`;
+        html += `<circle cx="${np.x.toFixed(1)}" cy="${np.y.toFixed(1)}" r="4.8" fill="var(--accent)" stroke="var(--card)" stroke-width="2" />`;
+      }
+
+      // Center AK Emblem
+      html += `<circle cx="${cx}" cy="${cy}" r="22" fill="var(--accent)" stroke="var(--card)" stroke-width="3.5" />`;
+      html += `<text x="${cx}" y="${cy + 4.8}" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="900" letter-spacing="-0.4">AK</text>`;
       svg.innerHTML = html;
     }
 
@@ -1654,7 +1839,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-5</div><div class="small">Released in v1.7.0 (2026-12-23)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-6</div><div class="small">Released in v1.7.1 (2026-12-23)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
@@ -1779,6 +1964,7 @@
     function applyTheme(t) {
       prefs.theme = t; document.documentElement.setAttribute('data-theme', t);
       document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+      document.querySelectorAll('.mob-tdot').forEach(b => b.classList.toggle('active', b.dataset.mt === t));
       if (window._pipWin && !window._pipWin.closed) {
         window._pipWin.document.documentElement.setAttribute('data-theme', t);
         if (window._syncPopoutThemeBtns) window._syncPopoutThemeBtns(t);
@@ -1792,6 +1978,8 @@
       document.documentElement.style.setProperty('--app-font-scale', `${clamped}%`);
       const resetBtn = document.getElementById('fontResetBtn');
       if (resetBtn) resetBtn.textContent = `${clamped}%`;
+      const mobFsLbl = document.getElementById('mobPopFsLbl');
+      if (mobFsLbl) mobFsLbl.textContent = `${clamped}%`;
       if (window._pipWin && !window._pipWin.closed) {
         window._pipWin.document.documentElement.style.setProperty('--pop-scale', `${clamped}%`);
         const pLbl = window._pipWin.document.getElementById('pipFsLbl');
@@ -1939,7 +2127,7 @@
       renderDayWheel(dt, p, f);
       let svgContent = document.getElementById('dayWheelSvg').innerHTML;
       if (s.highlightStart && s.highlightEnd) {
-        svgContent += `<path d="${annularArc(280, 220, 96, 134, minToRad(toMins(s.highlightStart)), minToRad(toMins(s.highlightEnd)))}" fill="var(--accent)" fill-opacity="0.32" stroke="var(--accent)" stroke-width="3" />`;
+        svgContent += `<path d="${annularArc(260, 230, 114, 146, minToRad(toMins(s.highlightStart)), minToRad(toMins(s.highlightEnd)))}" fill="var(--accent)" fill-opacity="0.32" stroke="var(--accent)" stroke-width="3" />`;
       }
       document.getElementById('presWheelSvg').innerHTML = svgContent;
 
@@ -2033,17 +2221,17 @@
       const svgEl = document.getElementById('dayWheelSvg');
       const cs = getComputedStyle(document.documentElement);
       const resolveVars = s => s.replace(/var\((--[^)]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#059669');
-      const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="1120" height="880" style="background:${cs.getPropertyValue('--surface').trim() || '#f7fcf9'};font-family:Segoe UI,Arial,sans-serif;">${resolveVars(svgEl.innerHTML)}</svg>`;
+      const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 460" width="1040" height="920" style="background:${cs.getPropertyValue('--surface').trim() || '#f7fcf9'};font-family:Segoe UI,Arial,sans-serif;">${resolveVars(svgEl.innerHTML)}</svg>`;
       const blob = new Blob([rawSvg], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = 1120; canvas.height = 880;
+        canvas.width = 1040; canvas.height = 920;
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = cs.getPropertyValue('--surface').trim() || '#f7fcf9';
-        ctx.fillRect(0, 0, 1120, 880);
-        ctx.drawImage(img, 0, 0, 1120, 880);
+        ctx.fillRect(0, 0, 1040, 920);
+        ctx.drawImage(img, 0, 0, 1040, 920);
         URL.revokeObjectURL(url);
         const a = document.createElement('a');
         a.download = `AK-Barakah-Wheel-${dateKey()}.png`;
@@ -2079,7 +2267,49 @@
       showToast('🟢 Background Worker + OS Notifications Enabled! Keep tab open or install as App.');
     }
 
+    function renderMobilePopout() {
+      const now = new Date(), p = calcPrayers(now), f = getFasting(now), loc = getActiveLocation();
+      const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
+      const curPhase = getCurrentActivityPhase(p, f, blocks);
+      renderDayWheel(now, p, f);
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const pList = [['Fajr', p.fajr], ['Dhuhr', p.dhuhr], ['Asr', p.asr], ['Maghrib', p.maghrib], ['Isha', p.isha]];
+      const nextNm = pList.find(([, tm]) => toMins(tm) > curMin)?.[0] || 'Fajr';
+
+      document.getElementById('mobPopSub').textContent = `${loc.name} • ${f.hijri.day}/${f.hijri.month} هـ • ${f.fast ? '🌙 Fasting' : '💼 ' + prefs.workStart + '-' + prefs.workEnd}`;
+      document.getElementById('mobPopCd').textContent = document.getElementById('nextPrayerCountdown').textContent;
+      document.getElementById('mobPopNow').innerHTML = `${curPhase.icon} Now: <strong style="color:var(--text);">${curPhase.title.split('(')[0].trim()}</strong> • ${curPhase.pct}%`;
+      document.getElementById('mobPopWheelSvg').innerHTML = document.getElementById('dayWheelSvg').innerHTML;
+      const showWheel = prefs.popoutShowWheel !== false;
+      document.getElementById('mobPopWheelCard').classList.toggle('hidden', !showWheel);
+      document.getElementById('mobPopToggleWheelBtn').textContent = showWheel ? '🙈 Hide Wheel' : '👁 Show Wheel';
+      document.getElementById('mobPopPrayers').innerHTML = pList.map(([nm, tm]) => `
+        <div class="mob-pop-pp ${nm === nextNm ? 'next' : ''}">
+          <div class="pn">${nm}</div>
+          <div class="pt">${tm}</div>
+        </div>`).join('');
+      document.getElementById('mobPopFsLbl').textContent = `${prefs.fontScale || 100}%`;
+      document.querySelectorAll('.mob-tdot').forEach(b => b.classList.toggle('active', b.dataset.mt === (prefs.theme || 'emerald')));
+    }
+
+    function openMobilePopout() {
+      renderMobilePopout();
+      document.getElementById('mobilePopout').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobilePopout() {
+      document.getElementById('mobilePopout').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
     async function openPopoutWidget() {
+      // 📱 On iPhone / iPad / Android / small screens, open native full-screen Wheel Pop-out Sheet (never an unscaled about:blank tab!)
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 768;
+      if (isMobile) {
+        openMobilePopout();
+        return;
+      }
+
       const now = new Date(), p = calcPrayers(now), f = getFasting(now), loc = getActiveLocation();
       const blocks = getBlocks(p, f.fast, { enabled: prefs.workEnabled, start: prefs.workStart, end: prefs.workEnd });
       const curPhase = getCurrentActivityPhase(p, f, blocks);
@@ -2087,6 +2317,9 @@
       const wheelInner = document.getElementById('dayWheelSvg').innerHTML;
       const curScale = prefs.fontScale || 100;
       const showWheelInit = prefs.popoutShowWheel !== false;
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const pList = [['Fajr', p.fajr], ['Dhuhr', p.dhuhr], ['Asr', p.asr], ['Maghrib', p.maghrib], ['Isha', p.isha]];
+      const nextNm = pList.find(([, tm]) => toMins(tm) > curMin)?.[0] || 'Fajr';
 
       const popStyles = `
         :root, [data-theme="emerald"] { --bg:#f1f8f5; --card:#ffffff; --surface:#f7fcf9; --border:#cfe6db; --text:#0b241b; --muted:#4b6b5e; --accent:#059669; --accent-2:#d97706; --accent-soft:#d1fae5; --accent-text:#065f46; --prayer-arrow:#dc2626; }
@@ -2104,12 +2337,15 @@
         .tdot.active { box-shadow:0 0 0 2px var(--accent); transform:scale(1.15); }
         .btn { font:inherit; font-size:0.72rem; font-weight:700; padding:3px 7px; border-radius:7px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
         .btn.pri { background:var(--accent); color:#fff; border-color:var(--accent); }
-        .cd { background:var(--accent-soft); color:var(--accent-text); font-family:ui-monospace,monospace; font-weight:900; font-size:0.86rem; padding:7px; border-radius:10px; text-align:center; margin-bottom:7px; }
-        .wheel-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:4px; margin-bottom:7px; display:flex; justify-content:center; }
-        .wheel-box svg { width:100%; max-width:360px; height:auto; aspect-ratio:560 / 440; display:block; }
+        .cd { background:var(--accent-soft); color:var(--accent-text); font-family:ui-monospace,monospace; font-weight:900; font-size:0.86rem; padding:7px; border-radius:10px; text-align:center; margin-bottom:6px; border:1px solid var(--accent); }
+        .wheel-box { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:6px 4px; margin-bottom:7px; display:flex; flex-direction:column; align-items:center; }
+        .wheel-box svg { width:100%; max-width:390px; height:auto; aspect-ratio:520 / 460; display:block; }
+        .wleg { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:4px; font-size:0.64rem; color:var(--muted); font-weight:700; }
+        .wdot { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:3px; vertical-align:middle; }
         .pgrid { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; text-align:center; margin-bottom:7px; }
-        .pp { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:4px 2px; }
-        .pp .pn { color:var(--muted); font-size:0.65rem; }
+        .pp { background:var(--card); border:1px solid var(--border); border-radius:9px; padding:5px 2px; }
+        .pp.next { border:2px solid var(--accent); background:var(--accent-soft); }
+        .pp .pn { color:var(--muted); font-size:0.65rem; font-weight:700; }
         .pp .pt { color:var(--accent); font-weight:800; font-size:0.78rem; }
         .foot { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.7rem; color:var(--muted); }
       `;
@@ -2134,10 +2370,17 @@
         <div id="pipCd" class="cd">${document.getElementById('nextPrayerCountdown').textContent}</div>
         <div style="text-align:center;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px;">${curPhase.icon} Now: <strong style="color:var(--text);">${curPhase.title.split('(')[0].trim()}</strong> (${curPhase.pct}%)</div>
         <div id="pipWheelBox" class="wheel-box" style="display:${showWheelInit ? 'flex' : 'none'};">
-          <svg id="pipWheelSvg" viewBox="0 0 560 440">${wheelInner}</svg>
+          <svg id="pipWheelSvg" viewBox="0 0 520 460">${wheelInner}</svg>
+          <div class="wleg">
+            <span><span class="wdot" style="background:var(--prayer-arrow)"></span>Prayers</span>
+            <span><span class="wdot" style="background:#f59e0b"></span>Work</span>
+            <span><span class="wdot" style="background:#10b981"></span>Fajr</span>
+            <span><span class="wdot" style="background:#8b5cf6"></span>Suhoor</span>
+            <span><span class="wdot" style="background:#38bdf8"></span>Sleep</span>
+          </div>
         </div>
         <div class="pgrid">
-          ${[['Fajr',p.fajr],['Dhuhr',p.dhuhr],['Asr',p.asr],['Maghrib',p.maghrib],['Isha',p.isha]].map(([n,t])=>`<div class="pp"><div class="pn">${n}</div><div class="pt">${t}</div></div>`).join('')}
+          ${pList.map(([n,t])=>`<div class="pp ${n===nextNm?'next':''}"><div class="pn">${n}</div><div class="pt">${t}</div></div>`).join('')}
         </div>
         <div class="foot">
           <span>${f.fast ? '🌙 ' + f.reasons.join(' + ') : '💼 Work ' + prefs.workStart + '-' + prefs.workEnd}</span>
@@ -2154,9 +2397,9 @@
         win.document.title = 'AK • Barakah Pop-out Wheel';
         win.document.documentElement.setAttribute('data-theme', prefs.theme || 'emerald');
         win.document.documentElement.style.setProperty('--pop-scale', `${curScale}%`);
+        win.document.head.innerHTML = '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />';
         const st = win.document.createElement('style');
         st.textContent = popStyles;
-        win.document.head.innerHTML = '';
         win.document.head.appendChild(st);
         win.document.body.innerHTML = popHtml;
 
@@ -2167,8 +2410,8 @@
             const contentH = Math.ceil(root.getBoundingClientRect().height);
             const neededInnerH = contentH + 22;
             const chromeH = Math.max(0, (win.outerHeight || 0) - (win.innerHeight || 0));
-            const curW = Math.max(360, win.outerWidth || 410);
-            const maxH = Math.round((win.screen?.availHeight || 900) * 0.85);
+            const curW = Math.max(380, win.outerWidth || 430);
+            const maxH = Math.round((win.screen?.availHeight || 900) * 0.88);
             const targetOuterH = Math.max(150, Math.min(maxH, neededInnerH + chromeH));
             win.resizeTo(curW, targetOuterH);
             const diff = neededInnerH - (win.innerHeight || neededInnerH);
@@ -2219,24 +2462,37 @@
         win.requestAnimationFrame?.(() => fitPopoutWindow());
       };
 
-      const initPipH = showWheelInit ? 515 : 225;
-      const initPopH = showWheelInit ? 545 : 255;
+      const initPipH = showWheelInit ? 565 : 230;
+      const initPopH = showWheelInit ? 595 : 260;
 
       if ('documentPictureInPicture' in window) {
         try {
-          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 410, height: initPipH });
+          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 430, height: initPipH });
           mountPopout(pipWin);
           return;
         } catch (_) {}
       }
-      const pop = window.open('', 'AKBarakahMini', `width=420,height=${initPopH},resizable=yes,menubar=no,toolbar=no,location=no,status=no`);
+      const pop = window.open('', 'AKBarakahMini', `width=440,height=${initPopH},resizable=yes,menubar=no,toolbar=no,location=no,status=no`);
       if (pop) {
         mountPopout(pop);
       } else {
-        applyDisplayMode('wheel');
-        showToast('Popup blocked — switched to in-page Wheel Gadget!');
+        openMobilePopout();
       }
     }
+
+    // Wire Native iPhone / Mobile Pop-out Sheet Controls (CR23122026-6)
+    document.getElementById('mobPopCloseBtn').onclick = closeMobilePopout;
+    document.querySelectorAll('.mob-tdot').forEach(b => b.onclick = () => applyTheme(b.dataset.mt));
+    document.getElementById('mobPopFsDown').onclick = () => applyFontScale((prefs.fontScale || 100) - 10);
+    document.getElementById('mobPopFsUp').onclick = () => applyFontScale((prefs.fontScale || 100) + 10);
+    document.getElementById('mobPopToggleWheelBtn').onclick = () => {
+      prefs.popoutShowWheel = prefs.popoutShowWheel === false;
+      persistAll();
+      renderMobilePopout();
+    };
+    document.getElementById('mobPopAdhanBtn').onclick = () => playAdhan('Test Adhan');
+    document.getElementById('mobPopStopBtn').onclick = stopAdhan;
+    document.getElementById('mobPopPngBtn').onclick = exportWheelAsPng;
 
     // Wire Display Modes, Pop-out & Mini Dock controls
     document.querySelectorAll('.mode-pill').forEach(b => b.onclick = () => applyDisplayMode(b.dataset.dmode));

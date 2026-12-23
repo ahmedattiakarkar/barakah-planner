@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR23122026-6 — Release `v1.7.1` (2026-12-23)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #24
+- **Branch:** `feat/iphone-popout-clear-wheel`
+- **Requested Modifications:**
+  1. **Professional Native iPhone Pop-out Wheel Sheet (`#mobilePopout`):** On iPhone/mobile screens, tapping **`🪟 Pop-out`** now launches a sleek full-screen app sheet with iOS safe-area padding, a large edge-to-edge **AK 24-Hour Wheel hero card**, live Next Prayer glow, 5-theme swatch dots, `A- / A+` font sizing, Hide/Show Wheel toggle, Adhan & Save PNG controls — completely replacing the unscaled iOS `about:blank` browser popup tab.
+  2. **Crystal-Clear AK 24-Hour Radial Wheel Redesign (`520×460`):** Larger watch-face dial (`r=142`), 24-hour perimeter tick marks, inside dial numerals (`24:00`, `06:00`, `12:00`, `18:00`), **collision-free rounded prayer callout pills with leader lines** (zero overlap between Maghrib/Isha or Dhuhr/12:00), highlighted Next Prayer badge, and glowing live time needle.
+  3. **Upgraded Desktop Pop-out:** Added proper viewport meta tag, matching luxury `520×460` Wheel + compact legend + Next Prayer highlight + auto-resize.
+- **Affected Files:** `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR23122026-5 — Release `v1.7.0` (2026-12-23)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #22
