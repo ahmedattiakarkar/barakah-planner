@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR23122026-5 — Release `v1.7.0` (2026-12-23)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #22
+- **Branch:** `feat/hostinger-cicd-deploy`
+- **Requested Modifications:**
+  1. **Hostinger Approval-Gated CD Pipeline (`.github/workflows/deploy-hostinger.yml`):** Automatically triggers whenever a new GitHub Release (`v*`) is published (or via manual workflow dispatch), runs the full unit-test & JS syntax quality gate, then **pauses at the `production-hostinger` GitHub Environment** awaiting explicit reviewer approval before uploading.
+  2. **Clean Subfolder FTPS Deployment:** Packages only production web assets (`index.html`, `manifest.json`, `sw.js`, `apple-touch-icon.png`, `icons/`, `ios-widget/`, `CHANGELOG.md`) and syncs them securely via encrypted FTPS to the configured Hostinger subfolder (`HOSTINGER_SERVER_DIR`, e.g. `/public_html/barakah/` or `./`).
+  3. **Bilingual Setup & Operations Guide (`HOSTINGER_DEPLOY.md`):** Step-by-step EN + AR guide for configuring Hostinger FTP credentials as encrypted GitHub Environment Secrets and approving future version rollouts.
+- **Affected Files:** `.github/workflows/deploy-hostinger.yml`, `HOSTINGER_DEPLOY.md`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR23122026-4 — Release `v1.6.1` (2026-12-23)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #20
