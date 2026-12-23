@@ -4,6 +4,19 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR23122026-3 — Release `v1.6.0` (2026-12-23)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #18
+- **Branch:** `feat/popout-wheel-themes-fontsize`
+- **Requested Modifications:**
+  1. **Pop-Out Floating Window with Live AK 24-Hour Radial Wheel:** The always-on-top Pop-out window (Document PiP / Popup) now displays the full live **AK 24-Hour Prayer & Work Clock Wheel** (5 red prayer arrows, Work 8–5 arc, Fajr Barakah arc, Suhoor arc, live time hand) alongside the Next-Prayer countdown, 5 prayer chips, and Adhan Test/Stop controls.
+  2. **In-Pop-Out Theme Switcher:** 5 clickable theme dots (`Emerald`, `Fajr Dawn`, `Ocean`, `Desert Gold`, `Midnight`) right inside the Pop-out window that sync live with the main app.
+  3. **Font Size Controls (`A-` / `A` / `A+`):** Live font-size scaling (`85%`–`135%`) both inside the Pop-out floating window AND globally in the main app's Theme bar (persisted in `localStorage`).
+  4. **Dynamic Activity-Aware Design:** Live **"Right Now / الآن" Activity Spotlight Banner** that adapts to your exact current Prayer/Work/Quran/Fasting phase with a live block progress bar, **4 interactive Activity Score Cards** (`💼 Work`, `📖 Quran`, `🌙 Fasting`, `📱 Digital`), pulsing **`● NOW`** highlight on the active hourly block and next prayer pill, subtle Islamic geometric header accent, and live activity badge inside the Pop-out window.
+- **Affected Files:** `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR23122026-2 — Release `v1.5.0` (2026-12-23)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #16
