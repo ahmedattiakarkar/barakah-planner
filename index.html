@@ -6,6 +6,11 @@
   <title>AK • Barakah Planner — Adhan, Radial Time, Compare & CR Tracker</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AK Barakah" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpolygon points='32,6 40,14 52,14 52,26 58,32 52,38 52,50 40,50 32,58 24,50 12,50 12,38 6,32 12,26 12,14 24,14' fill='none' stroke='%23fde68a' stroke-width='2.2' opacity='0.85'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='24' fill='%23ffffff' letter-spacing='-1'%3EAK%3C/text%3E%3C/svg%3E" />
   <style>
     :root, [data-theme="emerald"] {
@@ -75,8 +80,9 @@
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); transition: background 0.25s, color 0.25s; }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 14px 44px; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); transition: background 0.25s, color 0.25s; }
+    .wrap { max-width: 1220px; width: 100%; margin: 0 auto; padding: 14px 12px 44px; min-width: 0; }
+    .card, .panel, .wheel-wrap, .split-wheel > *, .day-layout > * { min-width: 0; max-width: 100%; }
 
     .hero { background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px; }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
@@ -105,8 +111,10 @@
     .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
-    .wheel-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-    .wheel-wrap svg { max-width: 100%; height: auto; display: block; }
+    .wheel-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 14px; overflow: hidden; }
+    .wheel-wrap svg { width: 100%; max-width: 420px; height: auto; display: block; }
+    #dayWheelSvg, #presWheelSvg { max-width: 560px; }
+    #cmpChartSvg { max-width: 760px; }
     .wheel-slice { cursor: pointer; transition: opacity 0.15s; }
     .wheel-slice:hover { opacity: 0.84; }
     .wheel-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
@@ -209,6 +217,29 @@
     .mode-pill { padding: 4px 9px; border-radius: 8px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--muted); }
     .mode-pill.active { background: var(--accent); color: #fff; }
     .bg-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 0 3px rgba(16,185,129,0.22); }
+    .mobile-only { display: none; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 10px 8px 34px; }
+      .hero { padding: 12px; gap: 8px; border-radius: 16px; }
+      .ak-logo { width: 40px; height: 40px; }
+      .brand h1 { font-size: 16px; }
+      .brand p { display: none; }
+      .mobile-only { display: inline-flex; align-items: center; gap: 4px; }
+      .mobile-collapsed { display: none !important; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin: 10px 0; }
+      .tab { flex: 0 0 auto; white-space: nowrap; padding: 7px 11px; font-size: 12px; }
+      .card { padding: 11px; border-radius: 14px; }
+      .cal-grid { gap: 3px; }
+      .day-cell { min-height: 54px; padding: 4px 3px; border-radius: 7px; }
+      .day-cell .badge { font-size: 9px; padding: 1px 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+      .prayers-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .p-pill { padding: 7px 4px; }
+      .p-pill .pt { font-size: 15px; }
+      body.mode-compact #dayWheelSvg { width: 100%; height: auto; }
+    }
     @media print { .hero .theme-bar, .hero .adhan-bar, .tabs, .no-print { display: none !important; } }
   </style>
 </head>
@@ -273,7 +304,7 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.4.0 • CR22122026-2</span>
+              <span class="badge b-accent">v1.4.1 • CR23122026</span>
             </h1>
             <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; Background Mode</p>
           </div>
@@ -284,16 +315,17 @@
             <button type="button" class="mode-pill" data-dmode="compact">📐 Compact</button>
             <button type="button" class="mode-pill" data-dmode="mini">🗕 Mini</button>
           </div>
+          <button id="mobileSettingsToggle" type="button" class="mobile-only">⚙ Settings</button>
+          <button id="installPwaBtn" type="button" class="accent2">📲 Install App</button>
           <button id="popoutBtn" type="button" title="Open always-on-top mini floating window">🪟 Pop-out</button>
           <button id="bgAlertsBtn" type="button" title="Enable background OS notifications &amp; audio"><span class="bg-dot"></span> BG Active</button>
-          <button id="installPwaBtn" type="button" class="accent2 hidden">📲 Install App</button>
           <select id="yearSel"></select>
           <button id="todayBtn" class="primary">Today (اليوم)</button>
         </div>
       </div>
 
       <!-- 🌍 Auto / Manual Country & City Selector (CR22122026 #2) -->
-      <div class="loc-bar">
+      <div id="heroLocBar" class="loc-bar mobile-collapsed">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <strong style="color:var(--accent);">🌍 Location:</strong>
           <select id="locModeSel">
@@ -340,7 +372,7 @@
       </div>
 
       <!-- 🎨 1-Click Theme Picker -->
-      <div class="theme-bar">
+      <div id="heroThemeBar" class="theme-bar mobile-collapsed">
         <div class="swatches" id="themeSwatches">
           <span class="small" style="font-weight:700;">🎨 Theme:</span>
           <button type="button" class="swatch" data-theme="emerald"><span class="dot" style="background:#059669"></span>Emerald</button>
@@ -679,7 +711,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR22122026-2 (v1.4.0)</span>
+      <span class="mono">CR23122026 (v1.4.1)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -689,6 +721,20 @@
 
   <div id="toast" class="toast hidden"></div>
   <audio id="adhanAudio" preload="none"></audio>
+
+  <!-- 📲 INSTALL APP MODAL (iPhone / Android / Desktop Guide — CR23122026) -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:16px;color:var(--accent);">📲 Install AK Barakah Planner App</strong>
+        <button id="closeInstallModalBtn" type="button" class="mini-btn">✕</button>
+      </div>
+      <div id="installModalBody" style="font-size:13px;line-height:1.6;"></div>
+      <div style="margin-top:14px;text-align:right;">
+        <button id="okInstallModalBtn" type="button" class="primary">Got it (فهمت)</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 🎬 PRESENTATION MODE OVERLAY FOR AK 24-HOUR RADIAL CLOCK (CR22122026 #4) -->
   <div id="presOverlay" class="pres-overlay hidden">
@@ -771,6 +817,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR23122026', date: '2026-12-23', release: 'v1.4.1', status: 'Implemented ✅', scope: '1) Fixed iPhone/mobile horizontal overflow on Radial Wheels & Month Calendar • 2) Added collapsible mobile Settings drawer & scrollable single-row tabs • 3) Generated PNG app icons (180/192/512) + Apple iOS PWA meta tags + always-visible Install App button with iPhone Add-to-Home-Screen guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/14' },
       { id: 'CR22122026-2', date: '2026-12-22', release: 'v1.4.0', status: 'Implemented ✅', scope: '1) Full / Compact / Minimize Display Modes • 2) Always-on-Top Pop-out Mini Widget (Document PiP / Popup) • 3) Background Execution Engine (Unthrottled Web Worker timer, live browser tab-title countdown, OS Desktop Notifications & installable offline PWA manifest + Service Worker).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/11' },
       { id: 'CR22122026', date: '2026-12-22', release: 'v1.3.0', status: 'Implemented ✅', scope: '1) Automatic Adhan audio & countdown alerts • 2) Auto GPS + Manual Country/City + Custom Lat/Lng • 3) Day/Week/Month/Year Comparison Studio • 4) Presentation Mode + Slide Walkthrough for AK 24h Radial Clock • 5) Categorized Quick-Select Task Dropdown • 6) Auto-Updating Daily Quran Schedule & QZ/Ertiqa sync • + CR Tracking Report.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/9' },
       { id: 'CR21122026-C', date: '2026-12-21', release: 'v1.2.0', status: 'Implemented ✅', scope: 'AK geometric logo & favicon, 5 one-click themes, 4 AK Radial Time Wheels (Day 24h Clock, Week, Month, Year), and Two-Way Google Calendar / MS Outlook .ics sync.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/pull/8' },
@@ -1427,7 +1474,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR22122026-2</div><div class="small">Released in v1.4.0 (2026-12-22)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026</div><div class="small">Released in v1.4.1 (2026-12-23)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
@@ -1849,18 +1896,44 @@
     };
     document.getElementById('miniQuickInp').onkeydown = e => { if (e.key === 'Enter') document.getElementById('miniQuickBtn').click(); };
 
-    // PWA Install Prompt + Service Worker Registration
+    // Mobile Settings Toggle (keeps iPhone header ultra-clean!)
+    document.getElementById('mobileSettingsToggle').onclick = () => {
+      document.getElementById('heroLocBar').classList.toggle('mobile-collapsed');
+      document.getElementById('heroThemeBar').classList.toggle('mobile-collapsed');
+    };
+
+    // PWA Install Prompt + Smart iOS / Desktop Install Guide (CR23122026)
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault(); deferredInstallPrompt = e;
-      document.getElementById('installPwaBtn').classList.remove('hidden');
     });
+    const closeInst = () => document.getElementById('installModal').classList.add('hidden');
+    document.getElementById('closeInstallModalBtn').onclick = closeInst;
+    document.getElementById('okInstallModalBtn').onclick = closeInst;
     document.getElementById('installPwaBtn').onclick = async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('installPwaBtn').classList.add('hidden');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      document.getElementById('installModalBody').innerHTML = isIOS
+        ? `<p style="margin:0 0 8px;">Apple iPhone installs web apps directly from the browser <strong>Share</strong> menu (no App Store needed!):</p>
+           <ol style="margin:0;padding-left:18px;">
+             <li>Tap the <strong>Share icon (⬆)</strong> — top-left in Chrome on iPhone, or bottom-center in Safari.</li>
+             <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+             <li>Tap <strong>Add</strong> — the <strong>AK</strong> app icon will appear on your iPhone Home Screen and run fullscreen!</li>
+           </ol>
+           <div class="ar" style="margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
+             <strong>لتثبيت التطبيق على الآيفون:</strong><br/>١) اضغط زر المشاركة (⬆) بالأعلى أو الأسفل.<br/>٢) اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.<br/>٣) اضغط <strong>إضافة</strong> وسيظهر تطبيق <strong>AK</strong> على شاشتك!
+           </div>`
+        : `<p style="margin:0 0 8px;">To install <strong>AK Barakah Planner</strong> as a standalone app on Windows/Mac/Android:</p>
+           <ol style="margin:0;padding-left:18px;">
+             <li>In <strong>Chrome / Edge</strong>, click the <strong>Install icon (⊕ / monitor)</strong> on the right side of the address bar, or open menu <strong>⋮ ➔ Cast, save, and share ➔ Install page as app</strong>.</li>
+             <li>On <strong>Android Chrome</strong>, tap <strong>⋮ ➔ Add to Home screen ➔ Install</strong>.</li>
+           </ol>`;
+      document.getElementById('installModal').classList.remove('hidden');
     };
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
