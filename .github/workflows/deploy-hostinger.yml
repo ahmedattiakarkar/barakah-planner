@@ -1,0 +1,119 @@
+name: Deploy to Hostinger (Approval Required)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_note:
+        description: 'Optional deployment note (e.g. Manual re-deploy v1.7.0)'
+        required: false
+        default: 'Manual deployment triggered from GitHub Actions'
+
+concurrency:
+  group: hostinger-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Pre-Deploy Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run automated unit tests
+        run: npm test
+
+      - name: Validate inline JavaScript in index.html
+        run: |
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('index.html', 'utf8');
+            const m = html.match(/<script>([\s\S]*)<\/script>/);
+            if (!m) throw new Error('Inline script not found in index.html');
+            new Function(m[1]);
+            console.log('index.html inline JS syntax OK');
+          "
+
+  deploy:
+    name: Upload to Hostinger (After Approval)
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: production-hostinger
+      url: ${{ vars.HOSTINGER_SITE_URL || 'https://ahmedattiakarkar.github.io/barakah-planner/' }}
+    steps:
+      - name: Checkout release code
+        uses: actions/checkout@v4
+
+      - name: Verify Hostinger FTP secrets are configured
+        env:
+          FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          FTP_USER: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+        run: |
+          MISSING=""
+          [ -z "$FTP_SERVER" ] && MISSING="$MISSING HOSTINGER_FTP_SERVER"
+          [ -z "$FTP_USER" ] && MISSING="$MISSING HOSTINGER_FTP_USERNAME"
+          [ -z "$FTP_PASS" ] && MISSING="$MISSING HOSTINGER_FTP_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::Missing required GitHub Environment Secrets in 'production-hostinger':$MISSING"
+            echo "Add them in GitHub -> Settings -> Environments -> production-hostinger -> Environment secrets."
+            echo "See HOSTINGER_DEPLOY.md for step-by-step instructions."
+            exit 1
+          fi
+
+      - name: Prepare clean production bundle
+        id: cfg
+        env:
+          RAW_DIR: ${{ vars.HOSTINGER_SERVER_DIR }}
+        run: |
+          mkdir -p ./dist-hostinger
+          cp index.html manifest.json sw.js apple-touch-icon.png CHANGELOG.md ./dist-hostinger/
+          cp -r icons ios-widget ./dist-hostinger/
+
+          DIR="${RAW_DIR:-/public_html/barakah/}"
+          case "$DIR" in
+            */) ;;
+            *) DIR="${DIR}/" ;;
+          esac
+          echo "server_dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Prepared production bundle for Hostinger folder: $DIR"
+          ls -la ./dist-hostinger
+
+      - name: Deploy production bundle to Hostinger via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          port: ${{ vars.HOSTINGER_FTP_PORT || '21' }}
+          protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
+          security: loose
+          local-dir: ./dist-hostinger/
+          server-dir: ${{ steps.cfg.outputs.server_dir }}
+
+      - name: Write Deployment Summary
+        env:
+          SITE_URL: ${{ vars.HOSTINGER_SITE_URL }}
+          SERVER_DIR: ${{ steps.cfg.outputs.server_dir }}
+        run: |
+          {
+            echo "## 🚀 Deployed AK Barakah Planner to Hostinger"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| **Trigger** | \`${{ github.event_name }}\` |"
+            echo "| **Ref / Tag** | \`${{ github.ref_name }}\` |"
+            echo "| **Commit** | \`${{ github.sha }}\` |"
+            echo "| **Hostinger Folder** | \`${SERVER_DIR}\` |"
+            if [ -n "$SITE_URL" ]; then
+              echo "| **Live URL** | ${SITE_URL} |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
