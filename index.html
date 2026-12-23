@@ -346,7 +346,7 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.6.0 • CR23122026-3</span>
+              <span class="badge b-accent">v1.6.1 • CR23122026-4</span>
             </h1>
             <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
           </div>
@@ -769,7 +769,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR23122026-3 (v1.6.0)</span>
+      <span class="mono">CR23122026-4 (v1.6.1)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -907,6 +907,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR23122026-4', date: '2026-12-23', release: 'v1.6.1', status: 'Implemented ✅', scope: 'Pop-out floating window now auto-resizes tightly to match its exact content height when hiding/showing the AK 24h Radial Wheel or changing font size (A-/A+), remembers Wheel visibility preference, and updates button label (Hide/Show Wheel).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/20' },
       { id: 'CR23122026-3', date: '2026-12-23', release: 'v1.6.0', status: 'Implemented ✅', scope: '1) Pop-out floating window upgraded with live AK 24h Radial Wheel, 5-theme swatch switcher & A-/A+ font sizing • 2) Global font-size scaling (85%-135%) • 3) Dynamic activity-aware design: live "Right Now" activity spotlight banner, 4 interactive Activity Score Cards (Work, Quran, Fasting, Digital), pulsing active block & next-prayer highlights.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/18' },
       { id: 'CR23122026-2', date: '2026-12-23', release: 'v1.5.0', status: 'Implemented ✅', scope: '1) Native iPhone Home Screen AK 24h Wheel Widget script (ios-widget/ak-barakah-widget.js for Scriptable: Small/Medium/Large sizes) • 2) Standalone Wheel Gadget Mode (🎛️ Wheel / ?gadget=wheel) • 3) 1-Click Save Wheel as high-res PNG • 4) Interactive iPhone Widget 1-Tap Copy & Setup Guide modal.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/16' },
       { id: 'CR23122026', date: '2026-12-23', release: 'v1.4.1', status: 'Implemented ✅', scope: '1) Fixed iPhone/mobile horizontal overflow on Radial Wheels & Month Calendar • 2) Added collapsible mobile Settings drawer & scrollable single-row tabs • 3) Generated PNG app icons (180/192/512) + Apple iOS PWA meta tags + always-visible Install App button with iPhone Add-to-Home-Screen guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/14' },
@@ -1652,7 +1653,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-3</div><div class="small">Released in v1.6.0 (2026-12-23)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-4</div><div class="small">Released in v1.6.1 (2026-12-23)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
@@ -1794,6 +1795,7 @@
         window._pipWin.document.documentElement.style.setProperty('--pop-scale', `${clamped}%`);
         const pLbl = window._pipWin.document.getElementById('pipFsLbl');
         if (pLbl) pLbl.textContent = `${clamped}%`;
+        if (window._fitPopoutWindow) window._fitPopoutWindow();
       }
       persistAll();
     }
@@ -2083,6 +2085,7 @@
       renderDayWheel(now, p, f);
       const wheelInner = document.getElementById('dayWheelSvg').innerHTML;
       const curScale = prefs.fontScale || 100;
+      const showWheelInit = prefs.popoutShowWheel !== false;
 
       const popStyles = `
         :root, [data-theme="emerald"] { --bg:#f1f8f5; --card:#ffffff; --surface:#f7fcf9; --border:#cfe6db; --text:#0b241b; --muted:#4b6b5e; --accent:#059669; --accent-2:#d97706; --accent-soft:#d1fae5; --accent-text:#065f46; --prayer-arrow:#dc2626; }
@@ -2092,7 +2095,8 @@
         [data-theme="midnight"] { --bg:#0b1120; --card:#131c31; --surface:#0f172a; --border:#253351; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --accent-2:#fbbf24; --accent-soft:rgba(56,189,248,0.18); --accent-text:#7dd3fc; --prayer-arrow:#fb7185; }
         * { box-sizing: border-box; }
         html { font-size: var(--pop-scale, ${curScale}%); }
-        body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); padding:10px; transition:background 0.2s,color 0.2s; }
+        body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); padding:10px; overflow-x:hidden; transition:background 0.2s,color 0.2s; }
+        #pipRoot { display:block; }
         .top { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
         .row { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
         .tdot { width:16px; height:16px; border-radius:50%; border:2px solid var(--card); cursor:pointer; padding:0; box-shadow:0 0 0 1px var(--border); }
@@ -2101,7 +2105,7 @@
         .btn.pri { background:var(--accent); color:#fff; border-color:var(--accent); }
         .cd { background:var(--accent-soft); color:var(--accent-text); font-family:ui-monospace,monospace; font-weight:900; font-size:0.86rem; padding:7px; border-radius:10px; text-align:center; margin-bottom:7px; }
         .wheel-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:4px; margin-bottom:7px; display:flex; justify-content:center; }
-        .wheel-box svg { width:100%; max-width:360px; height:auto; display:block; }
+        .wheel-box svg { width:100%; max-width:360px; height:auto; aspect-ratio:560 / 440; display:block; }
         .pgrid { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; text-align:center; margin-bottom:7px; }
         .pp { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:4px 2px; }
         .pp .pn { color:var(--muted); font-size:0.65rem; }
@@ -2109,7 +2113,7 @@
         .foot { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.7rem; color:var(--muted); }
       `;
 
-      const popHtml = `
+      const popHtml = `<div id="pipRoot">
         <div class="top">
           <div>
             <strong style="color:var(--accent);font-size:0.9rem;">AK • Barakah</strong>
@@ -2128,7 +2132,7 @@
         </div>
         <div id="pipCd" class="cd">${document.getElementById('nextPrayerCountdown').textContent}</div>
         <div style="text-align:center;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px;">${curPhase.icon} Now: <strong style="color:var(--text);">${curPhase.title.split('(')[0].trim()}</strong> (${curPhase.pct}%)</div>
-        <div id="pipWheelBox" class="wheel-box">
+        <div id="pipWheelBox" class="wheel-box" style="display:${showWheelInit ? 'flex' : 'none'};">
           <svg id="pipWheelSvg" viewBox="0 0 560 440">${wheelInner}</svg>
         </div>
         <div class="pgrid">
@@ -2137,11 +2141,12 @@
         <div class="foot">
           <span>${f.fast ? '🌙 ' + f.reasons.join(' + ') : '💼 Work ' + prefs.workStart + '-' + prefs.workEnd}</span>
           <div class="row">
-            <button id="pipToggleWheel" class="btn">👁 Wheel</button>
+            <button id="pipToggleWheel" class="btn">${showWheelInit ? '🙈 Hide Wheel' : '👁 Show Wheel'}</button>
             <button id="pipTestAdhan" class="btn pri">🔔 Adhan</button>
             <button id="pipStopAdhan" class="btn">⏹</button>
           </div>
-        </div>`;
+        </div>
+      </div>`;
 
       const mountPopout = win => {
         window._pipWin = win;
@@ -2153,6 +2158,26 @@
         win.document.head.innerHTML = '';
         win.document.head.appendChild(st);
         win.document.body.innerHTML = popHtml;
+
+        const fitPopoutWindow = () => {
+          try {
+            const root = win.document.getElementById('pipRoot');
+            if (!root) return;
+            const contentH = Math.ceil(root.getBoundingClientRect().height);
+            const neededInnerH = contentH + 22;
+            const chromeH = Math.max(0, (win.outerHeight || 0) - (win.innerHeight || 0));
+            const curW = Math.max(360, win.outerWidth || 410);
+            const maxH = Math.round((win.screen?.availHeight || 900) * 0.85);
+            const targetOuterH = Math.max(150, Math.min(maxH, neededInnerH + chromeH));
+            win.resizeTo(curW, targetOuterH);
+            const diff = neededInnerH - (win.innerHeight || neededInnerH);
+            if (Math.abs(diff) > 4 && Math.abs(diff) < 140) {
+              const adjH = Math.max(150, Math.min(maxH, (win.outerHeight || targetOuterH) + diff));
+              win.resizeTo(curW, adjH);
+            }
+          } catch (_) {}
+        };
+        window._fitPopoutWindow = fitPopoutWindow;
 
         window._syncPopoutThemeBtns = t => {
           win.document.querySelectorAll('.tdot').forEach(d => d.classList.toggle('active', d.dataset.pt === t));
@@ -2168,25 +2193,42 @@
         win.document.querySelectorAll('.tdot').forEach(d => {
           d.onclick = () => applyTheme(d.dataset.pt);
         });
-        win.document.getElementById('pipFsDown').onclick = () => applyFontScale((prefs.fontScale || 100) - 10);
-        win.document.getElementById('pipFsUp').onclick = () => applyFontScale((prefs.fontScale || 100) + 10);
+        win.document.getElementById('pipFsDown').onclick = () => {
+          applyFontScale((prefs.fontScale || 100) - 10);
+          fitPopoutWindow();
+        };
+        win.document.getElementById('pipFsUp').onclick = () => {
+          applyFontScale((prefs.fontScale || 100) + 10);
+          fitPopoutWindow();
+        };
         win.document.getElementById('pipToggleWheel').onclick = () => {
           const box = win.document.getElementById('pipWheelBox');
-          box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+          const btn = win.document.getElementById('pipToggleWheel');
+          const showing = box.style.display === 'none';
+          box.style.display = showing ? 'flex' : 'none';
+          btn.textContent = showing ? '🙈 Hide Wheel' : '👁 Show Wheel';
+          prefs.popoutShowWheel = showing;
+          persistAll();
+          fitPopoutWindow();
         };
         win.document.getElementById('pipTestAdhan').onclick = () => playAdhan('Test Adhan');
         win.document.getElementById('pipStopAdhan').onclick = stopAdhan;
-        win.addEventListener('pagehide', () => { window._pipWin = null; });
+        win.addEventListener('pagehide', () => { window._pipWin = null; window._fitPopoutWindow = null; });
+        fitPopoutWindow();
+        win.requestAnimationFrame?.(() => fitPopoutWindow());
       };
+
+      const initPipH = showWheelInit ? 515 : 225;
+      const initPopH = showWheelInit ? 545 : 255;
 
       if ('documentPictureInPicture' in window) {
         try {
-          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 410, height: 505 });
+          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 410, height: initPipH });
           mountPopout(pipWin);
           return;
         } catch (_) {}
       }
-      const pop = window.open('', 'AKBarakahMini', 'width=420,height=535,resizable=yes,menubar=no,toolbar=no,location=no,status=no');
+      const pop = window.open('', 'AKBarakahMini', `width=420,height=${initPopH},resizable=yes,menubar=no,toolbar=no,location=no,status=no`);
       if (pop) {
         mountPopout(pop);
       } else {

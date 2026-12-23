@@ -4,6 +4,17 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR23122026-4 — Release `v1.6.1` (2026-12-23)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #20
+- **Branch:** `fix/popout-auto-resize`
+- **Requested Modifications:**
+  1. **Pop-Out Auto-Resize to Content:** Clicking **`🙈 Hide Wheel` / `👁 Show Wheel`** or changing font size (**`A-` / `A+`**) inside the Pop-out floating window now immediately resizes the window height to tightly match its visible contents (no leftover blank space when the Wheel is hidden, and full auto-expand when shown again).
+  2. **Persistent Wheel Preference & Clear Toggle State:** Remembers whether the Pop-out Wheel is shown or hidden across sessions and opens directly at the compact height when hidden.
+- **Affected Files:** `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR23122026-3 — Release `v1.6.0` (2026-12-23)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #18
