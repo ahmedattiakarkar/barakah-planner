@@ -212,7 +212,8 @@
     body.mode-compact .tab { padding: 5px 10px; font-size: 12px; }
 
     body.mode-mini .wrap > *:not(#miniDock) { display: none !important; }
-    #miniDock { max-width: 460px; margin: 16px auto; background: var(--card); border: 2px solid var(--accent); border-radius: 20px; padding: 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.16); }
+    body.mode-wheel .wrap > *:not(#wheelGadgetDock) { display: none !important; }
+    #miniDock, #wheelGadgetDock { max-width: 480px; margin: 14px auto; background: var(--card); border: 2px solid var(--accent); border-radius: 22px; padding: 14px; box-shadow: 0 14px 36px rgba(0,0,0,0.16); }
     .mode-pills { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); padding: 3px; border-radius: 11px; }
     .mode-pill { padding: 4px 9px; border-radius: 8px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--muted); }
     .mode-pill.active { background: var(--accent); color: #fff; }
@@ -284,6 +285,29 @@
       </div>
     </div>
 
+    <!-- 🎛️ STANDALONE WHEEL GADGET DOCK (Great for iPhone StandBy / Desk / ?gadget=wheel — CR23122026-2) -->
+    <div id="wheelGadgetDock" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span class="badge b-accent" style="font-size:13px;padding:3px 9px;">AK</span>
+          <div>
+            <strong style="font-size:14px;">24h Wheel Gadget</strong>
+            <div id="wgSubLabel" class="small"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" id="wgSavePngBtn" class="mini-btn accent2">📸 PNG</button>
+          <button type="button" id="wgIosBtn" class="mini-btn primary">📱 iPhone Widget</button>
+          <button type="button" id="wgExitBtn" class="mini-btn">↗ Full</button>
+        </div>
+      </div>
+      <div id="wgCountdown" class="mono" style="text-align:center;font-size:14px;font-weight:900;color:var(--accent-text);background:var(--accent-soft);padding:7px;border-radius:11px;margin:10px 0 8px;">Next: --:--</div>
+      <div class="wheel-wrap" style="margin:0 0 8px;padding:6px;">
+        <svg id="wheelGadgetSvg" viewBox="0 0 560 440" style="width:100%;max-width:440px;height:auto;"></svg>
+      </div>
+      <div id="wgPrayersRow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px;"></div>
+    </div>
+
     <!-- AK Branded Hero -->
     <div class="hero">
       <div class="hero-top">
@@ -304,9 +328,9 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.4.1 • CR23122026</span>
+              <span class="badge b-accent">v1.5.0 • CR23122026-2</span>
             </h1>
-            <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; Background Mode</p>
+            <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
           </div>
         </div>
         <div class="controls">
@@ -314,8 +338,10 @@
             <button type="button" class="mode-pill active" data-dmode="full">🖥️ Full</button>
             <button type="button" class="mode-pill" data-dmode="compact">📐 Compact</button>
             <button type="button" class="mode-pill" data-dmode="mini">🗕 Mini</button>
+            <button type="button" class="mode-pill" data-dmode="wheel">🎛️ Wheel</button>
           </div>
           <button id="mobileSettingsToggle" type="button" class="mobile-only">⚙ Settings</button>
+          <button id="iosWidgetBtn" type="button" class="primary">📱 iPhone Widget</button>
           <button id="installPwaBtn" type="button" class="accent2">📲 Install App</button>
           <button id="popoutBtn" type="button" title="Open always-on-top mini floating window">🪟 Pop-out</button>
           <button id="bgAlertsBtn" type="button" title="Enable background OS notifications &amp; audio"><span class="bg-dot"></span> BG Active</button>
@@ -428,6 +454,8 @@
           <strong style="font-size:14px;">🧭 AK 24-Hour Radial Clock (ساعة اليوم ٢٤ ساعة مع أسهم الصلوات)</strong>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="small">AM = Before Noon • PM = After Noon</span>
+            <button id="saveWheelPngBtn" type="button" class="mini-btn" style="padding:5px 9px;">📸 Save PNG</button>
+            <button id="clockWidgetGuideBtn" type="button" class="accent2 mini-btn" style="padding:5px 9px;">📱 iPhone Widget</button>
             <button id="openPresBtn" type="button" class="primary mini-btn" style="padding:5px 11px;">🎬 Presentation Mode (عرض تقديمي)</button>
           </div>
         </div>
@@ -711,7 +739,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR23122026 (v1.4.1)</span>
+      <span class="mono">CR23122026-2 (v1.5.0)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -732,6 +760,38 @@
       <div id="installModalBody" style="font-size:13px;line-height:1.6;"></div>
       <div style="margin-top:14px;text-align:right;">
         <button id="okInstallModalBtn" type="button" class="primary">Got it (فهمت)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📱 IPHONE HOME SCREEN WHEEL WIDGET MODAL (Scriptable + PNG — CR23122026-2) -->
+  <div id="iosWidgetModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:480px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:16px;color:var(--accent);">📱 iPhone Home Screen AK Wheel Widget</strong>
+        <button id="closeWidgetModalBtn" type="button" class="mini-btn">✕</button>
+      </div>
+      <p class="small" style="margin:0 0 10px;line-height:1.55;">
+        Apple iOS requires a native widget host to put a live clock directly on your Home Screen. You can run your <strong>live AK 24-Hour Prayer &amp; Work Wheel</strong> natively on iPhone in 2 minutes using the free <strong>Scriptable</strong> app:
+      </p>
+      <ol style="margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;">
+        <li>Install the free <strong>Scriptable</strong> app from the iPhone App Store.</li>
+        <li>Tap <strong>📋 Copy iPhone Widget Script</strong> below, open Scriptable ➔ tap <strong>+</strong> ➔ Paste ➔ Save as <strong>AK Barakah Wheel</strong>.</li>
+        <li>Long-press your iPhone Home Screen ➔ tap <strong>+</strong> ➔ pick <strong>Scriptable</strong> (Small, Medium, or Large) ➔ choose <strong>AK Barakah Wheel</strong>!</li>
+      </ol>
+      <div class="ar" style="font-size:12px;line-height:1.6;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;">
+        <strong>لإضافة الساعة الدائرية كـ Widget حي على شاشة الآيفون:</strong><br/>
+        ١) حمّل تطبيق <strong>Scriptable</strong> المجاني من App Store.<br/>
+        ٢) اضغط زر <strong>نسخ كود الويدجت</strong> بالأسفل، وافتح Scriptable ➔ اضغط (+) ➔ الصق الكود واحفظه.<br/>
+        ٣) اضغط مطولاً على شاشة الآيفون ➔ (+) ➔ اختر <strong>Scriptable</strong> (حجم متوسط أو كبير) ➔ اختر <strong>AK Barakah Wheel</strong>!
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
+        <button id="copyWidgetScriptBtn" type="button" class="primary" style="flex:1;">📋 Copy iPhone Widget Script</button>
+        <a class="link-btn" style="background:var(--accent-2);" target="_blank" rel="noopener noreferrer" href="./ios-widget/ak-barakah-widget.js">↗ Open Raw Script</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;padding-top:10px;border-top:1px solid var(--border);">
+        <button id="modalWheelModeBtn" type="button" style="flex:1;">🎛️ Open Wheel-Only Gadget View</button>
+        <button id="modalSavePngBtn" type="button" style="flex:1;">📸 Save Wheel as PNG</button>
       </div>
     </div>
   </div>
@@ -817,6 +877,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR23122026-2', date: '2026-12-23', release: 'v1.5.0', status: 'Implemented ✅', scope: '1) Native iPhone Home Screen AK 24h Wheel Widget script (ios-widget/ak-barakah-widget.js for Scriptable: Small/Medium/Large sizes) • 2) Standalone Wheel Gadget Mode (🎛️ Wheel / ?gadget=wheel) • 3) 1-Click Save Wheel as high-res PNG • 4) Interactive iPhone Widget 1-Tap Copy & Setup Guide modal.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/16' },
       { id: 'CR23122026', date: '2026-12-23', release: 'v1.4.1', status: 'Implemented ✅', scope: '1) Fixed iPhone/mobile horizontal overflow on Radial Wheels & Month Calendar • 2) Added collapsible mobile Settings drawer & scrollable single-row tabs • 3) Generated PNG app icons (180/192/512) + Apple iOS PWA meta tags + always-visible Install App button with iPhone Add-to-Home-Screen guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/14' },
       { id: 'CR22122026-2', date: '2026-12-22', release: 'v1.4.0', status: 'Implemented ✅', scope: '1) Full / Compact / Minimize Display Modes • 2) Always-on-Top Pop-out Mini Widget (Document PiP / Popup) • 3) Background Execution Engine (Unthrottled Web Worker timer, live browser tab-title countdown, OS Desktop Notifications & installable offline PWA manifest + Service Worker).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/11' },
       { id: 'CR22122026', date: '2026-12-22', release: 'v1.3.0', status: 'Implemented ✅', scope: '1) Automatic Adhan audio & countdown alerts • 2) Auto GPS + Manual Country/City + Custom Lat/Lng • 3) Day/Week/Month/Year Comparison Studio • 4) Presentation Mode + Slide Walkthrough for AK 24h Radial Clock • 5) Categorized Quick-Select Task Dropdown • 6) Auto-Updating Daily Quran Schedule & QZ/Ertiqa sync • + CR Tracking Report.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/9' },
@@ -1017,6 +1078,8 @@
       const countdownStr = `Next: ${next.nm} (${fmt12(next.tm)}) in ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
       document.getElementById('nextPrayerCountdown').textContent = countdownStr;
       document.getElementById('miniCountdown').textContent = countdownStr;
+      const wgCd = document.getElementById('wgCountdown');
+      if (wgCd) wgCd.textContent = countdownStr;
       // Live Background Tab Title Countdown!
       document.title = `⏰ ${next.nm} ${pad2(h)}:${pad2(m)} • AK Barakah`;
       // Update pop-out PiP window if open
@@ -1474,7 +1537,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026</div><div class="small">Released in v1.4.1 (2026-12-23)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-2</div><div class="small">Released in v1.5.0 (2026-12-23)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
@@ -1818,13 +1881,53 @@
       document.getElementById('miniBgStatus').innerHTML = `<span class="bg-dot"></span> Background Worker ON • Notifications: <strong>${notifState}</strong>`;
     }
 
+    function renderWheelGadget() {
+      const dt = new Date(state.year, state.month, state.day, 12), f = getFasting(dt), p = calcPrayers(dt);
+      renderDayWheel(dt, p, f);
+      document.getElementById('wheelGadgetSvg').innerHTML = document.getElementById('dayWheelSvg').innerHTML;
+      document.getElementById('wgSubLabel').textContent = `${getActiveLocation().name} • ${f.hijri.day}/${f.hijri.month} هـ • ${f.fast ? '🌙 Fasting' : '💼 Active'}`;
+      document.getElementById('wgPrayersRow').innerHTML = [
+        ['Fajr', p.fajr], ['Dhuhr', p.dhuhr], ['Asr', p.asr], ['Maghrib', p.maghrib], ['Isha', p.isha]
+      ].map(([nm, tm]) => `<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 2px;"><div class="small" style="font-size:10px;">${nm}</div><strong style="color:var(--accent);">${tm}</strong></div>`).join('');
+    }
+
+    function exportWheelAsPng() {
+      const dt = new Date(state.year, state.month, state.day, 12), f = getFasting(dt), p = calcPrayers(dt);
+      renderDayWheel(dt, p, f);
+      const svgEl = document.getElementById('dayWheelSvg');
+      const cs = getComputedStyle(document.documentElement);
+      const resolveVars = s => s.replace(/var\((--[^)]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#059669');
+      const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="1120" height="880" style="background:${cs.getPropertyValue('--surface').trim() || '#f7fcf9'};font-family:Segoe UI,Arial,sans-serif;">${resolveVars(svgEl.innerHTML)}</svg>`;
+      const blob = new Blob([rawSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1120; canvas.height = 880;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = cs.getPropertyValue('--surface').trim() || '#f7fcf9';
+        ctx.fillRect(0, 0, 1120, 880);
+        ctx.drawImage(img, 0, 0, 1120, 880);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = `AK-Barakah-Wheel-${dateKey()}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('Saved AK 24h Wheel PNG ✅');
+      };
+      img.src = url;
+    }
+
     function applyDisplayMode(mode) {
       prefs.displayMode = mode;
       document.body.classList.toggle('mode-compact', mode === 'compact');
       document.body.classList.toggle('mode-mini', mode === 'mini');
+      document.body.classList.toggle('mode-wheel', mode === 'wheel');
       document.getElementById('miniDock').classList.toggle('hidden', mode !== 'mini');
+      document.getElementById('wheelGadgetDock').classList.toggle('hidden', mode !== 'wheel');
       document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b.dataset.dmode === mode));
       if (mode === 'mini') renderMiniDock();
+      if (mode === 'wheel') renderWheelGadget();
       persistAll();
     }
 
@@ -1950,10 +2053,34 @@
       }
     }
 
+    // iPhone Widget Modal & Wheel Gadget Bindings (CR23122026-2)
+    const openWidgetModal = () => document.getElementById('iosWidgetModal').classList.remove('hidden');
+    const closeWidgetModal = () => document.getElementById('iosWidgetModal').classList.add('hidden');
+    document.getElementById('iosWidgetBtn').onclick = openWidgetModal;
+    document.getElementById('clockWidgetGuideBtn').onclick = openWidgetModal;
+    document.getElementById('wgIosBtn').onclick = openWidgetModal;
+    document.getElementById('closeWidgetModalBtn').onclick = closeWidgetModal;
+    document.getElementById('saveWheelPngBtn').onclick = exportWheelAsPng;
+    document.getElementById('wgSavePngBtn').onclick = exportWheelAsPng;
+    document.getElementById('modalSavePngBtn').onclick = () => { closeWidgetModal(); exportWheelAsPng(); };
+    document.getElementById('wgExitBtn').onclick = () => applyDisplayMode('full');
+    document.getElementById('modalWheelModeBtn').onclick = () => { closeWidgetModal(); applyDisplayMode('wheel'); };
+    document.getElementById('copyWidgetScriptBtn').onclick = async () => {
+      try {
+        const res = await fetch('./ios-widget/ak-barakah-widget.js');
+        const code = await res.text();
+        await navigator.clipboard.writeText(code);
+        showToast('Copied iPhone Scriptable Widget code! Paste it in Scriptable ✅');
+      } catch (_) {
+        window.open('./ios-widget/ak-barakah-widget.js', '_blank', 'noopener,noreferrer');
+      }
+    };
+
     applyTheme(prefs.theme);
     populateLocationUI();
     render();
-    applyDisplayMode(prefs.displayMode || 'full');
+    const urlGadget = new URLSearchParams(location.search).get('gadget');
+    applyDisplayMode(urlGadget === 'wheel' ? 'wheel' : (prefs.displayMode || 'full'));
     tickAdhanClock();
     startBackgroundHeartbeat();
   </script>
