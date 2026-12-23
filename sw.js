@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ak-barakah-v1.4.0';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'ak-barakah-v1.4.1';
+const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

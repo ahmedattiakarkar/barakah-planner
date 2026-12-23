@@ -4,6 +4,17 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR23122026 — Release `v1.4.1` (2026-12-23)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #14
+- **Branch:** `fix/ios-mobile-layout-pwa`
+- **Requested Modifications:**
+  1. **iPhone & Mobile Responsive Overhaul:** Fixed horizontal overflow on the Month/Day/Week/Year radial wheels (`min-width: 0`, fluid responsive SVGs, zero horizontal page scroll), made navigation tabs a smooth single-row scrollable bar on mobile, and added a collapsible **⚙ Settings (Location / Adhan / Theme)** drawer on phones so the main clock/calendar appears immediately above the fold!
+  2. **iOS Home Screen App Support (PWA):** Generated crisp PNG icons (`apple-touch-icon.png` 180×180, `icons/icon-192.png`, `icons/icon-512.png`), added Apple Web App meta tags (`apple-mobile-web-app-capable`), and added an always-accessible **`📲 Install App`** button that automatically opens a clear step-by-step **iPhone Add-to-Home-Screen guide** on iOS (where Apple blocks automatic install popups).
+- **Affected Files:** `index.html`, `manifest.json`, `sw.js`, `apple-touch-icon.png`, `icons/icon-192.png`, `icons/icon-512.png`, `CHANGELOG.md`
+
+---
+
 ## CR22122026-2 — Release `v1.4.0` (2026-12-22)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #11
