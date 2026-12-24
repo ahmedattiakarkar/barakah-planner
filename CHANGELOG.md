@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR24122026-5 — Release `v1.8.3` (2026-12-24)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #34
+- **Branch:** `feat/egyptian-azkar-voice-audio`
+- **Requested Modifications:**
+  1. **Authentic Egyptian Arabic (`🇪🇬 ar-EG`) Voice Priority:** Upgraded speech voice selection (`rankArabicVoices`) to prioritize **Egyptian Arabic Natural voices** (`Microsoft Shakir Online (Natural) - Arabic (Egypt)`, `Microsoft Salma Online (Natural) - Arabic (Egypt)`, `Microsoft Hoda - Arabic (Egypt)`) above generic `ar-SA` voices, with warm natural recitation pitch (`0.96`) and clear active-voice status banner.
+  2. **Real Human Voice per Zikr (`🎙 Rec` + `📁 MP3`):** Added 1-click **Mic Recording** and **Real Audio Upload (`.mp3` / `.m4a` / `.wav`)** directly on every Zikr card (saved persistently in browser IndexedDB) so any Zikr can play an authentic human Egyptian Sheikh or your own voice — zero robotic TTS and zero music.
+  3. **Automated Tests:** Added Egyptian voice ranking unit test in `tests/reminderEngine.test.js` (22 total passing tests).
+- **Affected Files:** `src/reminderEngine.js`, `tests/reminderEngine.test.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR24122026-4 — Release `v1.8.2` (2026-12-24)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #32

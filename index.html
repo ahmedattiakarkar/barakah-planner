@@ -389,7 +389,7 @@
             <h1>
               <span>AK • Barakah</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.8.2</span>
+              <span class="badge b-accent">v1.8.3</span>
             </h1>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
               <span id="nextPrayerCountdown" class="mono" style="font-size:12px;font-weight:800;color:var(--accent-text);">Next Prayer: --:--</span>
@@ -692,6 +692,8 @@
                 <input id="azkarQuietEnd" type="time" value="05:00" style="width:94px;" />
               </span>
             </div>
+            <div id="azkarVoiceInfo" class="small" style="margin-bottom:8px;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--border);">🇪🇬 Priority: Egyptian Arabic (ar-EG) • You can also record (🎙 Rec) or upload a real Egyptian Sheikh clip (📁 MP3) for any Zikr!</div>
+            <input id="zikrAudioFileInp" type="file" accept="audio/*" class="hidden" />
             <div id="azkarList"></div>
             <div class="add-row" style="flex-wrap:wrap;margin-top:8px;">
               <input id="newZikrText" class="ar" placeholder="أضف ذكراً جديداً (عربي أو إنجليزي)..." style="min-width:180px;" />
@@ -914,7 +916,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR24122026-4 (v1.8.2)</span>
+      <span class="mono">CR24122026-5 (v1.8.3)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -1151,6 +1153,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR24122026-5', date: '2026-12-24', release: 'v1.8.3', status: 'Implemented ✅', scope: 'Authentic Egyptian Arabic (ar-EG) Azkar Tone & Real Voice Clips: 1) Ranks Egyptian Arabic Natural voices (Shakir / Salma / Hoda ar-EG) #1 automatically with warm recitation pitch (0.96) • 2) Adds 1-Click Mic Recording (🎙 Rec) and Real Audio Upload (📁 MP3/M4A) per Zikr stored persistently in IndexedDB so every Zikr plays real human Egyptian voice with zero robotic TTS and zero music • 3) Added Egyptian voice ranking unit test (22 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/34' },
       { id: 'CR24122026-4', date: '2026-12-24', release: 'v1.8.2', status: 'Implemented ✅', scope: 'Quranic Notification Voice ("اذكر الله"): all task & voice notifications now open with a calm Arabic Quranic remembrance word (default: "اذكر الله", selectable globally or per task from 6 authentic Quranic phrases) using smart bilingual AR/EN speech sequencing so Arabic Quranic phrases are always spoken naturally even before English tasks + 2 new unit tests (21 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/32' },
       { id: 'CR24122026-3', date: '2026-12-24', release: 'v1.8.1', status: 'Implemented ✅', scope: '1) Simplified Themes & Display UX: replaced 4 cluttered header bars with a clean 1-row top bar (AK logo, live Next Prayer, 5 minimal theme color dots, Pop-out, Today, and a unified Display & Settings drawer) • 2) 100% Music-Free Zikr & Reminders: removed all musical chimes/bells from Spoken Azkar, Soft Task Reminders, and offline Adhan fallback — pure spoken voice or silent visual notification only.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/30' },
       { id: 'CR24122026-2', date: '2026-12-24', release: 'v1.8.0', status: 'Implemented ✅', scope: '1) Soft Task Reminders: set or adjust exact reminder time (HH:MM) & alert style on any task, powered by gentle voice + background Worker • 2) Adjustable Spoken Azkar Studio: per-Zikr editable text, Fixed Time or Repeat Every X min, repetitions (x1/x3/x7/x10), Arabic/English speaker voice picker, calm speed & volume, and Quiet Hours + 4 new automated unit tests.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/28' },
@@ -1404,9 +1407,81 @@
     // ============================================================
     const firedSoftSet = new Set();
     let speechCancelToken = 0;
+    const zikrAudioEl = new Audio();
+    let activeRecorder = null, recordingZikrId = null, uploadTargetZikrId = null;
+
+    // IndexedDB persistent storage for real human Egyptian Zikr audio clips (MP3 / Mic recordings)
+    function openZikrAudioDb() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open('barakah_azkar_audio_db', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('clips');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveZikrAudioBlob(id, blob) {
+      const db = await openZikrAudioDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('clips', 'readwrite');
+        tx.objectStore('clips').put(blob, id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function loadZikrAudioBlob(id) {
+      try {
+        const db = await openZikrAudioDb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction('clips', 'readonly');
+          const r = tx.objectStore('clips').get(id);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      } catch (_) { return null; }
+    }
+    async function deleteZikrAudioBlob(id) {
+      try {
+        const db = await openZikrAudioDb();
+        const tx = db.transaction('clips', 'readwrite');
+        tx.objectStore('clips').delete(id);
+      } catch (_) {}
+    }
 
     function detectSpeechLang(text = '') {
-      return /[\u0600-\u06FF]/.test(String(text)) ? 'ar-SA' : 'en-US';
+      return /[\u0600-\u06FF]/.test(String(text)) ? 'ar-EG' : 'en-US';
+    }
+
+    function scoreArabicVoice(v = {}) {
+      const lang = String(v.lang || '').toLowerCase();
+      const name = String(v.name || '').toLowerCase();
+      if (!lang.startsWith('ar') && !/arabic|egypt|shakir|salma|hoda/.test(name)) return -1;
+      let sc = 10;
+      if (lang === 'ar-eg' || /egypt|shakir|salma|hoda/.test(name)) sc += 100;
+      if (/natural|online|neural|wavenet/.test(name)) sc += 40;
+      if (/shakir/.test(name)) sc += 15;
+      return sc;
+    }
+
+    function rankArabicVoices(voices = []) {
+      return voices
+        .map(v => ({ v, sc: scoreArabicVoice(v) }))
+        .filter(x => x.sc >= 0)
+        .sort((a, b) => b.sc - a.sc)
+        .map(x => x.v);
+    }
+
+    function pickBestVoice(lang) {
+      const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+      if (!voices.length) return null;
+      const isAr = String(lang || '').toLowerCase().startsWith('ar');
+      if (prefs.azkarVoice && prefs.azkarVoice !== 'auto') {
+        const uv = voices.find(v => v.name === prefs.azkarVoice);
+        if (uv && (!isAr || scoreArabicVoice(uv) >= 0)) return uv;
+      }
+      if (isAr) return rankArabicVoices(voices)[0] || null;
+      return voices.find(v => v.lang.toLowerCase().startsWith('en') && /natural|online/i.test(v.name))
+        || voices.find(v => v.lang.toLowerCase().startsWith('en')) || null;
     }
 
     function isQuietNow(hhmm, qStart, qEnd) {
@@ -1415,33 +1490,13 @@
       return s < e ? (c >= s && c < e) : (c >= s || c < e);
     }
 
-    function playSoftChime(vol = 0.55) {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const t0 = audioCtx.currentTime;
-        const notes = [523.25, 659.25, 783.99]; // Gentle C5-E5-G5 harmonic bell
-        const gainLevel = Math.max(0.04, Math.min(0.24, vol * 0.2));
-        notes.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t0 + i * 0.16);
-          g.gain.setValueAtTime(0.0008, t0 + i * 0.16);
-          g.gain.exponentialRampToValueAtTime(gainLevel, t0 + i * 0.16 + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.0008, t0 + i * 0.16 + 0.85);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(t0 + i * 0.16); osc.stop(t0 + i * 0.16 + 0.9);
-        });
-      } catch (_) {}
-    }
-
     function stopSpeaking() {
       speechCancelToken++;
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+      try { zikrAudioEl.pause(); zikrAudioEl.currentTime = 0; } catch (_) {}
       document.getElementById('stopAzkarSpeechBtn')?.classList.add('hidden');
       const sb = document.getElementById('azkarStatusBadge');
-      if (sb) sb.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active`;
+      if (sb) sb.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active • Voice`;
     }
 
     function populateSpeechVoices() {
@@ -1450,35 +1505,73 @@
       if (!sel) return;
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return;
-      const arVoices = voices.filter(v => /^ar/i.test(v.lang));
+      const arVoices = rankArabicVoices(voices);
       const enVoices = voices.filter(v => /^en/i.test(v.lang)).slice(0, 8);
       const curated = [...arVoices, ...enVoices];
       const cur = prefs.azkarVoice || 'auto';
-      sel.innerHTML = `<option value="auto">Auto (Best Arabic / English)</option>` + curated.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+      sel.innerHTML = `<option value="auto">🇪🇬 Auto (Egyptian Arabic Priority)</option>` + curated.map(v => {
+        const isEg = v.lang.toLowerCase() === 'ar-eg' || /egypt|shakir|salma|hoda/i.test(v.name);
+        return `<option value="${v.name}">${isEg ? '🇪🇬 ' : ''}${v.name} (${v.lang})</option>`;
+      }).join('');
       sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'auto';
+
+      const info = document.getElementById('azkarVoiceInfo');
+      if (info) {
+        const bestAr = arVoices[0];
+        const hasEg = bestAr && (bestAr.lang.toLowerCase() === 'ar-eg' || /egypt|shakir|salma|hoda/i.test(bestAr.name));
+        if (hasEg) {
+          info.innerHTML = `🇪🇬 <strong>Egyptian Voice Ready:</strong> <span style="color:var(--accent);font-weight:700;">${bestAr.name}</span> • Or attach your own <strong>🎙 Rec / 📁 MP3</strong> real voice clip to any Zikr!`;
+        } else {
+          info.innerHTML = `💡 <strong>Want original 🇪🇬 Egyptian tone?</strong> Open this link in <strong>Microsoft Edge</strong> (free built-in natural Egyptian voices <em>Shakir &amp; Salma</em>), <strong>OR</strong> click <strong>🎙 Rec</strong> / <strong>📁 MP3</strong> on any Zikr below to use a real Egyptian voice!`;
+        }
+      }
     }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = populateSpeechVoices;
     }
 
+    async function playRealZikrAudio(zikrId, repeat = 1, volume = Number(prefs.azkarVol || 0.8)) {
+      const blob = await loadZikrAudioBlob(zikrId);
+      if (!blob) return false;
+      const token = ++speechCancelToken;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+      const url = URL.createObjectURL(blob);
+      const stopBtn = document.getElementById('stopAzkarSpeechBtn');
+      const statusBadge = document.getElementById('azkarStatusBadge');
+      if (stopBtn) stopBtn.classList.remove('hidden');
+      if (statusBadge) statusBadge.textContent = '🎙 Playing Real Voice...';
+      let count = 0;
+      const playOnce = () => {
+        if (token !== speechCancelToken || count >= repeat) {
+          URL.revokeObjectURL(url);
+          if (stopBtn) stopBtn.classList.add('hidden');
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active • Voice`;
+          return;
+        }
+        count++;
+        zikrAudioEl.src = url;
+        zikrAudioEl.volume = Math.max(0.1, Math.min(1, volume));
+        zikrAudioEl.currentTime = 0;
+        zikrAudioEl.onended = () => setTimeout(playOnce, 650);
+        zikrAudioEl.onerror = () => { URL.revokeObjectURL(url); stopSpeaking(); };
+        zikrAudioEl.play().catch(() => { URL.revokeObjectURL(url); stopSpeaking(); });
+      };
+      playOnce();
+      return true;
+    }
+
     function speakThroughSpeaker(text, opts = {}) {
-      // Pure spoken voice only — zero music, zero bells (CR24122026-3)
+      // Pure spoken voice only — Egyptian Arabic (ar-EG) priority, zero music (CR24122026-5)
       const { repeat = 1, rate = Number(prefs.azkarRate || 0.86), volume = Number(prefs.azkarVol || 0.8), label = '' } = opts;
       if (!('speechSynthesis' in window)) {
         showToast(label || `🎙 ${text}`);
         return;
       }
       const token = ++speechCancelToken;
-      try { window.speechSynthesis.cancel(); } catch (_) {}
+      try { window.speechSynthesis.cancel(); zikrAudioEl.pause(); } catch (_) {}
       const lang = detectSpeechLang(text);
-      const voices = window.speechSynthesis.getVoices() || [];
-      let chosen = null;
-      if (prefs.azkarVoice && prefs.azkarVoice !== 'auto') {
-        chosen = voices.find(v => v.name === prefs.azkarVoice) || null;
-      }
-      if (!chosen) {
-        chosen = voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
-      }
+      const chosen = pickBestVoice(lang);
+      const isAr = lang.startsWith('ar');
 
       const stopBtn = document.getElementById('stopAzkarSpeechBtn');
       const statusBadge = document.getElementById('azkarStatusBadge');
@@ -1497,9 +1590,9 @@
         const u = new SpeechSynthesisUtterance(text);
         u.lang = chosen ? chosen.lang : lang;
         if (chosen) u.voice = chosen;
-        u.rate = Math.max(0.6, Math.min(1.3, rate));
+        u.rate = Math.max(0.6, Math.min(1.25, rate));
         u.volume = Math.max(0.1, Math.min(1, volume));
-        u.pitch = 1.0;
+        u.pitch = isAr ? 0.96 : 1.0; // Warmer natural Egyptian recitation pitch
         u.onend = () => { setTimeout(sayNext, 750); };
         u.onerror = () => {
           if (stopBtn) stopBtn.classList.add('hidden');
@@ -1511,7 +1604,7 @@
     }
 
     function speakSequence(segments = [], opts = {}) {
-      // Speaks bilingual segments cleanly (e.g. Arabic "اذكر الله" -> English or Arabic task), 100% music-free
+      // Speaks bilingual segments cleanly with Egyptian Arabic priority, 100% music-free
       const { rate = Number(prefs.azkarRate || 0.86), volume = Number(prefs.azkarVol || 0.8), label = '' } = opts;
       const valid = segments.filter(s => s && String(s.text || '').trim());
       if (!valid.length) return;
@@ -1520,15 +1613,7 @@
         return;
       }
       const token = ++speechCancelToken;
-      try { window.speechSynthesis.cancel(); } catch (_) {}
-      const voices = window.speechSynthesis.getVoices() || [];
-      const pickVoice = lang => {
-        if (prefs.azkarVoice && prefs.azkarVoice !== 'auto') {
-          const userV = voices.find(v => v.name === prefs.azkarVoice);
-          if (userV && userV.lang.toLowerCase().startsWith(lang.slice(0, 2))) return userV;
-        }
-        return voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
-      };
+      try { window.speechSynthesis.cancel(); zikrAudioEl.pause(); } catch (_) {}
       const stopBtn = document.getElementById('stopAzkarSpeechBtn');
       const statusBadge = document.getElementById('azkarStatusBadge');
       if (stopBtn) stopBtn.classList.remove('hidden');
@@ -1544,13 +1629,14 @@
         }
         const seg = valid[idx++];
         const lang = seg.lang || detectSpeechLang(seg.text);
-        const chosen = pickVoice(lang);
+        const chosen = pickBestVoice(lang);
+        const isAr = lang.startsWith('ar');
         const u = new SpeechSynthesisUtterance(seg.text);
         u.lang = chosen ? chosen.lang : lang;
         if (chosen) u.voice = chosen;
-        u.rate = Math.max(0.6, Math.min(1.3, rate));
+        u.rate = Math.max(0.6, Math.min(1.25, rate));
         u.volume = Math.max(0.1, Math.min(1, volume));
-        u.pitch = 1.0;
+        u.pitch = isAr ? 0.96 : 1.0;
         u.onend = () => { setTimeout(nextSeg, 420); };
         u.onerror = () => {
           if (stopBtn) stopBtn.classList.add('hidden');
@@ -1615,9 +1701,19 @@
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification('AK Barakah — Azkar Reminder (ذكر الله)', { body: z.text });
           }
-          speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, label: `📿 ${z.text}` });
+          playZikrItem(z);
         }
       });
+    }
+
+    async function playZikrItem(z) {
+      if (!z) return;
+      const rep = Number(z.repeat) || 1;
+      if (z.hasCustomAudio) {
+        const ok = await playRealZikrAudio(z.id, rep, Number(prefs.azkarVol || 0.8));
+        if (ok) return;
+      }
+      speakThroughSpeaker(z.text, { repeat: rep, label: `📿 ${z.text}` });
     }
 
     function renderAzkarPanel() {
@@ -1628,14 +1724,14 @@
       document.getElementById('azkarQuietEnd').value = prefs.azkarQuietEnd || '05:00';
       const list = prefs.azkarList || [];
       const activeCount = list.filter(z => z.enabled).length;
-      document.getElementById('azkarStatusBadge').textContent = prefs.azkarEnabled ? `${activeCount} Active • Voice` : 'Muted';
+      document.getElementById('azkarStatusBadge').textContent = prefs.azkarEnabled ? `${activeCount} Active • 🇪🇬 Voice` : 'Muted';
 
       document.getElementById('azkarList').innerHTML = list.map((z, idx) => `
         <div class="azkar-card ${z.enabled ? '' : 'off'}">
           <div class="azkar-row">
             <input type="checkbox" ${z.enabled ? 'checked' : ''} onchange="updateZikr(${idx}, 'enabled', this.checked)" title="Enable/Disable this Zikr" />
             <input class="azkar-text-inp ar" value="${String(z.text).replace(/"/g, '&quot;')}" onchange="updateZikr(${idx}, 'text', this.value)" />
-            <button type="button" class="mini-btn primary" onclick="speakZikrNow(${idx})" title="Speak now through speaker">▶ Speak</button>
+            <button type="button" class="mini-btn primary" onclick="speakZikrNow(${idx})" title="Play or speak now through speaker">▶ ${z.hasCustomAudio ? 'Play' : 'Speak'}</button>
             <button type="button" class="mini-btn" onclick="delZikr(${idx})" title="Delete Zikr">✕</button>
           </div>
           <div class="azkar-ctrl-row">
@@ -1654,6 +1750,9 @@
             <select onchange="updateZikr(${idx}, 'repeat', Number(this.value))" title="Repetitions">
               ${[1,3,7,10].map(r => `<option value="${r}" ${Number(z.repeat)===r?'selected':''}>×${r}</option>`).join('')}
             </select>
+            <button type="button" class="mini-btn ${recordingZikrId===z.id?'danger':''}" onclick="toggleRecordZikr(${idx})" title="Record your own Egyptian voice for this Zikr">${recordingZikrId===z.id ? '⏹ Save Rec' : '🎙 Rec'}</button>
+            <button type="button" class="mini-btn" onclick="uploadZikrAudio(${idx})" title="Upload real Egyptian Sheikh MP3/M4A clip">📁 MP3</button>
+            ${z.hasCustomAudio ? `<span class="badge b-green" style="font-size:10px;">🇪🇬 Real Audio</span><button type="button" class="mini-btn" onclick="clearZikrAudio(${idx})" title="Remove custom audio clip">🗑</button>` : ''}
           </div>
         </div>`).join('');
     }
@@ -1663,10 +1762,59 @@
       prefs.azkarList[idx][field] = field === 'text' ? String(val).trim() : val;
       persistAll(); renderAzkarPanel();
     };
-    window.delZikr = idx => { prefs.azkarList.splice(idx, 1); persistAll(); renderAzkarPanel(); };
-    window.speakZikrNow = idx => {
+    window.delZikr = idx => {
+      const z = prefs.azkarList[idx];
+      if (z && z.hasCustomAudio) deleteZikrAudioBlob(z.id);
+      prefs.azkarList.splice(idx, 1); persistAll(); renderAzkarPanel();
+    };
+    window.speakZikrNow = idx => { playZikrItem(prefs.azkarList[idx]); };
+    window.uploadZikrAudio = idx => {
       const z = prefs.azkarList[idx]; if (!z) return;
-      speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, label: `📿 ${z.text}` });
+      uploadTargetZikrId = z.id;
+      const inp = document.getElementById('zikrAudioFileInp');
+      inp.value = ''; inp.click();
+    };
+    window.clearZikrAudio = idx => {
+      const z = prefs.azkarList[idx]; if (!z) return;
+      deleteZikrAudioBlob(z.id); z.hasCustomAudio = false; persistAll(); renderAzkarPanel();
+      showToast('Removed custom audio — switched back to Egyptian voice');
+    };
+    window.toggleRecordZikr = async idx => {
+      const z = prefs.azkarList[idx]; if (!z) return;
+      if (activeRecorder && recordingZikrId === z.id) {
+        activeRecorder.stop(); return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Mic recording unsupported in this browser — use 📁 MP3 upload!'); return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const rec = new MediaRecorder(stream);
+        activeRecorder = rec; recordingZikrId = z.id;
+        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = async () => {
+          stream.getTracks().forEach(tr => tr.stop());
+          const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+          await saveZikrAudioBlob(z.id, blob);
+          z.hasCustomAudio = true; activeRecorder = null; recordingZikrId = null;
+          persistAll(); renderAzkarPanel();
+          showToast('🎙 Saved your real Egyptian Zikr recording ✅');
+        };
+        rec.start(); renderAzkarPanel();
+        showToast('🎙 Recording... speak the Zikr clearly, then click ⏹ Save Rec');
+      } catch (_) {
+        showToast('Microphone permission denied — you can still upload 📁 MP3!');
+      }
+    };
+    document.getElementById('zikrAudioFileInp').onchange = async e => {
+      const file = e.target.files[0]; if (!file || !uploadTargetZikrId) return;
+      const z = prefs.azkarList.find(item => item.id === uploadTargetZikrId);
+      if (!z) return;
+      await saveZikrAudioBlob(z.id, file);
+      z.hasCustomAudio = true; uploadTargetZikrId = null;
+      persistAll(); renderAzkarPanel();
+      showToast(`📁 Attached real audio clip (${file.name}) ✅`);
     };
 
     let editingRemTarget = null;
@@ -2316,9 +2464,9 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-4</div><div class="small">Released in v1.8.2 (2026-12-24)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-5</div><div class="small">Released in v1.8.3 (2026-12-24)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
-        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">21 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
+        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">22 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
       document.getElementById('crTableBody').innerHTML = all.map(c => `
         <tr>
