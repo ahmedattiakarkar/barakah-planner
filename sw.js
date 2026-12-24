@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ak-barakah-v1.8.3';
+const CACHE_NAME = 'ak-barakah-v1.9.0';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './ios-widget/ak-barakah-widget.js'];
 
 self.addEventListener('install', event => {

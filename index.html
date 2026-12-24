@@ -283,6 +283,20 @@
     .azkar-settings { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; margin-bottom: 9px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; font-size: 11.5px; }
     .azkar-settings select, .azkar-settings input { padding: 3px 7px; font-size: 11.5px; }
 
+    /* 🕌 DYNAMIC ADHAN ELAPSED & IQAMAH (PRAY START) LIVE BAR (CR24122026-6) */
+    .iqamah-bar { background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px; padding: 10px 13px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.25s, background 0.25s; }
+    .iqamah-bar.phase-iqamah { border-color: var(--accent-2); background: linear-gradient(120deg, var(--work-bg), var(--card) 75%); }
+    .iqamah-bar.phase-praying { border-color: var(--accent); background: linear-gradient(120deg, var(--accent-soft), var(--card) 75%); }
+    .iqamah-grid { display: grid; grid-template-columns: 1fr 1.25fr auto; gap: 10px; align-items: center; }
+    @media (max-width: 720px) { .iqamah-grid { grid-template-columns: 1fr; gap: 7px; } }
+    .iq-stat { display: flex; flex-direction: column; gap: 2px; }
+    .iq-stat .iq-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .iq-stat .iq-val { font-family: ui-monospace, monospace; font-size: 16px; font-weight: 900; color: var(--text); }
+    .iq-stat .iq-sub { font-size: 11.5px; color: var(--muted); }
+    .iq-editor { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; }
+    .iq-editor label { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+    .iq-editor input[type="number"] { width: 54px; padding: 3px 6px; text-align: center; font-weight: 800; }
+
     @media (max-width: 640px) {
       .wrap { padding: 10px 8px 34px; }
       .hero { padding: 12px; gap: 8px; border-radius: 16px; }
@@ -389,7 +403,7 @@
             <h1>
               <span>AK • Barakah</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.8.3</span>
+              <span class="badge b-accent">v1.9.0</span>
             </h1>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
               <span id="nextPrayerCountdown" class="mono" style="font-size:12px;font-weight:800;color:var(--accent-text);">Next Prayer: --:--</span>
@@ -523,6 +537,35 @@
           <span id="progressPct" style="font-weight:800;color:var(--accent);">0%</span>
         </div>
         <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- 🕌 LIVE DYNAMIC TIME PAST AFTER ADHAN & PRAY START (IQAMAH) BAR (CR24122026-6) -->
+      <div id="iqamahLiveBar" class="iqamah-bar">
+        <div class="iqamah-grid">
+          <div class="iq-stat">
+            <div class="iq-lbl">⏳ Past After Adhan (بعد الأذان)</div>
+            <div id="iqPastVal" class="iq-val" style="color:var(--accent);">+00:00:00</div>
+            <div id="iqPastSub" class="iq-sub">Since last Adhan</div>
+          </div>
+          <div class="iq-stat">
+            <div id="iqMainLbl" class="iq-lbl">🕌 Time to Pray Start (الإقامة)</div>
+            <div id="iqMainVal" class="iq-val" style="color:var(--accent-2);">--:--:--</div>
+            <div id="iqMainSub" class="iq-sub">Dynamic prayer start countdown</div>
+            <div class="progress-track" style="height:6px;margin-top:4px;"><div id="iqProgFill" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;">
+            <button id="toggleIqamahEditBtn" type="button" class="mini-btn" style="padding:6px 10px;">⚙ Adjust Iqamah (تعديل الإقامة)</button>
+          </div>
+        </div>
+        <div id="iqamahEditorRow" class="iq-editor hidden">
+          <strong style="color:var(--accent);">Minutes after Adhan (دقائق الإقامة):</strong>
+          <label>Fajr <input id="iqOffFajr" type="number" min="1" max="60" value="20" />m</label>
+          <label>Dhuhr <input id="iqOffDhuhr" type="number" min="1" max="60" value="15" />m</label>
+          <label>Asr <input id="iqOffAsr" type="number" min="1" max="60" value="15" />m</label>
+          <label>Maghrib <input id="iqOffMaghrib" type="number" min="1" max="60" value="10" />m</label>
+          <label>Isha <input id="iqOffIsha" type="number" min="1" max="60" value="15" />m</label>
+          <label style="cursor:pointer;margin-left:4px;"><input id="iqVoiceAlertChk" type="checkbox" /> 🎙 Voice at Iqamah</label>
+        </div>
       </div>
 
       <div id="prayersBar" class="prayers-bar"></div>
@@ -916,7 +959,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR24122026-5 (v1.8.3)</span>
+      <span class="mono">CR24122026-6 (v1.9.0)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -1062,6 +1105,7 @@
 
       <div class="mob-pop-status">
         <div id="mobPopCd" class="mob-pop-cd">Next Prayer: --:--</div>
+        <div id="mobPopIqamah" class="mob-pop-now" style="color:var(--accent-text);"></div>
         <div id="mobPopNow" class="mob-pop-now"></div>
       </div>
 
@@ -1153,6 +1197,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR24122026-6', date: '2026-12-24', release: 'v1.9.0', status: 'Implemented ✅', scope: 'Dynamic Time Past After Adhan & Live Pray Start (Iqamah) Tracker: 1) Live ticking "+HH:MM:SS" elapsed timer since the last Adhan (with midnight rollover) • 2) Dynamic Iqamah / Pray Start countdown + progress bar that shifts live across Iqamah Countdown -> Prayer In Progress -> Next Prayer + Iqamah Time • 3) Per-prayer adjustable Iqamah minutes (Fajr/Dhuhr/Asr/Maghrib/Isha) with instant recalculation & optional Quranic voice alert ("أقيمت الصلاة") • 4) Synced live in Desktop & iPhone Pop-out + 4 new unit tests (26 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/36' },
       { id: 'CR24122026-5', date: '2026-12-24', release: 'v1.8.3', status: 'Implemented ✅', scope: 'Authentic Egyptian Arabic (ar-EG) Azkar Tone & Real Voice Clips: 1) Ranks Egyptian Arabic Natural voices (Shakir / Salma / Hoda ar-EG) #1 automatically with warm recitation pitch (0.96) • 2) Adds 1-Click Mic Recording (🎙 Rec) and Real Audio Upload (📁 MP3/M4A) per Zikr stored persistently in IndexedDB so every Zikr plays real human Egyptian voice with zero robotic TTS and zero music • 3) Added Egyptian voice ranking unit test (22 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/34' },
       { id: 'CR24122026-4', date: '2026-12-24', release: 'v1.8.2', status: 'Implemented ✅', scope: 'Quranic Notification Voice ("اذكر الله"): all task & voice notifications now open with a calm Arabic Quranic remembrance word (default: "اذكر الله", selectable globally or per task from 6 authentic Quranic phrases) using smart bilingual AR/EN speech sequencing so Arabic Quranic phrases are always spoken naturally even before English tasks + 2 new unit tests (21 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/32' },
       { id: 'CR24122026-3', date: '2026-12-24', release: 'v1.8.1', status: 'Implemented ✅', scope: '1) Simplified Themes & Display UX: replaced 4 cluttered header bars with a clean 1-row top bar (AK logo, live Next Prayer, 5 minimal theme color dots, Pop-out, Today, and a unified Display & Settings drawer) • 2) 100% Music-Free Zikr & Reminders: removed all musical chimes/bells from Spoken Azkar, Soft Task Reminders, and offline Adhan fallback — pure spoken voice or silent visual notification only.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/30' },
@@ -1238,12 +1283,15 @@
       digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
       qzStudentId: '', quranTrack: 'juz30', lastQzSync: '', customItems: DEFAULT_CHECKLIST, customCrs: [],
       taskRemindMode: 'voice', notifQuranPhrase: 'اذكر الله',
+      iqamahOffsets: { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15 }, iqamahVoiceAlert: true,
       azkarEnabled: true, azkarVoice: 'auto', azkarRate: 0.86, azkarVol: 0.8,
       azkarQuietStart: '23:00', azkarQuietEnd: '05:00', azkarList: DEFAULT_AZKAR
     });
     if (!Array.isArray(prefs.azkarList) || !prefs.azkarList.length) prefs.azkarList = JSON.parse(JSON.stringify(DEFAULT_AZKAR));
     if (!prefs.taskRemindMode || prefs.taskRemindMode === 'both' || prefs.taskRemindMode === 'chime') prefs.taskRemindMode = 'voice';
     if (!prefs.notifQuranPhrase) prefs.notifQuranPhrase = 'اذكر الله';
+    if (!prefs.iqamahOffsets) prefs.iqamahOffsets = { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15 };
+    if (prefs.iqamahVoiceAlert === undefined) prefs.iqamahVoiceAlert = true;
     if (prefs.adhanVoice === 'chime') prefs.adhanVoice = 'voice';
     if (prefs.azkarEnabled === undefined) prefs.azkarEnabled = true;
     if (!prefs.azkarQuietStart) prefs.azkarQuietStart = '23:00';
@@ -1357,6 +1405,60 @@
     }
     audioEl.onended = () => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); document.getElementById('mobPopStopBtn')?.classList.add('hidden'); };
 
+    function addMinsHHMM(hhmm, mins) {
+      const total = (((toMins(hhmm) + Number(mins || 0)) % 1440) + 1440) % 1440;
+      return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
+    }
+    function fmtHMS(secs) {
+      const s = Math.max(0, Math.floor(secs));
+      return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`;
+    }
+    let lastFiredIqamahKey = '';
+
+    function computeLiveIqamahState(now, todayP) {
+      const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const offsets = { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15, ...(prefs.iqamahOffsets || {}) };
+      const list = [
+        { name: 'Fajr', time: todayP.fajr, sec: toMins(todayP.fajr) * 60 },
+        { name: 'Dhuhr', time: todayP.dhuhr, sec: toMins(todayP.dhuhr) * 60 },
+        { name: 'Asr', time: todayP.asr, sec: toMins(todayP.asr) * 60 },
+        { name: 'Maghrib', time: todayP.maghrib, sec: toMins(todayP.maghrib) * 60 },
+        { name: 'Isha', time: todayP.isha, sec: toMins(todayP.isha) * 60 }
+      ];
+      let last = null, next = null;
+      for (const it of list) {
+        if (it.sec <= curSec) last = it;
+        if (it.sec > curSec && !next) next = it;
+      }
+      let pastSecs = 0;
+      if (last) {
+        pastSecs = curSec - last.sec;
+      } else {
+        const yestP = calcPrayers(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12));
+        last = { name: 'Isha', time: yestP.isha, sec: toMins(yestP.isha) * 60 };
+        pastSecs = (86400 - last.sec) + curSec;
+      }
+      let nextRem = 0;
+      if (next) {
+        nextRem = next.sec - curSec;
+      } else {
+        const tomP = calcPrayers(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
+        next = { name: 'Fajr', time: tomP.fajr, sec: toMins(tomP.fajr) * 60 };
+        nextRem = (86400 - curSec) + next.sec;
+      }
+      const lastOff = Math.max(1, Number(offsets[last.name] ?? 15));
+      const lastIqSecs = lastOff * 60;
+      const prayStartTime = addMinsHHMM(last.time, lastOff);
+      const iqRem = Math.max(0, lastIqSecs - pastSecs);
+      const iqActive = pastSecs >= 0 && pastSecs < lastIqSecs;
+      const inProgress = !iqActive && pastSecs >= lastIqSecs && pastSecs < (lastIqSecs + 15 * 60);
+      const phase = iqActive ? 'iqamah_countdown' : (inProgress ? 'prayer_in_progress' : 'between_prayers');
+      const nextOff = Math.max(1, Number(offsets[next.name] ?? 15));
+      const nextIqTime = addMinsHHMM(next.time, nextOff);
+      const pct = iqActive ? Math.round((pastSecs / lastIqSecs) * 100) : Math.round((pastSecs / Math.max(1, pastSecs + nextRem)) * 100);
+      return { phase, last, pastSecs, lastOff, prayStartTime, iqRem, iqActive, inProgress, next, nextRem, nextOff, nextIqTime, pct };
+    }
+
     function tickAdhanClock() {
       const now = new Date();
       const todayP = calcPrayers(now);
@@ -1364,38 +1466,87 @@
         ['Fajr', todayP.fajr], ['Dhuhr', todayP.dhuhr],
         ['Asr', todayP.asr], ['Maghrib', todayP.maghrib], ['Isha', todayP.isha]
       ];
-      const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const curHHMM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-      let next = null;
+      const todayKeyStr = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
       for (const [nm, tm] of list) {
-        const pSec = toMins(tm) * 60;
         if (prefs.adhanEnabled && tm === curHHMM) {
-          const fireKey = `${dateKey(now.getFullYear(), now.getMonth(), now.getDate())}-${nm}`;
+          const fireKey = `${todayKeyStr}-${nm}`;
           if (lastFiredPrayerKey !== fireKey) { lastFiredPrayerKey = fireKey; playAdhan(nm); }
         }
-        if (pSec > curSec && !next) next = { nm, diff: pSec - curSec, tm };
       }
-      if (!next) {
-        const tomP = calcPrayers(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
-        next = { nm: 'Fajr', diff: (86400 - curSec) + toMins(tomP.fajr) * 60, tm: tomP.fajr };
+
+      const st = computeLiveIqamahState(now, todayP);
+      // Optional voice alert right when Iqamah (Pray Start) begins!
+      if (prefs.iqamahVoiceAlert && st.pastSecs >= st.lastOff * 60 && st.pastSecs <= st.lastOff * 60 + 2) {
+        const iqKey = `${todayKeyStr}-iq-${st.last.name}`;
+        if (lastFiredIqamahKey !== iqKey) {
+          lastFiredIqamahKey = iqKey;
+          showToast(`🕌 ${st.last.name} Prayer Starting Now (أقيمت الصلاة)`);
+          speakThroughSpeaker(`اذكر الله، أقيمت الصلاة الآن`, { repeat: 1, label: `🕌 ${st.last.name} Iqamah` });
+        }
       }
-      const h = Math.floor(next.diff / 3600), m = Math.floor((next.diff % 3600) / 60), s = next.diff % 60;
-      const countdownStr = `Next: ${next.nm} (${fmt12(next.tm)}) in ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+
+      const h = Math.floor(st.nextRem / 3600), m = Math.floor((st.nextRem % 3600) / 60), s = st.nextRem % 60;
+      const countdownStr = st.iqActive
+        ? `🕌 ${st.last.name} Iqamah in ${fmtHMS(st.iqRem)} • Past +${fmtHMS(st.pastSecs)}`
+        : `Next: ${st.next.name} (${fmt12(st.next.time)}) in ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      const iqLineShort = st.iqActive
+        ? `⏳ Since ${st.last.name}: +${fmtHMS(st.pastSecs)} • 🕌 Pray Start ${fmt12(st.prayStartTime)} (in ${fmtHMS(st.iqRem)})`
+        : (st.inProgress
+            ? `🤲 ${st.last.name} Prayer Active (+${fmtHMS(st.pastSecs)} after Adhan)`
+            : `⏳ Since ${st.last.name}: +${fmtHMS(st.pastSecs)} • Next Iqamah ${fmt12(st.nextIqTime)} (+${st.nextOff}m)`);
+
       document.getElementById('nextPrayerCountdown').textContent = countdownStr;
       document.getElementById('miniCountdown').textContent = countdownStr;
       const wgCd = document.getElementById('wgCountdown');
       if (wgCd) wgCd.textContent = countdownStr;
       const mobCd = document.getElementById('mobPopCd');
       if (mobCd) mobCd.textContent = countdownStr;
+      const mobIq = document.getElementById('mobPopIqamah');
+      if (mobIq) mobIq.textContent = iqLineShort;
+
+      // Update Main Dynamic Adhan Elapsed & Iqamah Live Bar
+      const bar = document.getElementById('iqamahLiveBar');
+      if (bar) {
+        bar.classList.toggle('phase-iqamah', st.iqActive);
+        bar.classList.toggle('phase-praying', st.inProgress);
+        document.getElementById('iqPastVal').textContent = `+${fmtHMS(st.pastSecs)}`;
+        document.getElementById('iqPastSub').textContent = `Since ${st.last.name} Adhan (${fmt12(st.last.time)})`;
+        const mLbl = document.getElementById('iqMainLbl');
+        const mVal = document.getElementById('iqMainVal');
+        const mSub = document.getElementById('iqMainSub');
+        if (st.iqActive) {
+          mLbl.textContent = `🕌 ${st.last.name} Pray Start / Iqamah (الإقامة الآن)`;
+          mVal.style.color = 'var(--accent-2)';
+          mVal.textContent = `in ${fmtHMS(st.iqRem)}`;
+          mSub.textContent = `Starts at ${fmt12(st.prayStartTime)} (+${st.lastOff} min after Adhan)`;
+        } else if (st.inProgress) {
+          mLbl.textContent = `🤲 ${st.last.name} Prayer Started (أقيمت الصلاة)`;
+          mVal.style.color = 'var(--accent)';
+          mVal.textContent = `Started ${fmt12(st.prayStartTime)}`;
+          mSub.textContent = `Next: ${st.next.name} (${fmt12(st.next.time)}) in ${fmtHMS(st.nextRem)}`;
+        } else {
+          mLbl.textContent = `🕌 Next Pray Start: ${st.next.name} (الصلاة القادمة)`;
+          mVal.style.color = 'var(--accent)';
+          mVal.textContent = `Adhan in ${fmtHMS(st.nextRem)}`;
+          mSub.textContent = `Adhan ${fmt12(st.next.time)} • Iqamah (Pray Start) ${fmt12(st.nextIqTime)} (+${st.nextOff}m)`;
+        }
+        document.getElementById('iqProgFill').style.width = `${st.pct}%`;
+      }
+
       if (now.getSeconds() === 0 && !document.getElementById('mobilePopout')?.classList.contains('hidden')) {
         renderMobilePopout();
       }
       // Live Background Tab Title Countdown!
-      document.title = `⏰ ${next.nm} ${pad2(h)}:${pad2(m)} • AK Barakah`;
+      document.title = st.iqActive
+        ? `🕌 ${st.last.name} Iqamah ${pad2(Math.floor(st.iqRem/60))}:${pad2(st.iqRem%60)} • AK`
+        : `⏰ ${st.next.name} ${pad2(h)}:${pad2(m)} • AK Barakah`;
       // Update pop-out PiP window if open
       if (window._pipWin && !window._pipWin.closed) {
         const cdEl = window._pipWin.document.getElementById('pipCd');
         if (cdEl) cdEl.textContent = countdownStr;
+        const iqEl = window._pipWin.document.getElementById('pipIq');
+        if (iqEl) iqEl.textContent = iqLineShort;
         if (now.getSeconds() === 0 && window._syncPopoutWheel) window._syncPopoutWheel();
       }
       // 🔔 Check Soft Task Reminders & 📿 Scheduled Spoken Azkar (CR24122026-2)
@@ -2062,11 +2213,23 @@
           <div class="progress-track" style="height:7px;margin-top:4px;"><div class="progress-fill" style="width:${nowPhase.pct}%"></div></div>
         </div>`;
 
-      document.getElementById('prayersBar').innerHTML = pCheck.map(([l, v]) => `
+      const iqOff = { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15, ...(prefs.iqamahOffsets || {}) };
+      document.getElementById('prayersBar').innerHTML = pCheck.map(([l, v]) => {
+        const keyEn = l.split(' ')[0];
+        const iqTime = iqOff[keyEn] ? addMinsHHMM(v, iqOff[keyEn]) : '';
+        return `
         <div class="p-pill ${l === nextPrayerLabel ? 'next-prayer' : ''}">
           <div class="small">${l} ${l === nextPrayerLabel ? '<strong style="color:var(--accent)">• Next</strong>' : ''}</div>
           <div class="pt">${v}</div>
-        </div>`).join('');
+          ${iqTime ? `<div class="small" style="font-size:10.5px;margin-top:2px;">Iqamah ${iqTime}</div>` : ''}
+        </div>`;
+      }).join('');
+      ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(k => {
+        const inp = document.getElementById(`iqOff${k}`);
+        if (inp) inp.value = iqOff[k];
+      });
+      const iqChk = document.getElementById('iqVoiceAlertChk');
+      if (iqChk) iqChk.checked = Boolean(prefs.iqamahVoiceAlert);
 
       document.getElementById('workEnabledChk').checked = prefs.workEnabled;
       document.getElementById('workStartInp').value = prefs.workStart;
@@ -2464,9 +2627,9 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-5</div><div class="small">Released in v1.8.3 (2026-12-24)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-6</div><div class="small">Released in v1.9.0 (2026-12-24)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
-        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">22 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
+        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">26 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
       document.getElementById('crTableBody').innerHTML = all.map(c => `
         <tr>
@@ -3067,6 +3230,7 @@
           </div>
         </div>
         <div id="pipCd" class="cd">${document.getElementById('nextPrayerCountdown').textContent}</div>
+        <div id="pipIq" style="text-align:center;font-size:0.71rem;font-weight:800;color:var(--accent-text);margin-bottom:4px;"></div>
         <div style="text-align:center;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px;">${curPhase.icon} Now: <strong style="color:var(--text);">${curPhase.title.split('(')[0].trim()}</strong> (${curPhase.pct}%)</div>
         <div id="pipWheelBox" class="wheel-box" style="display:${showWheelInit ? 'flex' : 'none'};">
           <svg id="pipWheelSvg" viewBox="0 0 520 460">${wheelInner}</svg>
@@ -3286,6 +3450,24 @@
       } catch (_) {
         window.open('./ios-widget/ak-barakah-widget.js', '_blank', 'noopener,noreferrer');
       }
+    };
+
+    // 🕌 Dynamic Iqamah (Pray Start) Offset Editor Controls (CR24122026-6)
+    document.getElementById('toggleIqamahEditBtn').onclick = () => {
+      document.getElementById('iqamahEditorRow').classList.toggle('hidden');
+    };
+    ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(k => {
+      const inp = document.getElementById(`iqOff${k}`);
+      if (inp) inp.onchange = e => {
+        prefs.iqamahOffsets = prefs.iqamahOffsets || { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15 };
+        prefs.iqamahOffsets[k] = Math.max(1, Math.min(60, Number(e.target.value) || 15));
+        persistAll(); renderDay(); tickAdhanClock();
+        showToast(`🕌 ${k} Iqamah updated to +${prefs.iqamahOffsets[k]} min ✅`);
+      };
+    });
+    document.getElementById('iqVoiceAlertChk').onchange = e => {
+      prefs.iqamahVoiceAlert = e.target.checked; persistAll();
+      showToast(prefs.iqamahVoiceAlert ? '🎙 Voice alert at Iqamah ON' : '🔇 Iqamah voice alert OFF');
     };
 
     // Font Size Controls (CR23122026-3)

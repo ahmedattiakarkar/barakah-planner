@@ -4,6 +4,19 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR24122026-6 — Release `v1.9.0` (2026-12-24)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #36
+- **Branch:** `feat/dynamic-adhan-past-iqamah-timer`
+- **Requested Modifications:**
+  1. **Live Time Past After Adhan (`⏳ +HH:MM:SS`):** Real-time counter ticking up every second from the most recent prayer Adhan (with clean midnight rollover from yesterday's Isha).
+  2. **Dynamic Pray Start / Iqamah Countdown (`🕌 الإقامة`):** Live phase-aware card that smoothly transitions between **Iqamah Countdown** (with real-time progress bar filling from Adhan to Pray Start) → **Prayer Started (`أقيمت الصلاة`)** → **Next Prayer + Iqamah Time**, plus live sync inside both Desktop & iPhone Pop-out windows and browser tab title.
+  3. **Dynamic Per-Prayer Iqamah Adjustment (`⚙ Adjust Iqamah`):** Adjust minutes after Adhan individually for **Fajr (20m)**, **Dhuhr (15m)**, **Asr (15m)**, **Maghrib (10m)**, and **Isha (15m)** — updates live countdowns and all 5 prayer pills immediately, plus optional Quranic voice alert (`اذكر الله، أقيمت الصلاة الآن`) when Iqamah starts.
+  4. **Unit-Tested Engine:** Added `src/iqamahEngine.js` & `tests/iqamahEngine.test.js` (4 new tests — 26 total passing).
+- **Affected Files:** `src/iqamahEngine.js`, `tests/iqamahEngine.test.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR24122026-5 — Release `v1.8.3` (2026-12-24)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #34
