@@ -86,9 +86,17 @@
     .wrap { max-width: 1220px; width: 100%; margin: 0 auto; padding: 14px 12px 44px; min-width: 0; }
     .card, .panel, .wheel-wrap, .split-wheel > *, .day-layout > * { min-width: 0; max-width: 100%; }
 
-    .hero { position: relative; overflow: hidden; background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px; }
-    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.06; background-image: radial-gradient(circle at 20% 20%, var(--accent) 1.5px, transparent 1.5px), radial-gradient(circle at 80% 70%, var(--accent-2) 1.5px, transparent 1.5px); background-size: 28px 28px; }
+    .hero { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.45; background: var(--hero-bg); }
     .hero > * { position: relative; z-index: 1; }
+    .quick-dots { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px; }
+    .q-dot { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--card); padding: 0; cursor: pointer; box-shadow: 0 0 0 1px var(--border); transition: transform 0.14s, box-shadow 0.14s; }
+    .q-dot:hover { transform: scale(1.12); }
+    .q-dot.active { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.15); }
+    .settings-drawer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); animation: fadeSlideUp 0.2s ease; }
+    @media (max-width: 780px) { .settings-drawer { grid-template-columns: 1fr; } }
+    .set-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+    .set-box-title { font-weight: 800; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.3px; display: flex; justify-content: space-between; align-items: center; }
     @keyframes livePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
     @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .now-banner { animation: fadeSlideUp 0.3s ease; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 15px; border-radius: 15px; border: 1.5px solid var(--accent); background: linear-gradient(120deg, var(--accent-soft), var(--card) 70%); margin-bottom: 12px; }
@@ -103,12 +111,12 @@
     .act-card .ac-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
     .block.now-active { border: 2px solid var(--accent); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.14); position: relative; }
     .p-pill.next-prayer { border: 2px solid var(--accent); background: var(--accent-soft); transform: translateY(-2px); box-shadow: var(--shadow); }
-    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .ak-logo { width: 52px; height: 52px; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.14)); }
-    .brand h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.3px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-    .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ak-logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.12)); }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -0.3px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .loc-bar, .adhan-bar, .theme-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 12.5px; }
     .adhan-bar { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 13px; padding: 9px 12px; margin-top: 2px; }
@@ -361,7 +369,7 @@
       <div id="wgPrayersRow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px;"></div>
     </div>
 
-    <!-- AK Branded Hero -->
+    <!-- AK Clean Minimal Header + Collapsible Display & Settings Drawer (CR24122026-3) -->
     <div class="hero">
       <div class="hero-top">
         <div class="brand">
@@ -379,94 +387,110 @@
           </svg>
           <div>
             <h1>
-              <span>AK • Barakah Planner</span>
+              <span>AK • Barakah</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.8.0 • CR24122026-2</span>
+              <span class="badge b-accent">v1.8.1</span>
             </h1>
-            <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
+              <span id="nextPrayerCountdown" class="mono" style="font-size:12px;font-weight:800;color:var(--accent-text);">Next Prayer: --:--</span>
+              <button id="stopAdhanBtn" type="button" class="danger mini-btn hidden" style="padding:2px 8px;">⏹ Stop Adhan</button>
+              <span id="overallProgressPill" class="badge b-accent" style="font-size:11px;padding:2px 8px;">Today: 0%</span>
+            </div>
           </div>
         </div>
         <div class="controls">
-          <div class="mode-pills" title="Display Mode (وضع العرض)">
-            <button type="button" class="mode-pill active" data-dmode="full">🖥️ Full</button>
-            <button type="button" class="mode-pill" data-dmode="compact">📐 Compact</button>
-            <button type="button" class="mode-pill" data-dmode="mini">🗕 Mini</button>
-            <button type="button" class="mode-pill" data-dmode="wheel">🎛️ Wheel</button>
+          <div class="quick-dots" title="Quick Theme Switch (تغيير اللون)">
+            <button type="button" class="q-dot" data-theme="emerald" style="background:#059669" title="Emerald"></button>
+            <button type="button" class="q-dot" data-theme="dawn" style="background:#e11d48" title="Fajr Dawn"></button>
+            <button type="button" class="q-dot" data-theme="ocean" style="background:#2563eb" title="Ocean"></button>
+            <button type="button" class="q-dot" data-theme="desert" style="background:#b45309" title="Desert Gold"></button>
+            <button type="button" class="q-dot" data-theme="midnight" style="background:#0f172a" title="Midnight"></button>
           </div>
-          <button id="mobileSettingsToggle" type="button" class="mobile-only">⚙ Settings</button>
-          <button id="iosWidgetBtn" type="button" class="primary">📱 iPhone Widget</button>
-          <button id="installPwaBtn" type="button" class="accent2">📲 Install App</button>
-          <button id="popoutBtn" type="button" title="Open always-on-top mini floating window">🪟 Pop-out</button>
-          <button id="bgAlertsBtn" type="button" title="Enable background OS notifications &amp; audio"><span class="bg-dot"></span> BG Active</button>
-          <select id="yearSel"></select>
-          <button id="todayBtn" class="primary">Today (اليوم)</button>
+          <button id="popoutBtn" type="button" title="Open floating Wheel window">🪟 Pop-out</button>
+          <button id="todayBtn" type="button" class="primary">Today</button>
+          <button id="settingsDrawerBtn" type="button" title="Themes, Display Mode, Location &amp; Adhan Settings">⚙️ Display &amp; Settings</button>
         </div>
       </div>
 
-      <!-- 🌍 Auto / Manual Country & City Selector (CR22122026 #2) -->
-      <div id="heroLocBar" class="loc-bar mobile-collapsed">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <strong style="color:var(--accent);">🌍 Location:</strong>
-          <select id="locModeSel">
-            <option value="manual">Manual Country &amp; City</option>
-            <option value="auto">📍 Auto GPS Location</option>
-            <option value="custom">🧭 Custom Lat / Lng</option>
-          </select>
-          <span id="manualLocBox" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
-            <select id="countrySel"></select>
-            <select id="citySel"></select>
-          </span>
-          <span id="autoLocBox" class="hidden" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <button id="detectGpsBtn" type="button" class="primary">📍 Detect My Location Now</button>
-            <span id="gpsStatus" class="small"></span>
-          </span>
-          <span id="customLocBox" class="hidden" style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;">
-            <input id="custLat" type="number" step="0.0001" placeholder="Lat" style="width:90px;" />
-            <input id="custLng" type="number" step="0.0001" placeholder="Lng" style="width:90px;" />
-            <input id="custTz" type="number" step="0.5" placeholder="UTC±" style="width:72px;" />
-            <button id="saveCustomLocBtn" type="button" class="primary">Apply</button>
-          </span>
-        </div>
-        <span id="activeLocationLabel" class="badge b-accent"></span>
-      </div>
-
-      <!-- 🔔 Live Adhan Countdown & Audio Controls (CR22122026 #1) -->
-      <div class="adhan-bar">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;">
-            <input id="adhanEnabledChk" type="checkbox" />
-            <span>🔔 Adhan Alert (الأذان التلقائي)</span>
-          </label>
-          <select id="adhanVoiceSel">
-            <option value="makkah">🕌 Makkah Adhan (أذان الحرم المكي)</option>
-            <option value="madinah">🕌 Madinah Adhan (أذان المسجد النبوي)</option>
-            <option value="chime">🔔 Soft Offline Chime (بدون إنترنت)</option>
-            <option value="custom">🎵 Custom MP3 File</option>
-          </select>
-          <input id="customAdhanFile" type="file" accept="audio/*" class="hidden" style="padding:3px 6px;font-size:12px;" />
-          <button id="testAdhanBtn" type="button" class="primary mini-btn" style="padding:5px 10px;">▶ Test Adhan</button>
-          <button id="stopAdhanBtn" type="button" class="danger mini-btn hidden" style="padding:5px 10px;">⏹ Stop</button>
-        </div>
-        <div id="nextPrayerCountdown" class="mono" style="font-weight:800;color:var(--accent-text);">Next Prayer: --:--</div>
-      </div>
-
-      <!-- 🎨 1-Click Theme Picker -->
-      <div id="heroThemeBar" class="theme-bar mobile-collapsed">
-        <div class="swatches" id="themeSwatches">
-          <span class="small" style="font-weight:700;">🎨 Theme:</span>
-          <button type="button" class="swatch" data-theme="emerald"><span class="dot" style="background:#059669"></span>Emerald</button>
-          <button type="button" class="swatch" data-theme="dawn"><span class="dot" style="background:#e11d48"></span>Fajr Dawn</button>
-          <button type="button" class="swatch" data-theme="ocean"><span class="dot" style="background:#2563eb"></span>Ocean</button>
-          <button type="button" class="swatch" data-theme="desert"><span class="dot" style="background:#b45309"></span>Desert Gold</button>
-          <button type="button" class="swatch" data-theme="midnight"><span class="dot" style="background:#0f172a"></span>Midnight 🌙</button>
-          <span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding-left:8px;border-left:1px solid var(--border);">
-            <span class="small" style="font-weight:700;">🔤 Font:</span>
+      <!-- ⚙️ UNIFIED DISPLAY, THEME, LOCATION & ADHAN DRAWER (Hidden by default for clean calm UX!) -->
+      <div id="settingsDrawer" class="settings-drawer hidden">
+        <div class="set-box">
+          <div class="set-box-title"><span>🎨 Theme &amp; Font Size</span><span class="ar small">الألوان والخط</span></div>
+          <div class="swatches" id="themeSwatches">
+            <button type="button" class="swatch" data-theme="emerald"><span class="dot" style="background:#059669"></span>Emerald</button>
+            <button type="button" class="swatch" data-theme="dawn"><span class="dot" style="background:#e11d48"></span>Dawn</button>
+            <button type="button" class="swatch" data-theme="ocean"><span class="dot" style="background:#2563eb"></span>Ocean</button>
+            <button type="button" class="swatch" data-theme="desert"><span class="dot" style="background:#b45309"></span>Desert</button>
+            <button type="button" class="swatch" data-theme="midnight"><span class="dot" style="background:#0f172a"></span>Midnight</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="small" style="font-weight:700;">🔤 Font Size:</span>
             <button type="button" id="fontDownBtn" class="mini-btn" title="Decrease font size">A-</button>
             <button type="button" id="fontResetBtn" class="mini-btn" title="Reset font size">100%</button>
             <button type="button" id="fontUpBtn" class="mini-btn" title="Increase font size">A+</button>
-          </span>
+          </div>
         </div>
-        <div id="overallProgressPill" class="badge b-accent" style="font-size:12px;padding:5px 11px;">Today: 0% done</div>
+
+        <div class="set-box">
+          <div class="set-box-title"><span>🖥️ Display Mode &amp; Apps</span><span class="ar small">وضع العرض والتطبيق</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <div class="mode-pills" title="Display Mode">
+              <button type="button" class="mode-pill active" data-dmode="full">🖥️ Full</button>
+              <button type="button" class="mode-pill" data-dmode="compact">📐 Compact</button>
+              <button type="button" class="mode-pill" data-dmode="mini">🗕 Mini</button>
+              <button type="button" class="mode-pill" data-dmode="wheel">🎛️ Wheel</button>
+            </div>
+            <select id="yearSel" title="Year"></select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button id="iosWidgetBtn" type="button" class="primary mini-btn" style="padding:5px 9px;">📱 iPhone Widget</button>
+            <button id="installPwaBtn" type="button" class="accent2 mini-btn" style="padding:5px 9px;">📲 Install App</button>
+            <button id="bgAlertsBtn" type="button" class="mini-btn" style="padding:5px 9px;"><span class="bg-dot"></span> BG Alerts</button>
+          </div>
+        </div>
+
+        <div class="set-box">
+          <div class="set-box-title"><span>🌍 Location &amp; Prayer City</span><span id="activeLocationLabel" class="badge b-accent"></span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <select id="locModeSel">
+              <option value="manual">Manual Country &amp; City</option>
+              <option value="auto">📍 Auto GPS Location</option>
+              <option value="custom">🧭 Custom Lat / Lng</option>
+            </select>
+            <span id="manualLocBox" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+              <select id="countrySel"></select>
+              <select id="citySel"></select>
+            </span>
+            <span id="autoLocBox" class="hidden" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <button id="detectGpsBtn" type="button" class="primary">📍 Detect GPS</button>
+              <span id="gpsStatus" class="small"></span>
+            </span>
+            <span id="customLocBox" class="hidden" style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <input id="custLat" type="number" step="0.0001" placeholder="Lat" style="width:86px;" />
+              <input id="custLng" type="number" step="0.0001" placeholder="Lng" style="width:86px;" />
+              <input id="custTz" type="number" step="0.5" placeholder="UTC±" style="width:68px;" />
+              <button id="saveCustomLocBtn" type="button" class="primary">Apply</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="set-box">
+          <div class="set-box-title"><span>🕌 Adhan Alert (الأذان التلقائي)</span><span class="ar small">بدون موسيقى</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;">
+              <input id="adhanEnabledChk" type="checkbox" />
+              <span>Enable</span>
+            </label>
+            <select id="adhanVoiceSel">
+              <option value="makkah">🕌 Makkah Adhan (أذان الحرم المكي)</option>
+              <option value="madinah">🕌 Madinah Adhan (أذان المسجد النبوي)</option>
+              <option value="voice">🗣 Spoken Adhan Alert (بدون نغمة)</option>
+              <option value="custom">🎙 Custom Audio File</option>
+            </select>
+            <input id="customAdhanFile" type="file" accept="audio/*" class="hidden" style="padding:3px 6px;font-size:12px;" />
+            <button id="testAdhanBtn" type="button" class="primary mini-btn" style="padding:5px 10px;">▶ Test Adhan</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -578,20 +602,18 @@
         <button id="quickTaskBtn" class="primary">+ Add Task</button>
       </div>
 
-      <!-- 🔔 SOFT TASK REMINDERS BAR (CR24122026-2 #1) -->
+      <!-- 🔔 SOFT TASK REMINDERS BAR (Voice-Only / Silent — No Music) -->
       <div class="rem-strip">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="color:var(--accent);">🔔 Soft Task Reminders (التذكير اللطيف للمهام):</strong>
+          <strong style="color:var(--accent);">🔔 Task Reminders (تذكير المهام):</strong>
           <span id="activeTaskRemCount" class="badge b-accent">0 scheduled today</span>
-          <span class="small">Click 🔔 on any task below to set or adjust its reminder time.</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <select id="taskRemindModeSel" style="padding:4px 8px;font-size:12px;">
-            <option value="both">🔔+🗣 Soft Chime + Voice</option>
-            <option value="chime">🔔 Soft Chime Only</option>
-            <option value="voice">🗣 Soft Voice Only</option>
+            <option value="voice">🗣 Spoken Voice (بدون موسيقى)</option>
+            <option value="silent">🔕 Silent Visual Notification</option>
           </select>
-          <button id="testSoftChimeBtn" type="button" class="mini-btn" style="padding:4px 9px;">▶ Test Soft Reminder</button>
+          <button id="testSoftChimeBtn" type="button" class="mini-btn" style="padding:4px 9px;">▶ Test Reminder</button>
           <button type="button" class="mini-btn primary" style="padding:4px 9px;" onclick="document.getElementById('sec-azkar').scrollIntoView({behavior:'smooth'})">📿 Spoken Azkar ↗</button>
         </div>
       </div>
@@ -622,20 +644,20 @@
             </div>
           </div>
 
-          <!-- 📿 ADJUSTABLE SPOKEN AZKAR STUDIO (CR24122026-2 #2) -->
+          <!-- 📿 ADJUSTABLE SPOKEN AZKAR STUDIO (Pure Voice — Zero Music / CR24122026-3) -->
           <div id="sec-azkar" class="panel" style="background:var(--surface);border-color:var(--accent);">
             <h3>
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
                 <input id="azkarEnabledChk" type="checkbox" />
-                <span>📿 Spoken Azkar (الأذكار الصوتية بالسماعة)</span>
+                <span>📿 Spoken Azkar (أذكار صوتية بدون موسيقى)</span>
               </label>
               <div style="display:flex;gap:5px;align-items:center;">
-                <span id="azkarStatusBadge" class="badge b-accent">Ready</span>
+                <span id="azkarStatusBadge" class="badge b-accent">🎙 Voice Only</span>
                 <button id="stopAzkarSpeechBtn" type="button" class="mini-btn danger hidden">⏹ Stop</button>
               </div>
             </h3>
             <div class="azkar-settings">
-              <label style="display:inline-flex;align-items:center;gap:4px;"><strong>🔊 Voice:</strong>
+              <label style="display:inline-flex;align-items:center;gap:4px;"><strong>🎙 Voice:</strong>
                 <select id="azkarVoiceSel" style="max-width:155px;"><option value="auto">Auto (Arabic / English)</option></select>
               </label>
               <label style="display:inline-flex;align-items:center;gap:4px;">Speed:
@@ -651,10 +673,6 @@
                   <option value="0.7">70%</option>
                   <option value="1">100%</option>
                 </select>
-              </label>
-              <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-                <input id="azkarBellChk" type="checkbox" />
-                <span>Soft bell</span>
               </label>
               <span style="display:inline-flex;align-items:center;gap:4px;">
                 <span>🌙 Quiet:</span>
@@ -885,7 +903,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR24122026-2 (v1.8.0)</span>
+      <span class="mono">CR24122026-3 (v1.8.1)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -910,11 +928,10 @@
           <input id="taskRemTimeInp" type="time" style="width:140px;" />
         </label>
         <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <strong>🔊 Alert Style:</strong>
-          <select id="taskRemStyleSel" style="width:185px;">
-            <option value="both">🔔+🗣 Soft Chime + Voice</option>
-            <option value="chime">🔔 Soft Chime Only</option>
-            <option value="voice">🗣 Soft Voice Only</option>
+          <strong>🎙 Alert Style:</strong>
+          <select id="taskRemStyleSel" style="width:195px;">
+            <option value="voice">🗣 Spoken Voice (بدون موسيقى)</option>
+            <option value="silent">🔕 Silent Visual Notification</option>
           </select>
         </label>
       </div>
@@ -1111,7 +1128,8 @@
     };
 
     const BUILTIN_CRS = [
-      { id: 'CR24122026-2', date: '2026-12-24', release: 'v1.8.0', status: 'Implemented ✅', scope: '1) Soft Task Reminders: set or adjust exact reminder time (HH:MM) & alert style (Soft Chime + Voice / Chime / Voice) on any task, powered by gentle harmonic chime + Web Speech + background Worker • 2) Adjustable Spoken Azkar Studio: per-Zikr editable text, Fixed Time or Repeat Every X min, repetitions (x1/x3/x7/x10), Arabic/English speaker voice picker, calm speed & volume, soft intro bell, and Quiet Hours + 4 new automated unit tests.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/28' },
+      { id: 'CR24122026-3', date: '2026-12-24', release: 'v1.8.1', status: 'Implemented ✅', scope: '1) Simplified Themes & Display UX: replaced 4 cluttered header bars with a clean 1-row top bar (AK logo, live Next Prayer, 5 minimal theme color dots, Pop-out, Today, and a unified Display & Settings drawer) • 2) 100% Music-Free Zikr & Reminders: removed all musical chimes/bells from Spoken Azkar, Soft Task Reminders, and offline Adhan fallback — pure spoken voice or silent visual notification only.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/30' },
+      { id: 'CR24122026-2', date: '2026-12-24', release: 'v1.8.0', status: 'Implemented ✅', scope: '1) Soft Task Reminders: set or adjust exact reminder time (HH:MM) & alert style on any task, powered by gentle voice + background Worker • 2) Adjustable Spoken Azkar Studio: per-Zikr editable text, Fixed Time or Repeat Every X min, repetitions (x1/x3/x7/x10), Arabic/English speaker voice picker, calm speed & volume, and Quiet Hours + 4 new automated unit tests.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/28' },
       { id: 'CR24122026', date: '2026-12-24', release: 'v1.7.2', status: 'Implemented ✅', scope: 'Pro iPhone Scriptable Home Screen Widget redesign (ios-widget/ak-barakah-widget.js): sleek iOS Midnight Dark-Glass default theme + 5 parameter themes (midnight/emerald/ocean/desert/dawn), much larger edge-to-edge watch-face 24h Wheel with 24h ticks & glowing Next Prayer arrow, rich Small/Medium/Large layouts with gold Next Prayer + countdown, Saudi Umm al-Qura GPS auto-detection & 15-min refresh.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/26' },
       { id: 'CR23122026-6', date: '2026-12-23', release: 'v1.7.1', status: 'Implemented ✅', scope: '1) Native full-screen iPhone/mobile Pop-out Wheel Sheet (#mobilePopout) replacing unscaled iOS popup tabs, with safe-area padding, hero Wheel, Next Prayer glow, 5-theme dots, A-/A+ font controls & Hide/Show Wheel • 2) Crystal-clear AK 24h Radial Wheel redesign (520x460, larger dial, 24h watch ticks, inside hour numerals, zero-overlap prayer callout pills with leader lines & glowing live time hand).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/24' },
       { id: 'CR23122026-5', date: '2026-12-23', release: 'v1.7.0', status: 'Implemented ✅', scope: 'Automated GitHub-to-Hostinger CI/CD deployment pipeline (.github/workflows/deploy-hostinger.yml): triggers on every new GitHub Release (v*) or manual run, passes full unit tests + JS validation, pauses at protected production-hostinger Environment for explicit reviewer approval, and deploys clean production bundle via FTPS to Hostinger subfolder. Includes HOSTINGER_DEPLOY.md bilingual guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/22' },
@@ -1192,16 +1210,16 @@
       workEnabled: true, workStart: '08:00', workEnd: '17:00',
       digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
       qzStudentId: '', quranTrack: 'juz30', lastQzSync: '', customItems: DEFAULT_CHECKLIST, customCrs: [],
-      taskRemindMode: 'both',
-      azkarEnabled: true, azkarVoice: 'auto', azkarRate: 0.86, azkarVol: 0.8, azkarBell: true,
+      taskRemindMode: 'voice',
+      azkarEnabled: true, azkarVoice: 'auto', azkarRate: 0.86, azkarVol: 0.8,
       azkarQuietStart: '23:00', azkarQuietEnd: '05:00', azkarList: DEFAULT_AZKAR
     });
     if (!Array.isArray(prefs.azkarList) || !prefs.azkarList.length) prefs.azkarList = JSON.parse(JSON.stringify(DEFAULT_AZKAR));
-    if (!prefs.taskRemindMode) prefs.taskRemindMode = 'both';
+    if (!prefs.taskRemindMode || prefs.taskRemindMode === 'both' || prefs.taskRemindMode === 'chime') prefs.taskRemindMode = 'voice';
+    if (prefs.adhanVoice === 'chime') prefs.adhanVoice = 'voice';
     if (prefs.azkarEnabled === undefined) prefs.azkarEnabled = true;
     if (!prefs.azkarQuietStart) prefs.azkarQuietStart = '23:00';
     if (!prefs.azkarQuietEnd) prefs.azkarQuietEnd = '05:00';
-    if (prefs.azkarBell === undefined) prefs.azkarBell = true;
     // Migrate v2 prefs smoothly if present
     const oldV2 = loadJson('barakah_prefs_v2', null);
     if (oldV2 && !localStorage.getItem('barakah_prefs_v3')) {
@@ -1290,8 +1308,8 @@
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification(`AK Barakah Planner — ${prayerName} Adhan`, { body: `It is now time for ${prayerName} prayer.` });
       }
-      if (prefs.adhanVoice === 'chime') {
-        playOfflineChime();
+      if (prefs.adhanVoice === 'voice') {
+        speakThroughSpeaker(`حان الآن موعد أذان ${prayerName}`, { repeat: 1, label: `🕌 ${prayerName}` });
         setTimeout(() => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); document.getElementById('mobPopStopBtn')?.classList.add('hidden'); }, 3600);
         return;
       }
@@ -1299,8 +1317,7 @@
       audioEl.src = src;
       audioEl.currentTime = 0;
       audioEl.play().catch(() => {
-        showToast('Playing offline Adhan chime (browser blocked remote audio)');
-        playOfflineChime();
+        speakThroughSpeaker(`حان الآن موعد أذان ${prayerName}`, { repeat: 1, label: `🕌 ${prayerName}` });
       });
     }
 
@@ -1420,10 +1437,10 @@
     }
 
     function speakThroughSpeaker(text, opts = {}) {
-      const { repeat = 1, rate = Number(prefs.azkarRate || 0.86), volume = Number(prefs.azkarVol || 0.8), bell = false, label = '' } = opts;
-      if (bell) playSoftChime(volume);
+      // Pure spoken voice only — zero music, zero bells (CR24122026-3)
+      const { repeat = 1, rate = Number(prefs.azkarRate || 0.86), volume = Number(prefs.azkarVol || 0.8), label = '' } = opts;
       if (!('speechSynthesis' in window)) {
-        showToast(label || `🔊 ${text}`);
+        showToast(label || `🎙 ${text}`);
         return;
       }
       const token = ++speechCancelToken;
@@ -1441,14 +1458,14 @@
       const stopBtn = document.getElementById('stopAzkarSpeechBtn');
       const statusBadge = document.getElementById('azkarStatusBadge');
       if (stopBtn) stopBtn.classList.remove('hidden');
-      if (statusBadge) statusBadge.textContent = '🔊 Speaking...';
+      if (statusBadge) statusBadge.textContent = '🎙 Speaking...';
 
       let count = 0;
       const sayNext = () => {
         if (token !== speechCancelToken) return;
         if (count >= repeat) {
           if (stopBtn) stopBtn.classList.add('hidden');
-          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active`;
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active • Voice`;
           return;
         }
         count++;
@@ -1461,28 +1478,23 @@
         u.onend = () => { setTimeout(sayNext, 750); };
         u.onerror = () => {
           if (stopBtn) stopBtn.classList.add('hidden');
-          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active`;
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active • Voice`;
         };
         window.speechSynthesis.speak(u);
       };
-      setTimeout(sayNext, bell ? 550 : 60);
+      setTimeout(sayNext, 60);
     }
 
     function triggerSoftTaskReminder(task) {
-      const style = task.remindStyle || prefs.taskRemindMode || 'both';
-      const msg = `🔔 Soft Reminder: ${task.text}`;
+      const style = task.remindStyle === 'silent' ? 'silent' : (prefs.taskRemindMode === 'silent' ? 'silent' : 'voice');
+      const msg = `🔔 Reminder: ${task.text}`;
       showToast(msg);
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('AK Barakah — Soft Task Reminder', { body: task.text });
+        new Notification('AK Barakah — Task Reminder', { body: task.text });
       }
-      if (style === 'chime') {
-        playSoftChime(Number(prefs.azkarVol || 0.7));
-      } else if (style === 'voice') {
+      if (style === 'voice') {
         const prefix = detectSpeechLang(task.text) === 'ar-SA' ? 'تذكير لطيف: ' : 'Soft reminder: ';
-        speakThroughSpeaker(prefix + task.text, { repeat: 1, bell: false, label: msg });
-      } else {
-        const prefix = detectSpeechLang(task.text) === 'ar-SA' ? 'تذكير لطيف: ' : 'Soft reminder: ';
-        speakThroughSpeaker(prefix + task.text, { repeat: 1, bell: true, label: msg });
+        speakThroughSpeaker(prefix + task.text, { repeat: 1, label: msg });
       }
     }
 
@@ -1524,7 +1536,7 @@
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification('AK Barakah — Azkar Reminder (ذكر الله)', { body: z.text });
           }
-          speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, bell: Boolean(prefs.azkarBell), label: `📿 ${z.text}` });
+          speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, label: `📿 ${z.text}` });
         }
       });
     }
@@ -1533,12 +1545,11 @@
       document.getElementById('azkarEnabledChk').checked = Boolean(prefs.azkarEnabled);
       document.getElementById('azkarRateSel').value = String(prefs.azkarRate || 0.86);
       document.getElementById('azkarVolSel').value = String(prefs.azkarVol || 0.8);
-      document.getElementById('azkarBellChk').checked = Boolean(prefs.azkarBell);
       document.getElementById('azkarQuietStart').value = prefs.azkarQuietStart || '23:00';
       document.getElementById('azkarQuietEnd').value = prefs.azkarQuietEnd || '05:00';
       const list = prefs.azkarList || [];
       const activeCount = list.filter(z => z.enabled).length;
-      document.getElementById('azkarStatusBadge').textContent = prefs.azkarEnabled ? `${activeCount} Active` : 'Muted';
+      document.getElementById('azkarStatusBadge').textContent = prefs.azkarEnabled ? `${activeCount} Active • Voice` : 'Muted';
 
       document.getElementById('azkarList').innerHTML = list.map((z, idx) => `
         <div class="azkar-card ${z.enabled ? '' : 'off'}">
@@ -1576,7 +1587,7 @@
     window.delZikr = idx => { prefs.azkarList.splice(idx, 1); persistAll(); renderAzkarPanel(); };
     window.speakZikrNow = idx => {
       const z = prefs.azkarList[idx]; if (!z) return;
-      speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, bell: Boolean(prefs.azkarBell), label: `📿 ${z.text}` });
+      speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, label: `📿 ${z.text}` });
     };
 
     let editingRemTarget = null;
@@ -1587,7 +1598,7 @@
       editingRemTarget = { bid, idx };
       document.getElementById('taskRemTitle').textContent = t.text;
       document.getElementById('taskRemTimeInp').value = t.remindAt || `${pad2(new Date().getHours())}:${pad2((new Date().getMinutes() + 5) % 60)}`;
-      document.getElementById('taskRemStyleSel').value = t.remindStyle || prefs.taskRemindMode || 'both';
+      document.getElementById('taskRemStyleSel').value = t.remindStyle === 'silent' ? 'silent' : 'voice';
       document.getElementById('taskRemindModal').classList.remove('hidden');
     };
 
@@ -2224,7 +2235,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-2</div><div class="small">Released in v1.8.0 (2026-12-24)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-3</div><div class="small">Released in v1.8.1 (2026-12-24)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">19 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
@@ -2348,7 +2359,7 @@
     // ============================================================
     function applyTheme(t) {
       prefs.theme = t; document.documentElement.setAttribute('data-theme', t);
-      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+      document.querySelectorAll('.swatch, .q-dot').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
       document.querySelectorAll('.mob-tdot').forEach(b => b.classList.toggle('active', b.dataset.mt === t));
       if (window._pipWin && !window._pipWin.closed) {
         window._pipWin.document.documentElement.setAttribute('data-theme', t);
@@ -2401,7 +2412,7 @@
     window.delCustom = idx => { prefs.customItems.splice(idx, 1); persistAll(); renderDay(); };
     window.setView = setView;
 
-    document.querySelectorAll('.swatch').forEach(b => b.onclick = () => applyTheme(b.dataset.theme));
+    document.querySelectorAll('.swatch, .q-dot').forEach(b => b.onclick = () => applyTheme(b.dataset.theme));
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => setView(b.dataset.view));
     document.querySelectorAll('.cmp-mode').forEach(b => b.onclick = () => { state.cmpMode = b.dataset.cmode; renderCompare(); });
 
@@ -2599,7 +2610,6 @@
     document.getElementById('azkarVoiceSel').onchange = e => { prefs.azkarVoice = e.target.value; persistAll(); };
     document.getElementById('azkarRateSel').onchange = e => { prefs.azkarRate = Number(e.target.value); persistAll(); };
     document.getElementById('azkarVolSel').onchange = e => { prefs.azkarVol = Number(e.target.value); persistAll(); };
-    document.getElementById('azkarBellChk').onchange = e => { prefs.azkarBell = e.target.checked; persistAll(); };
     document.getElementById('azkarQuietStart').onchange = e => { prefs.azkarQuietStart = e.target.value || '23:00'; persistAll(); };
     document.getElementById('azkarQuietEnd').onchange = e => { prefs.azkarQuietEnd = e.target.value || '05:00'; persistAll(); };
     document.getElementById('stopAzkarSpeechBtn').onclick = stopSpeaking;
@@ -2965,10 +2975,11 @@
     };
     document.getElementById('miniQuickInp').onkeydown = e => { if (e.key === 'Enter') document.getElementById('miniQuickBtn').click(); };
 
-    // Mobile Settings Toggle (keeps iPhone header ultra-clean!)
-    document.getElementById('mobileSettingsToggle').onclick = () => {
-      document.getElementById('heroLocBar').classList.toggle('mobile-collapsed');
-      document.getElementById('heroThemeBar').classList.toggle('mobile-collapsed');
+    // Unified Display & Settings Drawer Toggle (Desktop & Mobile — CR24122026-3)
+    document.getElementById('settingsDrawerBtn').onclick = () => {
+      const dr = document.getElementById('settingsDrawer');
+      const open = dr.classList.toggle('hidden') === false;
+      document.getElementById('settingsDrawerBtn').classList.toggle('primary', open);
     };
 
     // PWA Install Prompt + Smart iOS / Desktop Install Guide (CR23122026)
