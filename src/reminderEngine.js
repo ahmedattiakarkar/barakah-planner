@@ -6,16 +6,35 @@ export function toMinutes(hhmm) {
   return h * 60 + m;
 }
 
-export function detectSpeechLang(text = '') {
-  return /[\u0600-\u06FF]/.test(String(text)) ? 'ar-SA' : 'en-US';
+export function detectSpeechLang(text = '', arabicLocale = 'ar-EG') {
+  return /[\u0600-\u06FF]/.test(String(text)) ? arabicLocale : 'en-US';
 }
 
-export function buildNotificationSpeechQueue(quranPhrase = 'اذكر الله', taskText = '') {
+export function scoreArabicVoice(voice = {}) {
+  const lang = String(voice.lang || '').toLowerCase();
+  const name = String(voice.name || '').toLowerCase();
+  if (!lang.startsWith('ar') && !/arabic|egypt|shakir|salma|hoda/.test(name)) return -1;
+  let score = 10;
+  if (lang === 'ar-eg' || /egypt|shakir|salma|hoda/.test(name)) score += 100;
+  if (/natural|online|neural|wavenet/.test(name)) score += 40;
+  if (/shakir/.test(name)) score += 15;
+  return score;
+}
+
+export function rankArabicVoices(voices = []) {
+  return voices
+    .map(v => ({ voice: v, score: scoreArabicVoice(v) }))
+    .filter(x => x.score >= 0)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.voice);
+}
+
+export function buildNotificationSpeechQueue(quranPhrase = 'اذكر الله', taskText = '', arabicLocale = 'ar-EG') {
   const queue = [];
   const intro = String(quranPhrase || '').trim();
   const body = String(taskText || '').trim();
-  if (intro) queue.push({ text: intro, lang: detectSpeechLang(intro) });
-  if (body) queue.push({ text: body, lang: detectSpeechLang(body) });
+  if (intro) queue.push({ text: intro, lang: detectSpeechLang(intro, arabicLocale) });
+  if (body) queue.push({ text: body, lang: detectSpeechLang(body, arabicLocale) });
   return queue;
 }
 

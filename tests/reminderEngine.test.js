@@ -2,16 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   detectSpeechLang,
+  rankArabicVoices,
   buildNotificationSpeechQueue,
   isInQuietHours,
   findDueTaskReminders,
   findDueAzkar
 } from '../src/reminderEngine.js';
 
-test('detects Arabic vs English speech language accurately', () => {
-  assert.equal(detectSpeechLang('سبحان الله وبحمده'), 'ar-SA');
+test('detects Egyptian Arabic (ar-EG) vs English speech language accurately', () => {
+  assert.equal(detectSpeechLang('سبحان الله وبحمده'), 'ar-EG');
   assert.equal(detectSpeechLang('Review Work Emails'), 'en-US');
-  assert.equal(detectSpeechLang('Morning أذكار الصباح'), 'ar-SA');
+  assert.equal(detectSpeechLang('Morning أذكار الصباح'), 'ar-EG');
 });
 
 test('evaluates overnight and daytime quiet hours accurately', () => {
@@ -60,16 +61,32 @@ test('triggers fixed-time and interval-based Azkar while respecting quiet hours'
 test('builds bilingual Quranic-intro notification speech queue cleanly', () => {
   const q1 = buildNotificationSpeechQueue('اذكر الله', 'Review weekly report');
   assert.equal(q1.length, 2);
-  assert.deepEqual(q1[0], { text: 'اذكر الله', lang: 'ar-SA' });
+  assert.deepEqual(q1[0], { text: 'اذكر الله', lang: 'ar-EG' });
   assert.deepEqual(q1[1], { text: 'Review weekly report', lang: 'en-US' });
 
   const q2 = buildNotificationSpeechQueue('ألا بذكر الله تطمئن القلوب', 'مراجعة جزء عم');
   assert.equal(q2.length, 2);
-  assert.equal(q2[0].lang, 'ar-SA');
-  assert.equal(q2[1].lang, 'ar-SA');
+  assert.equal(q2[0].lang, 'ar-EG');
+  assert.equal(q2[1].lang, 'ar-EG');
 });
 
 test('handles empty task text gracefully with Quranic phrase only', () => {
   const q = buildNotificationSpeechQueue('اذكر الله', '');
-  assert.deepEqual(q, [{ text: 'اذكر الله', lang: 'ar-SA' }]);
+  assert.deepEqual(q, [{ text: 'اذكر الله', lang: 'ar-EG' }]);
+});
+
+test('ranks authentic Egyptian Arabic (ar-EG) Natural voices above generic Arabic voices', () => {
+  const sampleVoices = [
+    { name: 'Microsoft Naayf - Arabic (Saudi Arabia)', lang: 'ar-SA' },
+    { name: 'Microsoft David - English (United States)', lang: 'en-US' },
+    { name: 'Microsoft Hoda - Arabic (Egypt)', lang: 'ar-EG' },
+    { name: 'Microsoft Salma Online (Natural) - Arabic (Egypt)', lang: 'ar-EG' },
+    { name: 'Microsoft Shakir Online (Natural) - Arabic (Egypt)', lang: 'ar-EG' }
+  ];
+  const ranked = rankArabicVoices(sampleVoices);
+  assert.equal(ranked.length, 4);
+  assert.equal(ranked[0].name, 'Microsoft Shakir Online (Natural) - Arabic (Egypt)');
+  assert.equal(ranked[1].name, 'Microsoft Salma Online (Natural) - Arabic (Egypt)');
+  assert.equal(ranked[2].name, 'Microsoft Hoda - Arabic (Egypt)');
+  assert.equal(ranked[3].name, 'Microsoft Naayf - Arabic (Saudi Arabia)');
 });
