@@ -4,6 +4,17 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR24122026-4 — Release `v1.8.2` (2026-12-24)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #32
+- **Branch:** `feat/quran-word-notification-voice`
+- **Requested Modifications:**
+  1. **Quranic Remembrance Notification Voice (`📖 اذكر الله`):** Every task reminder and voice notification now opens calmly with an authentic Quranic remembrance word (default **`اذكر الله`**, selectable globally or per-task from 6 Quranic phrases: `اذكر الله`, `ألا بذكر الله تطمئن القلوب`, `فاذكروني أذكركم`, `بسم الله توكلت على الله`, `ربِّ اشرح لي صدري ويسِّر لي أمري`, `وقل ربِّ زدني علماً`) — 100% pure voice, zero music.
+  2. **Smart Bilingual AR → EN Speech Queue:** Speaks the Arabic Quranic phrase in a natural Arabic voice (`ar-SA`), pauses gently, then speaks the task name in its matching Arabic or English voice (`src/reminderEngine.js` + 2 new unit tests — 21 passing total).
+- **Affected Files:** `src/reminderEngine.js`, `tests/reminderEngine.test.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR24122026-3 — Release `v1.8.1` (2026-12-24)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #30

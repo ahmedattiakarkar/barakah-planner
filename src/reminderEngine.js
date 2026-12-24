@@ -10,6 +10,15 @@ export function detectSpeechLang(text = '') {
   return /[\u0600-\u06FF]/.test(String(text)) ? 'ar-SA' : 'en-US';
 }
 
+export function buildNotificationSpeechQueue(quranPhrase = 'اذكر الله', taskText = '') {
+  const queue = [];
+  const intro = String(quranPhrase || '').trim();
+  const body = String(taskText || '').trim();
+  if (intro) queue.push({ text: intro, lang: detectSpeechLang(intro) });
+  if (body) queue.push({ text: body, lang: detectSpeechLang(body) });
+  return queue;
+}
+
 export function isInQuietHours(currentHHMM, quietStart = '23:00', quietEnd = '05:00') {
   const cur = toMinutes(currentHHMM);
   const start = toMinutes(quietStart);

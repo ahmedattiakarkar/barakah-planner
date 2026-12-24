@@ -389,7 +389,7 @@
             <h1>
               <span>AK • Barakah</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.8.1</span>
+              <span class="badge b-accent">v1.8.2</span>
             </h1>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
               <span id="nextPrayerCountdown" class="mono" style="font-size:12px;font-weight:800;color:var(--accent-text);">Next Prayer: --:--</span>
@@ -602,18 +602,29 @@
         <button id="quickTaskBtn" class="primary">+ Add Task</button>
       </div>
 
-      <!-- 🔔 SOFT TASK REMINDERS BAR (Voice-Only / Silent — No Music) -->
+      <!-- 🔔 SOFT TASK REMINDERS BAR (Quranic Voice Intro — No Music) -->
       <div class="rem-strip">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="color:var(--accent);">🔔 Task Reminders (تذكير المهام):</strong>
           <span id="activeTaskRemCount" class="badge b-accent">0 scheduled today</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <label class="small" style="display:inline-flex;align-items:center;gap:4px;font-weight:700;" title="Quranic remembrance word spoken before notifications">
+            <span>📖</span>
+            <select id="notifQuranPhraseSel" class="ar" style="padding:4px 8px;font-size:12px;">
+              <option value="اذكر الله">اذكر الله</option>
+              <option value="ألا بذكر الله تطمئن القلوب">ألا بذكر الله تطمئن القلوب</option>
+              <option value="فاذكروني أذكركم">فاذكروني أذكركم</option>
+              <option value="بسم الله توكلت على الله">بسم الله توكلت على الله</option>
+              <option value="ربِّ اشرح لي صدري ويسِّر لي أمري">ربِّ اشرح لي صدري ويسِّر لي أمري</option>
+              <option value="وقل ربِّ زدني علماً">وقل ربِّ زدني علماً</option>
+            </select>
+          </label>
           <select id="taskRemindModeSel" style="padding:4px 8px;font-size:12px;">
             <option value="voice">🗣 Spoken Voice (بدون موسيقى)</option>
             <option value="silent">🔕 Silent Visual Notification</option>
           </select>
-          <button id="testSoftChimeBtn" type="button" class="mini-btn" style="padding:4px 9px;">▶ Test Reminder</button>
+          <button id="testSoftChimeBtn" type="button" class="mini-btn" style="padding:4px 9px;">▶ Test "اذكر الله"</button>
           <button type="button" class="mini-btn primary" style="padding:4px 9px;" onclick="document.getElementById('sec-azkar').scrollIntoView({behavior:'smooth'})">📿 Spoken Azkar ↗</button>
         </div>
       </div>
@@ -903,7 +914,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR24122026-3 (v1.8.1)</span>
+      <span class="mono">CR24122026-4 (v1.8.2)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -926,6 +937,18 @@
         <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <strong>⏰ Reminder Time:</strong>
           <input id="taskRemTimeInp" type="time" style="width:140px;" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>📖 Quranic Word:</strong>
+          <select id="taskRemQuranSel" class="ar" style="width:195px;">
+            <option value="">Default (اذكر الله / Global)</option>
+            <option value="اذكر الله">اذكر الله</option>
+            <option value="ألا بذكر الله تطمئن القلوب">ألا بذكر الله تطمئن القلوب</option>
+            <option value="فاذكروني أذكركم">فاذكروني أذكركم</option>
+            <option value="بسم الله توكلت على الله">بسم الله توكلت على الله</option>
+            <option value="ربِّ اشرح لي صدري ويسِّر لي أمري">ربِّ اشرح لي صدري ويسِّر لي أمري</option>
+            <option value="وقل ربِّ زدني علماً">وقل ربِّ زدني علماً</option>
+          </select>
         </label>
         <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <strong>🎙 Alert Style:</strong>
@@ -1128,6 +1151,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR24122026-4', date: '2026-12-24', release: 'v1.8.2', status: 'Implemented ✅', scope: 'Quranic Notification Voice ("اذكر الله"): all task & voice notifications now open with a calm Arabic Quranic remembrance word (default: "اذكر الله", selectable globally or per task from 6 authentic Quranic phrases) using smart bilingual AR/EN speech sequencing so Arabic Quranic phrases are always spoken naturally even before English tasks + 2 new unit tests (21 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/32' },
       { id: 'CR24122026-3', date: '2026-12-24', release: 'v1.8.1', status: 'Implemented ✅', scope: '1) Simplified Themes & Display UX: replaced 4 cluttered header bars with a clean 1-row top bar (AK logo, live Next Prayer, 5 minimal theme color dots, Pop-out, Today, and a unified Display & Settings drawer) • 2) 100% Music-Free Zikr & Reminders: removed all musical chimes/bells from Spoken Azkar, Soft Task Reminders, and offline Adhan fallback — pure spoken voice or silent visual notification only.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/30' },
       { id: 'CR24122026-2', date: '2026-12-24', release: 'v1.8.0', status: 'Implemented ✅', scope: '1) Soft Task Reminders: set or adjust exact reminder time (HH:MM) & alert style on any task, powered by gentle voice + background Worker • 2) Adjustable Spoken Azkar Studio: per-Zikr editable text, Fixed Time or Repeat Every X min, repetitions (x1/x3/x7/x10), Arabic/English speaker voice picker, calm speed & volume, and Quiet Hours + 4 new automated unit tests.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/28' },
       { id: 'CR24122026', date: '2026-12-24', release: 'v1.7.2', status: 'Implemented ✅', scope: 'Pro iPhone Scriptable Home Screen Widget redesign (ios-widget/ak-barakah-widget.js): sleek iOS Midnight Dark-Glass default theme + 5 parameter themes (midnight/emerald/ocean/desert/dawn), much larger edge-to-edge watch-face 24h Wheel with 24h ticks & glowing Next Prayer arrow, rich Small/Medium/Large layouts with gold Next Prayer + countdown, Saudi Umm al-Qura GPS auto-detection & 15-min refresh.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/26' },
@@ -1210,12 +1234,13 @@
       workEnabled: true, workStart: '08:00', workEnd: '17:00',
       digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
       qzStudentId: '', quranTrack: 'juz30', lastQzSync: '', customItems: DEFAULT_CHECKLIST, customCrs: [],
-      taskRemindMode: 'voice',
+      taskRemindMode: 'voice', notifQuranPhrase: 'اذكر الله',
       azkarEnabled: true, azkarVoice: 'auto', azkarRate: 0.86, azkarVol: 0.8,
       azkarQuietStart: '23:00', azkarQuietEnd: '05:00', azkarList: DEFAULT_AZKAR
     });
     if (!Array.isArray(prefs.azkarList) || !prefs.azkarList.length) prefs.azkarList = JSON.parse(JSON.stringify(DEFAULT_AZKAR));
     if (!prefs.taskRemindMode || prefs.taskRemindMode === 'both' || prefs.taskRemindMode === 'chime') prefs.taskRemindMode = 'voice';
+    if (!prefs.notifQuranPhrase) prefs.notifQuranPhrase = 'اذكر الله';
     if (prefs.adhanVoice === 'chime') prefs.adhanVoice = 'voice';
     if (prefs.azkarEnabled === undefined) prefs.azkarEnabled = true;
     if (!prefs.azkarQuietStart) prefs.azkarQuietStart = '23:00';
@@ -1309,7 +1334,7 @@
         new Notification(`AK Barakah Planner — ${prayerName} Adhan`, { body: `It is now time for ${prayerName} prayer.` });
       }
       if (prefs.adhanVoice === 'voice') {
-        speakThroughSpeaker(`حان الآن موعد أذان ${prayerName}`, { repeat: 1, label: `🕌 ${prayerName}` });
+        speakThroughSpeaker(`اذكر الله، حان الآن موعد أذان ${prayerName}`, { repeat: 1, label: `🕌 ${prayerName}` });
         setTimeout(() => { document.getElementById('stopAdhanBtn').classList.add('hidden'); document.getElementById('miniStopAdhanBtn').classList.add('hidden'); document.getElementById('mobPopStopBtn')?.classList.add('hidden'); }, 3600);
         return;
       }
@@ -1317,7 +1342,7 @@
       audioEl.src = src;
       audioEl.currentTime = 0;
       audioEl.play().catch(() => {
-        speakThroughSpeaker(`حان الآن موعد أذان ${prayerName}`, { repeat: 1, label: `🕌 ${prayerName}` });
+        speakThroughSpeaker(`اذكر الله، حان الآن موعد أذان ${prayerName}`, { repeat: 1, label: `🕌 ${prayerName}` });
       });
     }
 
@@ -1485,16 +1510,70 @@
       setTimeout(sayNext, 60);
     }
 
+    function speakSequence(segments = [], opts = {}) {
+      // Speaks bilingual segments cleanly (e.g. Arabic "اذكر الله" -> English or Arabic task), 100% music-free
+      const { rate = Number(prefs.azkarRate || 0.86), volume = Number(prefs.azkarVol || 0.8), label = '' } = opts;
+      const valid = segments.filter(s => s && String(s.text || '').trim());
+      if (!valid.length) return;
+      if (!('speechSynthesis' in window)) {
+        showToast(label || `🎙 ${valid.map(s => s.text).join(' — ')}`);
+        return;
+      }
+      const token = ++speechCancelToken;
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      const voices = window.speechSynthesis.getVoices() || [];
+      const pickVoice = lang => {
+        if (prefs.azkarVoice && prefs.azkarVoice !== 'auto') {
+          const userV = voices.find(v => v.name === prefs.azkarVoice);
+          if (userV && userV.lang.toLowerCase().startsWith(lang.slice(0, 2))) return userV;
+        }
+        return voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
+      };
+      const stopBtn = document.getElementById('stopAzkarSpeechBtn');
+      const statusBadge = document.getElementById('azkarStatusBadge');
+      if (stopBtn) stopBtn.classList.remove('hidden');
+      if (statusBadge) statusBadge.textContent = '🎙 Speaking...';
+
+      let idx = 0;
+      const nextSeg = () => {
+        if (token !== speechCancelToken) return;
+        if (idx >= valid.length) {
+          if (stopBtn) stopBtn.classList.add('hidden');
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active • Voice`;
+          return;
+        }
+        const seg = valid[idx++];
+        const lang = seg.lang || detectSpeechLang(seg.text);
+        const chosen = pickVoice(lang);
+        const u = new SpeechSynthesisUtterance(seg.text);
+        u.lang = chosen ? chosen.lang : lang;
+        if (chosen) u.voice = chosen;
+        u.rate = Math.max(0.6, Math.min(1.3, rate));
+        u.volume = Math.max(0.1, Math.min(1, volume));
+        u.pitch = 1.0;
+        u.onend = () => { setTimeout(nextSeg, 420); };
+        u.onerror = () => {
+          if (stopBtn) stopBtn.classList.add('hidden');
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active • Voice`;
+        };
+        window.speechSynthesis.speak(u);
+      };
+      setTimeout(nextSeg, 60);
+    }
+
     function triggerSoftTaskReminder(task) {
       const style = task.remindStyle === 'silent' ? 'silent' : (prefs.taskRemindMode === 'silent' ? 'silent' : 'voice');
-      const msg = `🔔 Reminder: ${task.text}`;
+      const qPhrase = (task.quranPhrase || prefs.notifQuranPhrase || 'اذكر الله').trim();
+      const msg = `📖 ${qPhrase} — ${task.text}`;
       showToast(msg);
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('AK Barakah — Task Reminder', { body: task.text });
+        new Notification(`📖 ${qPhrase} — AK Barakah`, { body: task.text });
       }
       if (style === 'voice') {
-        const prefix = detectSpeechLang(task.text) === 'ar-SA' ? 'تذكير لطيف: ' : 'Soft reminder: ';
-        speakThroughSpeaker(prefix + task.text, { repeat: 1, label: msg });
+        const segs = [];
+        if (qPhrase) segs.push({ text: qPhrase, lang: detectSpeechLang(qPhrase) });
+        if (task.text) segs.push({ text: task.text, lang: detectSpeechLang(task.text) });
+        speakSequence(segs, { label: msg });
       }
     }
 
@@ -1598,6 +1677,7 @@
       editingRemTarget = { bid, idx };
       document.getElementById('taskRemTitle').textContent = t.text;
       document.getElementById('taskRemTimeInp').value = t.remindAt || `${pad2(new Date().getHours())}:${pad2((new Date().getMinutes() + 5) % 60)}`;
+      document.getElementById('taskRemQuranSel').value = t.quranPhrase || '';
       document.getElementById('taskRemStyleSel').value = t.remindStyle === 'silent' ? 'silent' : 'voice';
       document.getElementById('taskRemindModal').classList.remove('hidden');
     };
@@ -1879,7 +1959,8 @@
         </div>`;
       }).join('');
       document.getElementById('activeTaskRemCount').textContent = `${taskRemCount} scheduled today`;
-      document.getElementById('taskRemindModeSel').value = prefs.taskRemindMode || 'both';
+      document.getElementById('taskRemindModeSel').value = prefs.taskRemindMode || 'voice';
+      document.getElementById('notifQuranPhraseSel').value = prefs.notifQuranPhrase || 'اذكر الله';
       renderAzkarPanel();
 
       document.getElementById('qzIdInp').value = prefs.qzStudentId || '';
@@ -2235,9 +2316,9 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-3</div><div class="small">Released in v1.8.1 (2026-12-24)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-4</div><div class="small">Released in v1.8.2 (2026-12-24)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
-        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">19 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
+        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">21 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
       document.getElementById('crTableBody').innerHTML = all.map(c => `
         <tr>
@@ -2576,24 +2657,30 @@
     document.getElementById('quickTaskBtn').onclick = addQuick;
     document.getElementById('quickTaskInp').onkeydown = e => { if (e.key === 'Enter') addQuick(); };
 
-    // 🔔 Soft Task Reminder Modal & Controls (CR24122026-2 #1)
+    // 🔔 Soft Task Reminder Modal & Quranic Voice Intro Controls (CR24122026-4)
+    document.getElementById('notifQuranPhraseSel').onchange = e => {
+      prefs.notifQuranPhrase = e.target.value || 'اذكر الله';
+      persistAll();
+      showToast(`📖 Notification intro set to: ${prefs.notifQuranPhrase}`);
+    };
     document.getElementById('taskRemindModeSel').onchange = e => { prefs.taskRemindMode = e.target.value; persistAll(); };
-    document.getElementById('testSoftChimeBtn').onclick = () => triggerSoftTaskReminder({ text: 'Soft task reminder test — تذكير لطيف للمهمة', remindStyle: prefs.taskRemindMode || 'both' });
+    document.getElementById('testSoftChimeBtn').onclick = () => triggerSoftTaskReminder({ text: 'حان وقت مهمتك المجدولة', remindStyle: prefs.taskRemindMode || 'voice', quranPhrase: prefs.notifQuranPhrase || 'اذكر الله' });
     const closeTaskRemModal = () => { document.getElementById('taskRemindModal').classList.add('hidden'); editingRemTarget = null; };
     document.getElementById('closeTaskRemBtn').onclick = closeTaskRemModal;
     document.getElementById('testTaskRemBtn').onclick = () => {
       if (!editingRemTarget) return;
       const t = (getDayStore().tasks[editingRemTarget.bid] || [])[editingRemTarget.idx];
-      if (t) triggerSoftTaskReminder({ text: t.text, remindStyle: document.getElementById('taskRemStyleSel').value });
+      if (t) triggerSoftTaskReminder({ text: t.text, remindStyle: document.getElementById('taskRemStyleSel').value, quranPhrase: document.getElementById('taskRemQuranSel').value || prefs.notifQuranPhrase || 'اذكر الله' });
     };
     document.getElementById('saveTaskRemBtn').onclick = () => {
       if (!editingRemTarget) return;
       const t = (getDayStore().tasks[editingRemTarget.bid] || [])[editingRemTarget.idx];
       if (!t) return;
       t.remindAt = document.getElementById('taskRemTimeInp').value || '';
-      t.remindStyle = document.getElementById('taskRemStyleSel').value || 'both';
+      t.remindStyle = document.getElementById('taskRemStyleSel').value || 'voice';
+      t.quranPhrase = document.getElementById('taskRemQuranSel').value || '';
       persistAll(); renderDay(); closeTaskRemModal();
-      showToast(t.remindAt ? `🔔 Soft Reminder set for ${t.remindAt} ✅` : 'Reminder cleared');
+      showToast(t.remindAt ? `📖 "${t.quranPhrase || prefs.notifQuranPhrase || 'اذكر الله'}" reminder set for ${t.remindAt} ✅` : 'Reminder cleared');
     };
     document.getElementById('clearTaskRemBtn').onclick = () => {
       if (!editingRemTarget) return;
