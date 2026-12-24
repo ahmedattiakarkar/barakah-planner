@@ -262,6 +262,19 @@
     .mob-tdot { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--card); padding: 0; cursor: pointer; box-shadow: 0 0 0 1px var(--border); }
     .mob-tdot.active { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.14); }
 
+    /* 🔔 SOFT TASK REMINDERS & 📿 SPOKEN AZKAR STUDIO (CR24122026-2) */
+    .rem-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px dashed var(--accent); border-radius: 12px; padding: 7px 11px; margin-bottom: 12px; font-size: 12px; }
+    .rem-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+    .rem-pill.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+    .azkar-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 9px; margin-bottom: 7px; display: flex; flex-direction: column; gap: 6px; }
+    .azkar-card.off { opacity: 0.58; }
+    .azkar-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .azkar-text-inp { flex: 1; min-width: 150px; font-weight: 700; font-size: 13px; padding: 5px 8px; }
+    .azkar-ctrl-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; }
+    .azkar-ctrl-row select, .azkar-ctrl-row input { padding: 3px 6px; font-size: 11.5px; border-radius: 7px; }
+    .azkar-settings { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; margin-bottom: 9px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; font-size: 11.5px; }
+    .azkar-settings select, .azkar-settings input { padding: 3px 7px; font-size: 11.5px; }
+
     @media (max-width: 640px) {
       .wrap { padding: 10px 8px 34px; }
       .hero { padding: 12px; gap: 8px; border-radius: 16px; }
@@ -368,7 +381,7 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.7.2 • CR24122026</span>
+              <span class="badge b-accent">v1.8.0 • CR24122026-2</span>
             </h1>
             <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
           </div>
@@ -558,7 +571,29 @@
           <option value="Personal">👤 Personal</option>
           <option value="Fasting">🌙 Fasting</option>
         </select>
+        <label class="small" style="display:inline-flex;align-items:center;gap:4px;font-weight:700;" title="Optional soft reminder time">
+          <span>🔔</span>
+          <input id="quickRemindInp" type="time" style="padding:5px 7px;width:112px;" />
+        </label>
         <button id="quickTaskBtn" class="primary">+ Add Task</button>
+      </div>
+
+      <!-- 🔔 SOFT TASK REMINDERS BAR (CR24122026-2 #1) -->
+      <div class="rem-strip">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--accent);">🔔 Soft Task Reminders (التذكير اللطيف للمهام):</strong>
+          <span id="activeTaskRemCount" class="badge b-accent">0 scheduled today</span>
+          <span class="small">Click 🔔 on any task below to set or adjust its reminder time.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select id="taskRemindModeSel" style="padding:4px 8px;font-size:12px;">
+            <option value="both">🔔+🗣 Soft Chime + Voice</option>
+            <option value="chime">🔔 Soft Chime Only</option>
+            <option value="voice">🗣 Soft Voice Only</option>
+          </select>
+          <button id="testSoftChimeBtn" type="button" class="mini-btn" style="padding:4px 9px;">▶ Test Soft Reminder</button>
+          <button type="button" class="mini-btn primary" style="padding:4px 9px;" onclick="document.getElementById('sec-azkar').scrollIntoView({behavior:'smooth'})">📿 Spoken Azkar ↗</button>
+        </div>
       </div>
 
       <div class="day-layout">
@@ -584,6 +619,65 @@
             <div class="add-row">
               <input id="quranNoteInp" placeholder="Today's Surah / Ayah / QZ Score note..." />
               <button id="saveQuranNoteBtn">Save</button>
+            </div>
+          </div>
+
+          <!-- 📿 ADJUSTABLE SPOKEN AZKAR STUDIO (CR24122026-2 #2) -->
+          <div id="sec-azkar" class="panel" style="background:var(--surface);border-color:var(--accent);">
+            <h3>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input id="azkarEnabledChk" type="checkbox" />
+                <span>📿 Spoken Azkar (الأذكار الصوتية بالسماعة)</span>
+              </label>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <span id="azkarStatusBadge" class="badge b-accent">Ready</span>
+                <button id="stopAzkarSpeechBtn" type="button" class="mini-btn danger hidden">⏹ Stop</button>
+              </div>
+            </h3>
+            <div class="azkar-settings">
+              <label style="display:inline-flex;align-items:center;gap:4px;"><strong>🔊 Voice:</strong>
+                <select id="azkarVoiceSel" style="max-width:155px;"><option value="auto">Auto (Arabic / English)</option></select>
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:4px;">Speed:
+                <select id="azkarRateSel">
+                  <option value="0.72">0.7x Calm</option>
+                  <option value="0.86">0.85x Gentle</option>
+                  <option value="1">1.0x Normal</option>
+                </select>
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:4px;">Vol:
+                <select id="azkarVolSel">
+                  <option value="0.4">40%</option>
+                  <option value="0.7">70%</option>
+                  <option value="1">100%</option>
+                </select>
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                <input id="azkarBellChk" type="checkbox" />
+                <span>Soft bell</span>
+              </label>
+              <span style="display:inline-flex;align-items:center;gap:4px;">
+                <span>🌙 Quiet:</span>
+                <input id="azkarQuietStart" type="time" value="23:00" style="width:94px;" />
+                <span>–</span>
+                <input id="azkarQuietEnd" type="time" value="05:00" style="width:94px;" />
+              </span>
+            </div>
+            <div id="azkarList"></div>
+            <div class="add-row" style="flex-wrap:wrap;margin-top:8px;">
+              <input id="newZikrText" class="ar" placeholder="أضف ذكراً جديداً (عربي أو إنجليزي)..." style="min-width:180px;" />
+              <select id="newZikrMode" style="max-width:128px;">
+                <option value="interval">🔁 Every X min</option>
+                <option value="fixed">🕒 Fixed Time</option>
+              </select>
+              <input id="newZikrTime" type="time" value="10:00" class="hidden" style="max-width:105px;" />
+              <select id="newZikrInt" style="max-width:96px;">
+                <option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option><option value="120">120 min</option>
+              </select>
+              <select id="newZikrRep" style="max-width:66px;">
+                <option value="1">×1</option><option value="3" selected>×3</option><option value="7">×7</option><option value="10">×10</option>
+              </select>
+              <button id="addZikrBtn" type="button" class="primary">+ Add Zikr</button>
             </div>
           </div>
 
@@ -791,7 +885,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR24122026 (v1.7.2)</span>
+      <span class="mono">CR24122026-2 (v1.8.0)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -801,6 +895,36 @@
 
   <div id="toast" class="toast hidden"></div>
   <audio id="adhanAudio" preload="none"></audio>
+
+  <!-- 🔔 ADJUST SOFT TASK REMINDER MODAL (CR24122026-2 #1) -->
+  <div id="taskRemindModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:15px;color:var(--accent);">🔔 Adjust Soft Task Reminder (تذكير لطيف)</strong>
+        <button id="closeTaskRemBtn" type="button" class="mini-btn">✕</button>
+      </div>
+      <div id="taskRemTitle" style="font-weight:800;font-size:13.5px;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);"></div>
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;">
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>⏰ Reminder Time:</strong>
+          <input id="taskRemTimeInp" type="time" style="width:140px;" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>🔊 Alert Style:</strong>
+          <select id="taskRemStyleSel" style="width:185px;">
+            <option value="both">🔔+🗣 Soft Chime + Voice</option>
+            <option value="chime">🔔 Soft Chime Only</option>
+            <option value="voice">🗣 Soft Voice Only</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:14px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="clearTaskRemBtn" type="button" class="danger">Clear</button>
+        <button id="testTaskRemBtn" type="button">▶ Preview</button>
+        <button id="saveTaskRemBtn" type="button" class="primary">Save Reminder ✅</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 📲 INSTALL APP MODAL (iPhone / Android / Desktop Guide — CR23122026) -->
   <div id="installModal" class="modal-backdrop hidden">
@@ -987,6 +1111,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR24122026-2', date: '2026-12-24', release: 'v1.8.0', status: 'Implemented ✅', scope: '1) Soft Task Reminders: set or adjust exact reminder time (HH:MM) & alert style (Soft Chime + Voice / Chime / Voice) on any task, powered by gentle harmonic chime + Web Speech + background Worker • 2) Adjustable Spoken Azkar Studio: per-Zikr editable text, Fixed Time or Repeat Every X min, repetitions (x1/x3/x7/x10), Arabic/English speaker voice picker, calm speed & volume, soft intro bell, and Quiet Hours + 4 new automated unit tests.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/28' },
       { id: 'CR24122026', date: '2026-12-24', release: 'v1.7.2', status: 'Implemented ✅', scope: 'Pro iPhone Scriptable Home Screen Widget redesign (ios-widget/ak-barakah-widget.js): sleek iOS Midnight Dark-Glass default theme + 5 parameter themes (midnight/emerald/ocean/desert/dawn), much larger edge-to-edge watch-face 24h Wheel with 24h ticks & glowing Next Prayer arrow, rich Small/Medium/Large layouts with gold Next Prayer + countdown, Saudi Umm al-Qura GPS auto-detection & 15-min refresh.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/26' },
       { id: 'CR23122026-6', date: '2026-12-23', release: 'v1.7.1', status: 'Implemented ✅', scope: '1) Native full-screen iPhone/mobile Pop-out Wheel Sheet (#mobilePopout) replacing unscaled iOS popup tabs, with safe-area padding, hero Wheel, Next Prayer glow, 5-theme dots, A-/A+ font controls & Hide/Show Wheel • 2) Crystal-clear AK 24h Radial Wheel redesign (520x460, larger dial, 24h watch ticks, inside hour numerals, zero-overlap prayer callout pills with leader lines & glowing live time hand).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/24' },
       { id: 'CR23122026-5', date: '2026-12-23', release: 'v1.7.0', status: 'Implemented ✅', scope: 'Automated GitHub-to-Hostinger CI/CD deployment pipeline (.github/workflows/deploy-hostinger.yml): triggers on every new GitHub Release (v*) or manual run, passes full unit tests + JS validation, pauses at protected production-hostinger Environment for explicit reviewer approval, and deploys clean production bundle via FTPS to Hostinger subfolder. Includes HOSTINGER_DEPLOY.md bilingual guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/22' },
@@ -1021,6 +1146,15 @@
       'Drink 2L Water (شرب ٢ لتر ماء)',
       '20m Walk / Exercise (مشي أو رياضة)',
       'Review Tomorrow Plan (تخطيط الغد قبل النوم)'
+    ];
+    const DEFAULT_AZKAR = [
+      { id: 'z_subhan', enabled: true, text: 'سبحان الله وبحمده، سبحان الله العظيم', mode: 'interval', intervalMins: 60, time: '09:00', startAt: '06:00', repeat: 3 },
+      { id: 'z_istighfar', enabled: true, text: 'أستغفر الله العظيم وأتوب إليه', mode: 'interval', intervalMins: 45, time: '10:00', startAt: '06:15', repeat: 3 },
+      { id: 'z_salawat', enabled: true, text: 'اللهم صلِّ وسلِّم على نبينا محمد', mode: 'interval', intervalMins: 90, time: '11:00', startAt: '06:30', repeat: 3 },
+      { id: 'z_hawqala', enabled: true, text: 'لا حول ولا قوة إلا بالله', mode: 'fixed', intervalMins: 60, time: '10:30', startAt: '06:00', repeat: 3 },
+      { id: 'z_sabah', enabled: true, text: 'أصبحنا وأصبح الملك لله، والحمد لله لا إله إلا الله وحده لا شريك له', mode: 'fixed', intervalMins: 60, time: '06:30', startAt: '06:00', repeat: 1 },
+      { id: 'z_masa', enabled: true, text: 'أمسينا وأمسى الملك لله، والحمد لله لا إله إلا الله وحده لا شريك له', mode: 'fixed', intervalMins: 60, time: '16:45', startAt: '06:00', repeat: 1 },
+      { id: 'z_baqiyat', enabled: true, text: 'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر', mode: 'fixed', intervalMins: 60, time: '13:30', startAt: '06:00', repeat: 3 }
     ];
 
     const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -1057,8 +1191,17 @@
       adhanEnabled: true, adhanVoice: 'makkah',
       workEnabled: true, workStart: '08:00', workEnd: '17:00',
       digitalEnabled: true, digitalLimit: '30', digitalSlot: 'After Isha (بعد العشاء)',
-      qzStudentId: '', quranTrack: 'juz30', lastQzSync: '', customItems: DEFAULT_CHECKLIST, customCrs: []
+      qzStudentId: '', quranTrack: 'juz30', lastQzSync: '', customItems: DEFAULT_CHECKLIST, customCrs: [],
+      taskRemindMode: 'both',
+      azkarEnabled: true, azkarVoice: 'auto', azkarRate: 0.86, azkarVol: 0.8, azkarBell: true,
+      azkarQuietStart: '23:00', azkarQuietEnd: '05:00', azkarList: DEFAULT_AZKAR
     });
+    if (!Array.isArray(prefs.azkarList) || !prefs.azkarList.length) prefs.azkarList = JSON.parse(JSON.stringify(DEFAULT_AZKAR));
+    if (!prefs.taskRemindMode) prefs.taskRemindMode = 'both';
+    if (prefs.azkarEnabled === undefined) prefs.azkarEnabled = true;
+    if (!prefs.azkarQuietStart) prefs.azkarQuietStart = '23:00';
+    if (!prefs.azkarQuietEnd) prefs.azkarQuietEnd = '05:00';
+    if (prefs.azkarBell === undefined) prefs.azkarBell = true;
     // Migrate v2 prefs smoothly if present
     const oldV2 = loadJson('barakah_prefs_v2', null);
     if (oldV2 && !localStorage.getItem('barakah_prefs_v3')) {
@@ -1210,7 +1353,243 @@
         if (cdEl) cdEl.textContent = countdownStr;
         if (now.getSeconds() === 0 && window._syncPopoutWheel) window._syncPopoutWheel();
       }
+      // 🔔 Check Soft Task Reminders & 📿 Scheduled Spoken Azkar (CR24122026-2)
+      checkScheduledRemindersAndAzkar(now, curHHMM);
     }
+
+    // ============================================================
+    // 🔔 SOFT TASK REMINDERS & 📿 ADJUSTABLE SPOKEN AZKAR ENGINE (CR24122026-2)
+    // ============================================================
+    const firedSoftSet = new Set();
+    let speechCancelToken = 0;
+
+    function detectSpeechLang(text = '') {
+      return /[\u0600-\u06FF]/.test(String(text)) ? 'ar-SA' : 'en-US';
+    }
+
+    function isQuietNow(hhmm, qStart, qEnd) {
+      const c = toMins(hhmm), s = toMins(qStart || '23:00'), e = toMins(qEnd || '05:00');
+      if (s === e) return false;
+      return s < e ? (c >= s && c < e) : (c >= s || c < e);
+    }
+
+    function playSoftChime(vol = 0.55) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t0 = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99]; // Gentle C5-E5-G5 harmonic bell
+        const gainLevel = Math.max(0.04, Math.min(0.24, vol * 0.2));
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0 + i * 0.16);
+          g.gain.setValueAtTime(0.0008, t0 + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(gainLevel, t0 + i * 0.16 + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + i * 0.16 + 0.85);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t0 + i * 0.16); osc.stop(t0 + i * 0.16 + 0.9);
+        });
+      } catch (_) {}
+    }
+
+    function stopSpeaking() {
+      speechCancelToken++;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+      document.getElementById('stopAzkarSpeechBtn')?.classList.add('hidden');
+      const sb = document.getElementById('azkarStatusBadge');
+      if (sb) sb.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active`;
+    }
+
+    function populateSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const sel = document.getElementById('azkarVoiceSel');
+      if (!sel) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      const arVoices = voices.filter(v => /^ar/i.test(v.lang));
+      const enVoices = voices.filter(v => /^en/i.test(v.lang)).slice(0, 8);
+      const curated = [...arVoices, ...enVoices];
+      const cur = prefs.azkarVoice || 'auto';
+      sel.innerHTML = `<option value="auto">Auto (Best Arabic / English)</option>` + curated.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+      sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'auto';
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateSpeechVoices;
+    }
+
+    function speakThroughSpeaker(text, opts = {}) {
+      const { repeat = 1, rate = Number(prefs.azkarRate || 0.86), volume = Number(prefs.azkarVol || 0.8), bell = false, label = '' } = opts;
+      if (bell) playSoftChime(volume);
+      if (!('speechSynthesis' in window)) {
+        showToast(label || `🔊 ${text}`);
+        return;
+      }
+      const token = ++speechCancelToken;
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      const lang = detectSpeechLang(text);
+      const voices = window.speechSynthesis.getVoices() || [];
+      let chosen = null;
+      if (prefs.azkarVoice && prefs.azkarVoice !== 'auto') {
+        chosen = voices.find(v => v.name === prefs.azkarVoice) || null;
+      }
+      if (!chosen) {
+        chosen = voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
+      }
+
+      const stopBtn = document.getElementById('stopAzkarSpeechBtn');
+      const statusBadge = document.getElementById('azkarStatusBadge');
+      if (stopBtn) stopBtn.classList.remove('hidden');
+      if (statusBadge) statusBadge.textContent = '🔊 Speaking...';
+
+      let count = 0;
+      const sayNext = () => {
+        if (token !== speechCancelToken) return;
+        if (count >= repeat) {
+          if (stopBtn) stopBtn.classList.add('hidden');
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active`;
+          return;
+        }
+        count++;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = chosen ? chosen.lang : lang;
+        if (chosen) u.voice = chosen;
+        u.rate = Math.max(0.6, Math.min(1.3, rate));
+        u.volume = Math.max(0.1, Math.min(1, volume));
+        u.pitch = 1.0;
+        u.onend = () => { setTimeout(sayNext, 750); };
+        u.onerror = () => {
+          if (stopBtn) stopBtn.classList.add('hidden');
+          if (statusBadge) statusBadge.textContent = `${(prefs.azkarList || []).filter(z => z.enabled).length} Active`;
+        };
+        window.speechSynthesis.speak(u);
+      };
+      setTimeout(sayNext, bell ? 550 : 60);
+    }
+
+    function triggerSoftTaskReminder(task) {
+      const style = task.remindStyle || prefs.taskRemindMode || 'both';
+      const msg = `🔔 Soft Reminder: ${task.text}`;
+      showToast(msg);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('AK Barakah — Soft Task Reminder', { body: task.text });
+      }
+      if (style === 'chime') {
+        playSoftChime(Number(prefs.azkarVol || 0.7));
+      } else if (style === 'voice') {
+        const prefix = detectSpeechLang(task.text) === 'ar-SA' ? 'تذكير لطيف: ' : 'Soft reminder: ';
+        speakThroughSpeaker(prefix + task.text, { repeat: 1, bell: false, label: msg });
+      } else {
+        const prefix = detectSpeechLang(task.text) === 'ar-SA' ? 'تذكير لطيف: ' : 'Soft reminder: ';
+        speakThroughSpeaker(prefix + task.text, { repeat: 1, bell: true, label: msg });
+      }
+    }
+
+    function checkScheduledRemindersAndAzkar(now, curHHMM) {
+      const todayK = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      // 1) Soft Task Reminders for today's tasks
+      const ds = dailyData[todayK];
+      if (ds && ds.tasks) {
+        Object.entries(ds.tasks).forEach(([bid, list]) => {
+          (list || []).forEach((t, idx) => {
+            if (!t || t.done || !t.remindAt || t.remindAt !== curHHMM) return;
+            const fk = `${todayK}|task|${bid}|${idx}|${t.remindAt}`;
+            if (firedSoftSet.has(fk)) return;
+            firedSoftSet.add(fk);
+            triggerSoftTaskReminder(t);
+          });
+        });
+      }
+      // 2) Adjustable Spoken Azkar Studio
+      if (!prefs.azkarEnabled) return;
+      if (isQuietNow(curHHMM, prefs.azkarQuietStart, prefs.azkarQuietEnd)) return;
+      const curM = now.getHours() * 60 + now.getMinutes();
+      (prefs.azkarList || []).forEach(z => {
+        if (!z || !z.enabled || !z.text) return;
+        let match = false, fk = '';
+        if (z.mode === 'fixed' && z.time === curHHMM) {
+          match = true; fk = `${todayK}|zikr|${z.id}|fixed|${curHHMM}`;
+        } else if (z.mode === 'interval') {
+          const every = Math.max(5, Number(z.intervalMins) || 60);
+          const anchor = toMins(z.startAt || '06:00');
+          const off = curM - anchor;
+          if (off >= 0 && off % every === 0) {
+            match = true; fk = `${todayK}|zikr|${z.id}|int|${curHHMM}`;
+          }
+        }
+        if (match && !firedSoftSet.has(fk)) {
+          firedSoftSet.add(fk);
+          showToast(`📿 ${z.text}`);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('AK Barakah — Azkar Reminder (ذكر الله)', { body: z.text });
+          }
+          speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, bell: Boolean(prefs.azkarBell), label: `📿 ${z.text}` });
+        }
+      });
+    }
+
+    function renderAzkarPanel() {
+      document.getElementById('azkarEnabledChk').checked = Boolean(prefs.azkarEnabled);
+      document.getElementById('azkarRateSel').value = String(prefs.azkarRate || 0.86);
+      document.getElementById('azkarVolSel').value = String(prefs.azkarVol || 0.8);
+      document.getElementById('azkarBellChk').checked = Boolean(prefs.azkarBell);
+      document.getElementById('azkarQuietStart').value = prefs.azkarQuietStart || '23:00';
+      document.getElementById('azkarQuietEnd').value = prefs.azkarQuietEnd || '05:00';
+      const list = prefs.azkarList || [];
+      const activeCount = list.filter(z => z.enabled).length;
+      document.getElementById('azkarStatusBadge').textContent = prefs.azkarEnabled ? `${activeCount} Active` : 'Muted';
+
+      document.getElementById('azkarList').innerHTML = list.map((z, idx) => `
+        <div class="azkar-card ${z.enabled ? '' : 'off'}">
+          <div class="azkar-row">
+            <input type="checkbox" ${z.enabled ? 'checked' : ''} onchange="updateZikr(${idx}, 'enabled', this.checked)" title="Enable/Disable this Zikr" />
+            <input class="azkar-text-inp ar" value="${String(z.text).replace(/"/g, '&quot;')}" onchange="updateZikr(${idx}, 'text', this.value)" />
+            <button type="button" class="mini-btn primary" onclick="speakZikrNow(${idx})" title="Speak now through speaker">▶ Speak</button>
+            <button type="button" class="mini-btn" onclick="delZikr(${idx})" title="Delete Zikr">✕</button>
+          </div>
+          <div class="azkar-ctrl-row">
+            <select onchange="updateZikr(${idx}, 'mode', this.value)">
+              <option value="interval" ${z.mode==='interval'?'selected':''}>🔁 Every X min</option>
+              <option value="fixed" ${z.mode==='fixed'?'selected':''}>🕒 Fixed Time</option>
+            </select>
+            ${z.mode === 'fixed'
+              ? `<input type="time" value="${z.time || '09:00'}" onchange="updateZikr(${idx}, 'time', this.value)" />`
+              : `<select onchange="updateZikr(${idx}, 'intervalMins', Number(this.value))">
+                  ${[15,30,45,60,90,120].map(m => `<option value="${m}" ${Number(z.intervalMins)===m?'selected':''}>Every ${m}m</option>`).join('')}
+                 </select>
+                 <span class="small">from</span>
+                 <input type="time" value="${z.startAt || '06:00'}" onchange="updateZikr(${idx}, 'startAt', this.value)" title="Start repeating from" />`
+            }
+            <select onchange="updateZikr(${idx}, 'repeat', Number(this.value))" title="Repetitions">
+              ${[1,3,7,10].map(r => `<option value="${r}" ${Number(z.repeat)===r?'selected':''}>×${r}</option>`).join('')}
+            </select>
+          </div>
+        </div>`).join('');
+    }
+
+    window.updateZikr = (idx, field, val) => {
+      if (!prefs.azkarList[idx]) return;
+      prefs.azkarList[idx][field] = field === 'text' ? String(val).trim() : val;
+      persistAll(); renderAzkarPanel();
+    };
+    window.delZikr = idx => { prefs.azkarList.splice(idx, 1); persistAll(); renderAzkarPanel(); };
+    window.speakZikrNow = idx => {
+      const z = prefs.azkarList[idx]; if (!z) return;
+      speakThroughSpeaker(z.text, { repeat: Number(z.repeat) || 1, bell: Boolean(prefs.azkarBell), label: `📿 ${z.text}` });
+    };
+
+    let editingRemTarget = null;
+    window.openTaskReminder = (bid, idx) => {
+      const ds = getDayStore();
+      const t = (ds.tasks[bid] || [])[idx];
+      if (!t) return;
+      editingRemTarget = { bid, idx };
+      document.getElementById('taskRemTitle').textContent = t.text;
+      document.getElementById('taskRemTimeInp').value = t.remindAt || `${pad2(new Date().getHours())}:${pad2((new Date().getMinutes() + 5) % 60)}`;
+      document.getElementById('taskRemStyleSel').value = t.remindStyle || prefs.taskRemindMode || 'both';
+      document.getElementById('taskRemindModal').classList.remove('hidden');
+    };
 
     // ============================================================
     // CORE PLANNER + RADIAL WHEELS
@@ -1460,10 +1839,10 @@
       qSel.innerHTML = blocks.map(b => `<option value="${b.id}">${b.range} — ${b.title.split('(')[0].trim()}</option>`).join('');
       if (blocks.some(b => b.id === prevSel)) qSel.value = prevSel;
 
-      let totalItems = 0, doneItems = 0, workDone = 0, workTotal = 0;
+      let totalItems = 0, doneItems = 0, workDone = 0, workTotal = 0, taskRemCount = 0;
       document.getElementById('hourlyBlocks').innerHTML = blocks.map(b => {
         const list = ds.tasks[b.id] || [];
-        list.forEach(t => { totalItems++; if (t.done) doneItems++; if (b.isWork || t.tag === 'Work') { workTotal++; if (t.done) workDone++; } });
+        list.forEach(t => { totalItems++; if (t.done) doneItems++; if (t.remindAt && !t.done) taskRemCount++; if (b.isWork || t.tag === 'Work') { workTotal++; if (t.done) workDone++; } });
         const isNowBlk = isToday && nowPhase.blockId === b.id;
         const cls = (b.id === 'suhoor' ? 'suhoor' : (b.isWork ? 'work-block' : '')) + (isNowBlk ? ' now-active' : '');
         return `<div class="block ${cls}">
@@ -1478,7 +1857,8 @@
                 <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${b.id}',${i})" />
                 <span>${t.tag ? `<strong style="color:var(--accent);font-size:11px;">[${t.tag}]</strong> ` : ''}${t.text}</span>
               </label>
-              <div style="display:flex;gap:4px;">
+              <div style="display:flex;gap:4px;align-items:center;">
+                <button type="button" class="rem-pill ${t.remindAt ? 'active' : ''}" onclick="openTaskReminder('${b.id}',${i})" title="Set or adjust soft reminder">${t.remindAt ? `🔔 ${t.remindAt}` : '🔔'}</button>
                 <a class="mini-btn" style="text-decoration:none;border:1px solid var(--border);color:var(--accent);font-weight:700;" target="_blank" rel="noopener noreferrer" href="${googleUrl(t.text, dt, b.start, b.end, b.title)}">G</a>
                 <a class="mini-btn" style="text-decoration:none;border:1px solid var(--border);color:var(--accent-2);font-weight:700;" target="_blank" rel="noopener noreferrer" href="${outlookUrl(t.text, dt, b.start, b.end, b.title)}">MS</a>
                 <button class="mini-btn" onclick="delTask('${b.id}',${i})">x</button>
@@ -1487,6 +1867,9 @@
           <div class="add-row"><input id="inp-${b.id}" placeholder="Add task to this block..." onkeydown="if(event.key==='Enter')addBlockTask('${b.id}')" /><button onclick="addBlockTask('${b.id}')">+ Add</button></div>
         </div>`;
       }).join('');
+      document.getElementById('activeTaskRemCount').textContent = `${taskRemCount} scheduled today`;
+      document.getElementById('taskRemindModeSel').value = prefs.taskRemindMode || 'both';
+      renderAzkarPanel();
 
       document.getElementById('qzIdInp').value = prefs.qzStudentId || '';
       document.getElementById('quranTrackSel').value = prefs.quranTrack || 'juz30';
@@ -1841,9 +2224,9 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026</div><div class="small">Released in v1.7.2 (2026-12-24)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-2</div><div class="small">Released in v1.8.0 (2026-12-24)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
-        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
+        <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">19 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
       document.getElementById('crTableBody').innerHTML = all.map(c => `
         <tr>
@@ -2009,7 +2392,7 @@
     }
 
     window.jumpDate = (y, m, d) => { state.year = y; state.month = m; state.day = d; document.getElementById('yearSel').value = y; setView('day'); };
-    window.addBlockTask = (bid, forcedText, forcedTag) => { const inp = document.getElementById(`inp-${bid}`); const text = (forcedText ?? (inp ? inp.value : '')).trim(); if (!text) return; const ds = getDayStore(); ds.tasks[bid] = ds.tasks[bid] || []; ds.tasks[bid].push({ text, tag: forcedTag || '', done: false }); persistAll(); renderDay(); };
+    window.addBlockTask = (bid, forcedText, forcedTag, forcedRemindAt) => { const inp = document.getElementById(`inp-${bid}`); const text = (forcedText ?? (inp ? inp.value : '')).trim(); if (!text) return; const ds = getDayStore(); ds.tasks[bid] = ds.tasks[bid] || []; ds.tasks[bid].push({ text, tag: forcedTag || '', done: false, remindAt: forcedRemindAt || '', remindStyle: prefs.taskRemindMode || 'both' }); persistAll(); renderDay(); };
     window.toggleTask = (bid, i) => { const ds = getDayStore(); ds.tasks[bid][i].done = !ds.tasks[bid][i].done; persistAll(); renderDay(); };
     window.delTask = (bid, i) => { const ds = getDayStore(); ds.tasks[bid].splice(i, 1); persistAll(); renderDay(); };
     window.toggleQuran = id => { const ds = getDayStore(); ds.quran[id] = !ds.quran[id]; persistAll(); renderDay(); };
@@ -2171,9 +2554,78 @@
     document.getElementById('addChecklistBtn').onclick = () => { const inp = document.getElementById('newChecklistInp'), val = inp.value.trim(); if (!val) return; prefs.customItems.push(val); inp.value = ''; persistAll(); renderDay(); };
     document.getElementById('newChecklistInp').onkeydown = e => { if (e.key === 'Enter') document.getElementById('addChecklistBtn').click(); };
 
-    const addQuick = () => { const inp = document.getElementById('quickTaskInp'), val = inp.value.trim(); if (!val) return; window.addBlockTask(document.getElementById('quickBlockSel').value, val, document.getElementById('quickTagSel').value); inp.value = ''; };
+    const addQuick = () => {
+      const inp = document.getElementById('quickTaskInp'), val = inp.value.trim(); if (!val) return;
+      const remTime = document.getElementById('quickRemindInp').value || '';
+      window.addBlockTask(document.getElementById('quickBlockSel').value, val, document.getElementById('quickTagSel').value, remTime);
+      inp.value = '';
+      document.getElementById('quickRemindInp').value = '';
+      if (remTime) showToast(`Task added with 🔔 Soft Reminder at ${remTime} ✅`);
+    };
     document.getElementById('quickTaskBtn').onclick = addQuick;
     document.getElementById('quickTaskInp').onkeydown = e => { if (e.key === 'Enter') addQuick(); };
+
+    // 🔔 Soft Task Reminder Modal & Controls (CR24122026-2 #1)
+    document.getElementById('taskRemindModeSel').onchange = e => { prefs.taskRemindMode = e.target.value; persistAll(); };
+    document.getElementById('testSoftChimeBtn').onclick = () => triggerSoftTaskReminder({ text: 'Soft task reminder test — تذكير لطيف للمهمة', remindStyle: prefs.taskRemindMode || 'both' });
+    const closeTaskRemModal = () => { document.getElementById('taskRemindModal').classList.add('hidden'); editingRemTarget = null; };
+    document.getElementById('closeTaskRemBtn').onclick = closeTaskRemModal;
+    document.getElementById('testTaskRemBtn').onclick = () => {
+      if (!editingRemTarget) return;
+      const t = (getDayStore().tasks[editingRemTarget.bid] || [])[editingRemTarget.idx];
+      if (t) triggerSoftTaskReminder({ text: t.text, remindStyle: document.getElementById('taskRemStyleSel').value });
+    };
+    document.getElementById('saveTaskRemBtn').onclick = () => {
+      if (!editingRemTarget) return;
+      const t = (getDayStore().tasks[editingRemTarget.bid] || [])[editingRemTarget.idx];
+      if (!t) return;
+      t.remindAt = document.getElementById('taskRemTimeInp').value || '';
+      t.remindStyle = document.getElementById('taskRemStyleSel').value || 'both';
+      persistAll(); renderDay(); closeTaskRemModal();
+      showToast(t.remindAt ? `🔔 Soft Reminder set for ${t.remindAt} ✅` : 'Reminder cleared');
+    };
+    document.getElementById('clearTaskRemBtn').onclick = () => {
+      if (!editingRemTarget) return;
+      const t = (getDayStore().tasks[editingRemTarget.bid] || [])[editingRemTarget.idx];
+      if (t) { t.remindAt = ''; persistAll(); renderDay(); }
+      closeTaskRemModal(); showToast('Task reminder cleared');
+    };
+
+    // 📿 Adjustable Spoken Azkar Studio Bindings (CR24122026-2 #2)
+    document.getElementById('azkarEnabledChk').onchange = e => {
+      prefs.azkarEnabled = e.target.checked; persistAll(); renderAzkarPanel();
+      showToast(prefs.azkarEnabled ? '📿 Spoken Azkar Auto-Speaker ON' : '🔇 Spoken Azkar Muted');
+    };
+    document.getElementById('azkarVoiceSel').onchange = e => { prefs.azkarVoice = e.target.value; persistAll(); };
+    document.getElementById('azkarRateSel').onchange = e => { prefs.azkarRate = Number(e.target.value); persistAll(); };
+    document.getElementById('azkarVolSel').onchange = e => { prefs.azkarVol = Number(e.target.value); persistAll(); };
+    document.getElementById('azkarBellChk').onchange = e => { prefs.azkarBell = e.target.checked; persistAll(); };
+    document.getElementById('azkarQuietStart').onchange = e => { prefs.azkarQuietStart = e.target.value || '23:00'; persistAll(); };
+    document.getElementById('azkarQuietEnd').onchange = e => { prefs.azkarQuietEnd = e.target.value || '05:00'; persistAll(); };
+    document.getElementById('stopAzkarSpeechBtn').onclick = stopSpeaking;
+    document.getElementById('newZikrMode').onchange = e => {
+      const isFixed = e.target.value === 'fixed';
+      document.getElementById('newZikrTime').classList.toggle('hidden', !isFixed);
+      document.getElementById('newZikrInt').classList.toggle('hidden', isFixed);
+    };
+    document.getElementById('addZikrBtn').onclick = () => {
+      const inp = document.getElementById('newZikrText'), txt = inp.value.trim();
+      if (!txt) return;
+      const mode = document.getElementById('newZikrMode').value;
+      prefs.azkarList.push({
+        id: 'z_' + Date.now(),
+        enabled: true,
+        text: txt,
+        mode,
+        time: document.getElementById('newZikrTime').value || '10:00',
+        intervalMins: Number(document.getElementById('newZikrInt').value) || 60,
+        startAt: '06:00',
+        repeat: Number(document.getElementById('newZikrRep').value) || 3
+      });
+      inp.value = ''; persistAll(); renderAzkarPanel();
+      showToast('📿 Added new Zikr to speaker schedule ✅');
+    };
+    document.getElementById('newZikrText').onkeydown = e => { if (e.key === 'Enter') document.getElementById('addZikrBtn').click(); };
 
     document.getElementById('exportDayIcsBtn').onclick = () => downloadIcs(`ak-barakah-${dateKey()}.ics`, buildDayEvents(new Date(state.year, state.month, state.day, 12)));
     document.getElementById('exportMonthIcsBtn').onclick = () => { const evs = [], days = new Date(state.year, state.month + 1, 0).getDate(); for (let d = 1; d <= days; d++) evs.push(...buildDayEvents(new Date(state.year, state.month, d, 12))); downloadIcs(`ak-barakah-${state.year}-${pad2(state.month+1)}.ics`, evs); };
@@ -2597,6 +3049,7 @@
 
     applyTheme(prefs.theme);
     applyFontScale(prefs.fontScale || 100);
+    populateSpeechVoices();
     populateLocationUI();
     render();
     const urlGadget = new URLSearchParams(location.search).get('gadget');

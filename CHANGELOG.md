@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR24122026-2 — Release `v1.8.0` (2026-12-24)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #28
+- **Branch:** `feat/soft-task-reminders-azkar-speaker`
+- **Requested Modifications:**
+  1. **Soft Task Reminders (`🔔` per-task adjustable time & gentle alert):** Set an optional reminder time directly when adding a task, or click **`🔔`** on any task to open the **Soft Reminder Editor** (adjust exact time `HH:MM`, choose **Soft Chime + Voice**, **Soft Chime Only**, or **Soft Voice Only**, preview immediately, or clear). Uses a gentle harmonic Web Audio bell + Web Speech announcement + OS notification, automatically skipping completed tasks and running through the unthrottled background Worker.
+  2. **Adjustable Spoken Azkar Studio (`📿 الأذكار الصوتية بالسماعة`):** Preloaded with 7 authentic Arabic Azkar plus custom Zikr creation — every Zikr can be individually adjusted (enable/disable, edit Arabic/English text, choose **🕒 Fixed Time** or **🔁 Repeat Every 15–120 min**, set repetitions **×1 / ×3 / ×7 / ×10**, and click **▶ Speak** anytime). Includes an automatic Arabic/English **Speaker Voice Picker**, calm speed & volume controls, optional soft intro bell, **🌙 Quiet Hours**, and instant **⏹ Stop** control.
+  3. **Automated Test Coverage:** Added `src/reminderEngine.js` and `tests/reminderEngine.test.js` (4 new tests — 19 total passing).
+- **Affected Files:** `src/reminderEngine.js`, `tests/reminderEngine.test.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR24122026 — Release `v1.7.2` (2026-12-24)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #26
