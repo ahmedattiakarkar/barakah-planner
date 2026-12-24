@@ -4,6 +4,19 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR24122026 — Release `v1.7.2` (2026-12-24)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #26
+- **Branch:** `feat/iphone-widget-pro-redesign`
+- **Requested Modifications:**
+  1. **Pro iOS Dark-Glass & 5-Theme Home Screen Widget (`ios-widget/ak-barakah-widget.js`):** Replaced the flat white Small widget with a sleek iOS **Midnight Dark-Glass** gradient (`#192438` → `#0d1424`) matching dark iPhone widgets, plus instant theme switching (`midnight`, `emerald`, `ocean`, `desert`, `dawn`) via Scriptable's Widget **Parameter** field.
+  2. **Edge-to-Edge Watch-Face AK 24h Wheel:** Enlarged the wheel radius to `44.5%` of the canvas with 24-hour perimeter ticks, clean inside numerals, glowing gold Next Prayer arrow & rim dot, and luminous live time needle.
+  3. **Upgraded Small / Medium / Large Layouts:** Small widget now shows **AK** + Hijri/Fasting badge on top, big center Wheel, and **gold Next Prayer + live countdown** at the bottom; Medium & Large widgets feature highlighted Next Prayer spotlights and 5-prayer pills.
+  4. **Exact Saudi Umm al-Qura GPS Auto-Detection & 15-Min Auto-Refresh:** Automatically applies `Fajr 18.5° / Isha +90m` when GPS detects Saudi Arabia.
+- **Affected Files:** `ios-widget/ak-barakah-widget.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR23122026-6 — Release `v1.7.1` (2026-12-23)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #24
