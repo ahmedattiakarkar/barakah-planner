@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   detectSpeechLang,
+  buildNotificationSpeechQueue,
   isInQuietHours,
   findDueTaskReminders,
   findDueAzkar
@@ -54,4 +55,21 @@ test('triggers fixed-time and interval-based Azkar while respecting quiet hours'
   // Should never trigger during quiet hours (e.g. 02:00)
   const dueAtNight = findDueAzkar(azkar, '02:00', '2026-12-24', { enabled: true, quietStart: '23:00', quietEnd: '05:00' }, fired);
   assert.equal(dueAtNight.length, 0);
+});
+
+test('builds bilingual Quranic-intro notification speech queue cleanly', () => {
+  const q1 = buildNotificationSpeechQueue('اذكر الله', 'Review weekly report');
+  assert.equal(q1.length, 2);
+  assert.deepEqual(q1[0], { text: 'اذكر الله', lang: 'ar-SA' });
+  assert.deepEqual(q1[1], { text: 'Review weekly report', lang: 'en-US' });
+
+  const q2 = buildNotificationSpeechQueue('ألا بذكر الله تطمئن القلوب', 'مراجعة جزء عم');
+  assert.equal(q2.length, 2);
+  assert.equal(q2[0].lang, 'ar-SA');
+  assert.equal(q2[1].lang, 'ar-SA');
+});
+
+test('handles empty task text gracefully with Quranic phrase only', () => {
+  const q = buildNotificationSpeechQueue('اذكر الله', '');
+  assert.deepEqual(q, [{ text: 'اذكر الله', lang: 'ar-SA' }]);
 });
