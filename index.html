@@ -368,7 +368,7 @@
             <h1>
               <span>AK • Barakah Planner</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.7.1 • CR23122026-6</span>
+              <span class="badge b-accent">v1.7.2 • CR24122026</span>
             </h1>
             <p>Adhan Alerts • Auto/Manual Location • 4 Radial Time Wheels • Compare • Compact/Mini &amp; iPhone Wheel Gadget</p>
           </div>
@@ -791,7 +791,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR23122026-6 (v1.7.1)</span>
+      <span class="mono">CR24122026 (v1.7.2)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -830,6 +830,7 @@
         <li>Install the free <strong>Scriptable</strong> app from the iPhone App Store.</li>
         <li>Tap <strong>📋 Copy iPhone Widget Script</strong> below, open Scriptable ➔ tap <strong>+</strong> ➔ Paste ➔ Save as <strong>AK Barakah Wheel</strong>.</li>
         <li>Long-press your iPhone Home Screen ➔ tap <strong>+</strong> ➔ pick <strong>Scriptable</strong> (Small, Medium, or Large) ➔ choose <strong>AK Barakah Wheel</strong>!</li>
+        <li><em>Optional Theme:</em> Long-press the widget ➔ <strong>Edit Widget</strong> ➔ type <code>midnight</code> (default dark glass), <code>emerald</code>, <code>ocean</code>, <code>desert</code>, or <code>dawn</code> in <strong>Parameter</strong>.</li>
       </ol>
       <div class="ar" style="font-size:12px;line-height:1.6;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;">
         <strong>لإضافة الساعة الدائرية كـ Widget حي على شاشة الآيفون:</strong><br/>
@@ -986,6 +987,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR24122026', date: '2026-12-24', release: 'v1.7.2', status: 'Implemented ✅', scope: 'Pro iPhone Scriptable Home Screen Widget redesign (ios-widget/ak-barakah-widget.js): sleek iOS Midnight Dark-Glass default theme + 5 parameter themes (midnight/emerald/ocean/desert/dawn), much larger edge-to-edge watch-face 24h Wheel with 24h ticks & glowing Next Prayer arrow, rich Small/Medium/Large layouts with gold Next Prayer + countdown, Saudi Umm al-Qura GPS auto-detection & 15-min refresh.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/26' },
       { id: 'CR23122026-6', date: '2026-12-23', release: 'v1.7.1', status: 'Implemented ✅', scope: '1) Native full-screen iPhone/mobile Pop-out Wheel Sheet (#mobilePopout) replacing unscaled iOS popup tabs, with safe-area padding, hero Wheel, Next Prayer glow, 5-theme dots, A-/A+ font controls & Hide/Show Wheel • 2) Crystal-clear AK 24h Radial Wheel redesign (520x460, larger dial, 24h watch ticks, inside hour numerals, zero-overlap prayer callout pills with leader lines & glowing live time hand).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/24' },
       { id: 'CR23122026-5', date: '2026-12-23', release: 'v1.7.0', status: 'Implemented ✅', scope: 'Automated GitHub-to-Hostinger CI/CD deployment pipeline (.github/workflows/deploy-hostinger.yml): triggers on every new GitHub Release (v*) or manual run, passes full unit tests + JS validation, pauses at protected production-hostinger Environment for explicit reviewer approval, and deploys clean production bundle via FTPS to Hostinger subfolder. Includes HOSTINGER_DEPLOY.md bilingual guide.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/22' },
       { id: 'CR23122026-4', date: '2026-12-23', release: 'v1.6.1', status: 'Implemented ✅', scope: 'Pop-out floating window now auto-resizes tightly to match its exact content height when hiding/showing the AK 24h Radial Wheel or changing font size (A-/A+), remembers Wheel visibility preference, and updates button label (Hide/Show Wheel).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/20' },
@@ -1839,7 +1841,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR23122026-6</div><div class="small">Released in v1.7.1 (2026-12-23)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026</div><div class="small">Released in v1.7.2 (2026-12-24)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">15 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 
