@@ -4,6 +4,17 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR24122026-3 — Release `v1.8.1` (2026-12-24)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #30
+- **Branch:** `feat/clean-ui-themes-no-music-zikr`
+- **Requested Modifications:**
+  1. **Simplified Themes & Display UX:** Replaced the crowded 4-bar header with a calm, clean **1-row top bar** (`AK` logo, live Next Prayer countdown, 5 minimal 1-click theme dots, `🪟 Pop-out`, `Today`, and a unified **`⚙️ Display & Settings`** drawer). Opening the drawer neatly organizes Theme & Font Size, Display Mode & Apps, Location, and Adhan in 4 clean cards — hidden by default so the planner & AK 24h Wheel appear immediately without clutter.
+  2. **100% Music-Free Azkar & Voice-First Reminders:** Removed all musical bells/chimes from Spoken Azkar (`🎙 Voice Only — بدون موسيقى`), Soft Task Reminders (`🗣 Spoken Voice` or `🔕 Silent Visual`), and offline Adhan fallback.
+- **Affected Files:** `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR24122026-2 — Release `v1.8.0` (2026-12-24)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #28
