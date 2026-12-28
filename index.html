@@ -403,7 +403,7 @@
             <h1>
               <span>AK • Barakah</span>
               <span class="ar" style="font-weight:700;color:var(--accent)">مخطط البركة</span>
-              <span class="badge b-accent">v1.9.0</span>
+              <span class="badge b-accent">v1.9.1</span>
             </h1>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
               <span id="nextPrayerCountdown" class="mono" style="font-size:12px;font-weight:800;color:var(--accent-text);">Next Prayer: --:--</span>
@@ -959,7 +959,7 @@
     <footer class="footer">
       <strong style="color:var(--text);">AK • Barakah Planner</strong>
       <span>•</span>
-      <span class="mono">CR24122026-6 (v1.9.0)</span>
+      <span class="mono">CR28122026 (v1.9.1)</span>
       <span>•</span>
       <a href="https://github.com/ahmedattiakarkar/barakah-planner" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:700;">GitHub Open Source</a>
       <span>•</span>
@@ -1197,6 +1197,7 @@
     };
 
     const BUILTIN_CRS = [
+      { id: 'CR28122026', date: '2026-12-28', release: 'v1.9.1', status: 'Implemented ✅', scope: 'Upgraded Hostinger CD pipeline (.github/workflows/deploy-hostinger.yml) from shared FTP to Hostinger KVM 8 VPS SSH (rsync) targeting aaPanel site barakah.ahmedkarkar.com (/www/wwwroot/barakah.ahmedkarkar.com/) with full 26-test gate, production-hostinger Approval Gate, and aaPanel .user.ini/.well-known protection.', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/38' },
       { id: 'CR24122026-6', date: '2026-12-24', release: 'v1.9.0', status: 'Implemented ✅', scope: 'Dynamic Time Past After Adhan & Live Pray Start (Iqamah) Tracker: 1) Live ticking "+HH:MM:SS" elapsed timer since the last Adhan (with midnight rollover) • 2) Dynamic Iqamah / Pray Start countdown + progress bar that shifts live across Iqamah Countdown -> Prayer In Progress -> Next Prayer + Iqamah Time • 3) Per-prayer adjustable Iqamah minutes (Fajr/Dhuhr/Asr/Maghrib/Isha) with instant recalculation & optional Quranic voice alert ("أقيمت الصلاة") • 4) Synced live in Desktop & iPhone Pop-out + 4 new unit tests (26 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/36' },
       { id: 'CR24122026-5', date: '2026-12-24', release: 'v1.8.3', status: 'Implemented ✅', scope: 'Authentic Egyptian Arabic (ar-EG) Azkar Tone & Real Voice Clips: 1) Ranks Egyptian Arabic Natural voices (Shakir / Salma / Hoda ar-EG) #1 automatically with warm recitation pitch (0.96) • 2) Adds 1-Click Mic Recording (🎙 Rec) and Real Audio Upload (📁 MP3/M4A) per Zikr stored persistently in IndexedDB so every Zikr plays real human Egyptian voice with zero robotic TTS and zero music • 3) Added Egyptian voice ranking unit test (22 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/34' },
       { id: 'CR24122026-4', date: '2026-12-24', release: 'v1.8.2', status: 'Implemented ✅', scope: 'Quranic Notification Voice ("اذكر الله"): all task & voice notifications now open with a calm Arabic Quranic remembrance word (default: "اذكر الله", selectable globally or per task from 6 authentic Quranic phrases) using smart bilingual AR/EN speech sequencing so Arabic Quranic phrases are always spoken naturally even before English tasks + 2 new unit tests (21 total).', link: 'https://github.com/ahmedattiakarkar/barakah-planner/issues/32' },
@@ -2627,7 +2628,7 @@
       const all = getAllCrs();
       const done = all.filter(c => c.status.includes('Implemented')).length;
       document.getElementById('crSummaryGrid').innerHTML = `
-        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR24122026-6</div><div class="small">Released in v1.9.0 (2026-12-24)</div></div>
+        <div class="cmp-kpi"><div class="small">Active Change Request</div><div class="big" style="color:var(--accent);">CR28122026</div><div class="small">Released in v1.9.1 (2026-12-28)</div></div>
         <div class="cmp-kpi"><div class="small">Total Tracked CRs</div><div class="big">${all.length}</div><div class="small">${done} Implemented ✅</div></div>
         <div class="cmp-kpi"><div class="small">Background &amp; CI Status</div><div class="big" style="color:var(--accent);">26 Tests • PWA ✅</div><div class="small">Web Worker + Offline Service Worker</div></div>`;
 

@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR28122026 — Release `v1.9.1` (2026-12-28)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #38
+- **Branch:** `feat/vps-ssh-aapanel-deploy`
+- **Requested Modifications:**
+  1. **Hostinger VPS SSH (`rsync`) CD Pipeline:** Upgraded `.github/workflows/deploy-hostinger.yml` from shared FTP to encrypted **SSH (`rsync`)** deploying directly to aaPanel site `/www/wwwroot/barakah.ahmedkarkar.com/` on Hostinger KVM 8 VPS (`72.62.35.212`), preserving aaPanel `.user.ini` / `.well-known/` files and setting `www:www` ownership.
+  2. **Pre-Deploy Quality Gate & Approval Preserved:** Still runs all 26 unit tests + inline JS check and pauses at protected `production-hostinger` Environment for your explicit approval before uploading.
+  3. **Updated VPS Deployment Guide (`HOSTINGER_DEPLOY.md`):** Step-by-step GoDaddy `A` record, aaPanel Static site + Let's Encrypt SSL, and 1-command SSH deploy key setup.
+- **Affected Files:** `.github/workflows/deploy-hostinger.yml`, `HOSTINGER_DEPLOY.md`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR24122026-6 — Release `v1.9.0` (2026-12-24)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #36
