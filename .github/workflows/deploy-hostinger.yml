@@ -1,4 +1,4 @@
-name: Deploy to Hostinger (Approval Required)
+name: Deploy to Hostinger VPS (Approval Required)
 
 on:
   release:
@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       release_note:
-        description: 'Optional deployment note (e.g. Manual re-deploy v1.7.0)'
+        description: 'Optional deployment note (e.g. Deploy v1.9.1 to barakah.ahmedkarkar.com)'
         required: false
         default: 'Manual deployment triggered from GitHub Actions'
 
 concurrency:
-  group: hostinger-production
+  group: hostinger-vps-barakah
   cancel-in-progress: false
 
 jobs:
@@ -42,78 +42,76 @@ jobs:
           "
 
   deploy:
-    name: Upload to Hostinger (After Approval)
+    name: Upload to Hostinger VPS via SSH (After Approval)
     needs: verify
     runs-on: ubuntu-latest
     environment:
       name: production-hostinger
-      url: ${{ vars.HOSTINGER_SITE_URL || 'https://ahmedattiakarkar.github.io/barakah-planner/' }}
+      url: ${{ vars.VPS_SITE_URL || 'https://barakah.ahmedkarkar.com/' }}
     steps:
       - name: Checkout release code
         uses: actions/checkout@v4
 
-      - name: Verify Hostinger FTP secrets are configured
+      - name: Setup SSH deploy key
         env:
-          FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
-          FTP_USER: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          FTP_PASS: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ vars.VPS_HOST || '72.62.35.212' }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
         run: |
-          MISSING=""
-          [ -z "$FTP_SERVER" ] && MISSING="$MISSING HOSTINGER_FTP_SERVER"
-          [ -z "$FTP_USER" ] && MISSING="$MISSING HOSTINGER_FTP_USERNAME"
-          [ -z "$FTP_PASS" ] && MISSING="$MISSING HOSTINGER_FTP_PASSWORD"
-          if [ -n "$MISSING" ]; then
-            echo "::error::Missing required GitHub Environment Secrets in 'production-hostinger':$MISSING"
-            echo "Add them in GitHub -> Settings -> Environments -> production-hostinger -> Environment secrets."
-            echo "See HOSTINGER_DEPLOY.md for step-by-step instructions."
+          if [ -z "$SSH_KEY" ]; then
+            echo "::error::Missing secret VPS_SSH_KEY in GitHub Environment 'production-hostinger'."
+            echo "Add your VPS private deploy key in GitHub -> Settings -> Environments -> production-hostinger -> Environment secrets."
+            echo "See HOSTINGER_DEPLOY.md for the 1-command VPS key setup."
             exit 1
           fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
 
       - name: Prepare clean production bundle
-        id: cfg
-        env:
-          RAW_DIR: ${{ vars.HOSTINGER_SERVER_DIR }}
         run: |
           mkdir -p ./dist-hostinger
           cp index.html manifest.json sw.js apple-touch-icon.png CHANGELOG.md ./dist-hostinger/
           cp -r icons ios-widget ./dist-hostinger/
-
-          DIR="${RAW_DIR:-/public_html/barakah/}"
-          case "$DIR" in
-            */) ;;
-            *) DIR="${DIR}/" ;;
-          esac
-          echo "server_dir=$DIR" >> "$GITHUB_OUTPUT"
-          echo "Prepared production bundle for Hostinger folder: $DIR"
           ls -la ./dist-hostinger
 
-      - name: Deploy production bundle to Hostinger via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
-          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          port: ${{ vars.HOSTINGER_FTP_PORT || '21' }}
-          protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
-          security: loose
-          local-dir: ./dist-hostinger/
-          server-dir: ${{ steps.cfg.outputs.server_dir }}
+      - name: Deploy production bundle to aaPanel via SSH (rsync)
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST || '72.62.35.212' }}
+          VPS_USER: ${{ vars.VPS_USER || 'root' }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+          RAW_DIR: ${{ vars.VPS_TARGET_DIR || '/www/wwwroot/barakah.ahmedkarkar.com/' }}
+        run: |
+          TARGET_DIR="$RAW_DIR"
+          case "$TARGET_DIR" in
+            */) ;;
+            *) TARGET_DIR="${TARGET_DIR}/" ;;
+          esac
+          ssh -p "$VPS_PORT" -o StrictHostKeyChecking=accept-new "${VPS_USER}@${VPS_HOST}" "mkdir -p '${TARGET_DIR}'"
+          rsync -avz --delete \
+            --exclude='.user.ini' \
+            --exclude='.well-known/' \
+            --exclude='.htaccess' \
+            -e "ssh -p ${VPS_PORT} -o StrictHostKeyChecking=accept-new" \
+            ./dist-hostinger/ "${VPS_USER}@${VPS_HOST}:${TARGET_DIR}"
+          ssh -p "$VPS_PORT" -o StrictHostKeyChecking=accept-new "${VPS_USER}@${VPS_HOST}" \
+            "chown -R www:www '${TARGET_DIR}' 2>/dev/null || true"
 
       - name: Write Deployment Summary
         env:
-          SITE_URL: ${{ vars.HOSTINGER_SITE_URL }}
-          SERVER_DIR: ${{ steps.cfg.outputs.server_dir }}
+          SITE_URL: ${{ vars.VPS_SITE_URL || 'https://barakah.ahmedkarkar.com/' }}
+          TARGET_DIR: ${{ vars.VPS_TARGET_DIR || '/www/wwwroot/barakah.ahmedkarkar.com/' }}
         run: |
           {
-            echo "## 🚀 Deployed AK Barakah Planner to Hostinger"
+            echo "## 🚀 Deployed AK Barakah Planner to Hostinger VPS"
             echo ""
             echo "| Field | Value |"
             echo "| --- | --- |"
             echo "| **Trigger** | \`${{ github.event_name }}\` |"
             echo "| **Ref / Tag** | \`${{ github.ref_name }}\` |"
             echo "| **Commit** | \`${{ github.sha }}\` |"
-            echo "| **Hostinger Folder** | \`${SERVER_DIR}\` |"
-            if [ -n "$SITE_URL" ]; then
-              echo "| **Live URL** | ${SITE_URL} |"
-            fi
+            echo "| **VPS Folder** | \`${TARGET_DIR}\` |"
+            echo "| **Live URL** | ${SITE_URL} |"
           } >> "$GITHUB_STEP_SUMMARY"
