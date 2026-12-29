@@ -15,8 +15,8 @@ export function formatIcsDate(date) {
 export function formatIcsDateTime(date, hhmm) {
   const [h, m] = hhmm.split(':').map(Number);
   return `${formatIcsDate(date)}T${pad2(h)}${pad2(m)}00`;
-} 
-// test
+}
+
 export function generateIcs(events, calName = 'AK Barakah Planner') {
   const lines = [
     'BEGIN:VCALENDAR',
