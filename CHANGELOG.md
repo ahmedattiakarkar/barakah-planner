@@ -4,6 +4,18 @@ All portal modifications are tracked sequentially by Change Request (CR) ID and 
 
 ---
 
+## CR29122026 — Release `v1.9.2` (2026-12-29)
+- **Status:** Implemented & Verified ✅
+- **GitHub Issue:** #40
+- **Branch:** `feat/vscode-test-preview-config`
+- **Requested Modifications:**
+  1. **VS Code 1-Click Testing & Preview Config (`.vscode/tasks.json`, `launch.json`, `extensions.json`):** Added pre-configured VS Code tasks to run all 26 unit tests (`Run All Unit Tests`), watch tests live on save, validate `index.html` inline JS & DOM IDs (`tools/validate-html.mjs`), start a local preview server (`http://localhost:8080`), and press **F5** to launch & debug directly in Edge/Chrome.
+  2. **Recommended Extension:** Added `ritwickdey.LiveServer` recommendation for instant auto-reload preview.
+  3. **Code Hygiene:** Cleaned up stray `// test` comment in `src/calendarSync.js`.
+- **Affected Files:** `.vscode/tasks.json`, `.vscode/launch.json`, `.vscode/extensions.json`, `tools/validate-html.mjs`, `src/calendarSync.js`, `index.html`, `sw.js`, `CHANGELOG.md`
+
+---
+
 ## CR28122026 — Release `v1.9.1` (2026-12-28)
 - **Status:** Implemented & Verified ✅
 - **GitHub Issue:** #38

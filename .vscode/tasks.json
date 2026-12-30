@@ -1,0 +1,82 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run All Unit Tests (node --test)",
+      "type": "shell",
+      "command": "node",
+      "args": ["--test"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Watch Unit Tests (Auto-Run on Save)",
+      "type": "shell",
+      "command": "node",
+      "args": ["--test", "--watch"],
+      "isBackground": true,
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Validate index.html JS & DOM IDs",
+      "type": "shell",
+      "command": "node",
+      "args": ["tools/validate-html.mjs"],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Full Quality Check (Tests + HTML Validation)",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Run All Unit Tests (node --test)",
+        "Validate index.html JS & DOM IDs"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Local Preview Server (http://localhost:8080)",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "http.server", "8080"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "barakah-server",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Serving HTTP",
+          "endsPattern": "Serving HTTP"
+        }
+      }
+    }
+  ]
+}
